@@ -61,13 +61,16 @@
     </div>
     <form class="form" id="form">
       <label>Your name<input name="name" required autocomplete="name"></label>
+      <label>Your email (optional)<input name="email" type="email" autocomplete="email"></label>
+      <input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;height:0;width:0;opacity:0">
       <label>Your project<textarea name="msg" rows="5" required placeholder="Tell me a little about what you need"></textarea></label>
       <button class="btn solid" type="submit">Send message</button>
-      <small>This opens your email app with the message ready to send.</small>
+      <small id="formStatus" role="status">Your message goes straight to my inbox. I usually reply within a day.</small>
     </form>
   </div>
-  <footer><img src="assets/logo.svg" width="26" height="26" alt=""><span id="foot"></span><a href="#top" class="totop">Back to top ↑</a></footer>
+  <footer><img src="assets/logo.svg" width="26" height="26" alt=""><span id="foot"></span><a href="admin.html" class="totop" rel="nofollow" style="opacity:.55">Admin</a><a href="#top" class="totop">Back to top ↑</a></footer>
 </div></section>
+<script type="module" src="firebase.js"></script>
 <script src="data.js?v=14"></script>
 <script src="script.js?v=14"></script>
 </body>

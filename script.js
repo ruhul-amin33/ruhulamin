@@ -81,11 +81,20 @@ const io = new IntersectionObserver(es => es.forEach(e => {
 }), { rootMargin: '-45% 0px -50% 0px' });
 document.querySelectorAll('section[id]').forEach(s => io.observe(s));
 
-$('form').onsubmit = e => {
+$('form').onsubmit = async e => {
   e.preventDefault();
-  const f = new FormData(e.target);
-  const body = `${f.get('msg')}\n\n— ${f.get('name')}`;
-  location.href = `mailto:${SITE.contact.email}?subject=${encodeURIComponent('Project inquiry from ' + f.get('name'))}&body=${encodeURIComponent(body)}`;
+  const form = e.target, f = new FormData(form), st = $('formStatus'), btn = form.querySelector('button');
+  if (f.get('website')) return; // spam trap
+  const data = { name: String(f.get('name')).trim(), email: String(f.get('email') || '').trim(), message: String(f.get('msg')).trim() };
+  btn.disabled = true; st.textContent = 'Sending…';
+  try {
+    await window.fbSave(data);
+    form.reset(); st.textContent = 'Thank you! Your message was sent. I will reply soon.';
+  } catch (err) {
+    st.textContent = 'Could not send. Opening your email app instead…';
+    location.href = `mailto:${SITE.contact.email}?subject=${encodeURIComponent('Project inquiry from ' + data.name)}&body=${encodeURIComponent(data.message + '\n\n— ' + data.name)}`;
+  }
+  btn.disabled = false;
 };
 
 // skills ticker

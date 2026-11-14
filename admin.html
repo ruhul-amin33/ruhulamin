@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Admin — Messages</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>
+:root{--bg:#f5f7fa;--card:#fff;--tx:#14202e;--mu:#5c6f84;--bd:#d9e1ea;--ac:#0d5561;--dn:#c0392b}
+@media(prefers-color-scheme:dark){:root{--bg:#0b141d;--card:#122130;--tx:#e8eef5;--mu:#8da0b5;--bd:#25384c;--ac:#45d3bd;--dn:#ff7b6b}}
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+.w{max-width:860px;margin:0 auto;padding:24px 16px 60px}
+h1{font-size:24px;margin:0}header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+button,input{font:inherit}button{cursor:pointer;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:8px;padding:7px 13px}
+button.p{background:var(--ac);color:#fff;border-color:var(--ac)}@media(prefers-color-scheme:dark){button.p{color:#06202a}}
+button.d{color:var(--dn)}button.on{border-color:var(--ac);color:var(--ac)}
+#login{text-align:center;padding:80px 0}.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.bar input{flex:1;min-width:160px;padding:8px 12px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--tx)}
+.st{color:var(--mu);margin-bottom:12px}.m{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px;margin-bottom:12px}
+.m.un{border-left:4px solid var(--ac)}.top{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.top b{font-size:17px}.top span,.mail{color:var(--mu);font-size:14px}.msg{white-space:pre-wrap;word-break:break-word;margin:10px 0}
+.act{display:flex;gap:8px;flex-wrap:wrap}.act a{text-decoration:none;color:inherit}#err{color:var(--dn)}
+</style></head><body><div class="w">
+<header><h1>Messages</h1><div><a href="index.html" style="color:var(--mu);margin-right:12px">← Back to site</a><span id="who"></span></div></header>
+<div id="login" hidden><p>Admin login korun (shudhu apnar Google account).</p><button class="p" id="in">Sign in with Google</button><p id="err"></p></div>
+<div id="app" hidden>
+<div class="bar"><input id="q" placeholder="Search name, email, message…"><button id="fa" class="on">All</button><button id="fu">Unread</button><button id="csv">Export CSV</button></div>
+<div class="st" id="stat"></div><div id="list"></div></div></div>
+<script type="module">
+import cfg from './firebase-config.js';
+const V='10.14.1',ADMIN='ruhulamineasy@gmail.com',B=`https://www.gstatic.com/firebasejs/${V}/`;
+const {initializeApp}=await import(B+'firebase-app.js');
+const {getAuth,onAuthStateChanged,signInWithPopup,GoogleAuthProvider,signOut}=await import(B+'firebase-auth.js');
+const {getFirestore,collection,query,orderBy,onSnapshot,doc,updateDoc,deleteDoc}=await import(B+'firebase-firestore.js');
+const app=initializeApp(cfg),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
+let all=[],only=false,unsub;
+$('in').onclick=()=>signInWithPopup(auth,new GoogleAuthProvider()).catch(e=>$('err').textContent=e.message);
+onAuthStateChanged(auth,u=>{
+  if(unsub){unsub();unsub=null}
+  const ok=u&&u.email===ADMIN;
+  $('login').hidden=!!ok;$('app').hidden=!ok;$('err').textContent='';
+  $('who').innerHTML='';
+  if(u&&!ok){$('err').textContent='Ei account e access nai: '+u.email;signOut(auth);return}
+  if(!ok)return;
+  const o=document.createElement('button');o.textContent='Sign out ('+u.email+')';o.onclick=()=>signOut(auth);$('who').append(o);
+  unsub=onSnapshot(query(collection(db,'messages'),orderBy('createdAt','desc')),s=>{all=s.docs.map(d=>({id:d.id,...d.data()}));draw()},e=>$('stat').textContent='Error: '+e.message);
+});
+const fmt=t=>t&&t.toDate?t.toDate().toLocaleString():'…';
+function draw(){
+  const k=$('q').value.toLowerCase(),L=$('list');L.innerHTML='';
+  const r=all.filter(m=>(!only||!m.read)&&(m.name+' '+m.email+' '+m.message).toLowerCase().includes(k));
+  $('stat').textContent=`${all.length} total · ${all.filter(m=>!m.read).length} unread · showing ${r.length}`;
+  if(!r.length){L.textContent='Kono message nai.';return}
+  for(const m of r){
+    const c=document.createElement('div');c.className='m'+(m.read?'':' un');
+    const t=document.createElement('div');t.className='top';
+    const n=document.createElement('b');n.textContent=m.name;const d=document.createElement('span');d.textContent=fmt(m.createdAt);t.append(n,d);
+    const e=document.createElement('div');e.className='mail';e.textContent=m.email||'(no email)';
+    const x=document.createElement('div');x.className='msg';x.textContent=m.message;
+    const a=document.createElement('div');a.className='act';
+    const rd=document.createElement('button');rd.textContent=m.read?'Mark unread':'Mark read';rd.onclick=()=>updateDoc(doc(db,'messages',m.id),{read:!m.read});
+    a.append(rd);
+    if(m.email){const rp=document.createElement('button');rp.textContent='Reply';rp.onclick=()=>location.href='mailto:'+m.email+'?subject='+encodeURIComponent('Re: your message');a.append(rp)}
+    const dl=document.createElement('button');dl.className='d';dl.textContent='Delete';dl.onclick=()=>{if(confirm('Delete korben?'))deleteDoc(doc(db,'messages',m.id))};a.append(dl);
+    c.append(t,e,x,a);L.append(c);
+  }
+}
+$('q').oninput=draw;
+$('fa').onclick=()=>{only=false;$('fa').className='on';$('fu').className='';draw()};
+$('fu').onclick=()=>{only=true;$('fu').className='on';$('fa').className='';draw()};
+$('csv').onclick=()=>{
+  const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const rows=[['date','name','email','message','read'],...all.map(m=>[fmt(m.createdAt),m.name,m.email,m.message,!!m.read])];
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv'}));a.download='messages.csv';a.click();
+};
+</script></body></html>
