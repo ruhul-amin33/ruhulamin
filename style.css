@@ -409,3 +409,10 @@ img,svg,video{max-width:100%}
 .lvc span{color:var(--muted);font-size:13px;line-height:1.3}.lvc.on{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}.lvc.lock{opacity:.55;cursor:not-allowed}.lvc.inf b{color:var(--hot-t)}
 .tp-bar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:14px;color:var(--muted);font-size:14px}
 .tp-bar select,.tp-bar button{font:500 14px "Instrument Sans",sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 12px;cursor:pointer}
+.tp-head{display:flex;justify-content:space-between;align-items:center;padding-top:26px;padding-bottom:26px;text-decoration:none}.tp-head a{text-decoration:none;color:var(--muted)}.tp-head b{font:400 26px "Instrument Serif",serif}
+.tp-main{padding-bottom:90px}.tp-auth{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin-bottom:18px}
+.tp-me{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-size:15px;color:var(--muted)}
+.tp-me button,.tp-form button{font:500 14px "Instrument Sans",sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 14px;cursor:pointer}
+.tp-form{display:grid;gap:10px;margin-top:14px;max-width:420px}.tp-form[hidden]{display:none}
+.tp-form input{font:inherit;font-size:15px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.fb{display:flex;gap:8px;flex-wrap:wrap}.fb .lk{border:0;background:none;color:var(--muted);text-decoration:underline}.fm{margin:0;color:var(--hot-t);font-size:14px;min-height:1.2em}

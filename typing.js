@@ -1,5 +1,5 @@
-(() => {
-const root = document.getElementById('tp'); if (!root) return;
+import cfg from './firebase-config.js';
+const root = document.getElementById('tp');
 const rows = ['`1234567890-=', 'qwertyuiop[]\\', "asdfghjkl;'", 'zxcvbnm,./'];
 const groups = ['`1qaz', '2wsx', '3edc', '45rtfgvb', ' ', '67yuhjnm', '8ik,', '9ol.', "0p;/-=[]'\\"];
 const names = ['left pinky', 'left ring finger', 'left middle finger', 'left index finger', 'thumb', 'right index finger', 'right middle finger', 'right ring finger', 'right pinky'];
@@ -8,24 +8,51 @@ const fo = {}; groups.forEach((g, i) => [...g].forEach(c => fo[c] = i));
 const rnd = a => a[Math.floor(Math.random() * a.length)];
 const letters = (set, n = 6) => Array.from({ length: n }, () => Array.from({ length: 4 }, () => rnd([...set])).join('')).join(' ');
 const words = ['the', 'and', 'code', 'web', 'type', 'fast', 'skill', 'learn', 'build', 'flow', 'logic', 'smart', 'keys', 'home', 'work', 'idea'];
-const sents = ['i build websites with ai', 'practice every day to type fast', 'good code is simple and clean', 'small steps make big skills'];
-const W = n => Array.from({ length: n }, () => rnd(words)).join(' ');
-const levels = [
-  ['Keys f & j', () => letters('fj')], ['Keys d & k', () => letters('dk')], ['Review: f d j k', () => letters('fdjk')],
-  ['Keys s & l', () => letters('sl')], ['Keys a & ;', () => letters('a;')], ['Home row', () => letters('asdfjkl;')],
-  ['Keys g & h', () => letters('gh')], ['Full home row', () => letters('asdfghjkl;')], ['Keys e & i', () => letters('ei')],
-  ['Keys r & u', () => letters('ru')], ['Top row', () => letters('qwertyuiop')], ['Bottom row', () => letters('zxcvbnm,.')],
-  ['Easy words', () => W(5)], ['Sentences', () => rnd(sents)], ['Master: all letters', () => letters('abcdefghijklmnopqrstuvwxyz', 8)]
-];
-const inf = { 'Home row': () => letters('asdfghjkl;', 5), 'All letters': () => letters('abcdefghijklmnopqrstuvwxyz', 5), 'Words': () => W(6) };
+const long = ['keyboard', 'practice', 'website', 'developer', 'engineer', 'creative', 'project', 'journey', 'improve', 'accuracy', 'typing', 'powerful'];
+const sA = ['i build websites with ai', 'practice every day to type fast', 'good code is simple and clean', 'small steps make big skills'];
+const sB = ['the quick brown fox jumps over the lazy dog', 'learning to type well saves time every day', 'keep your fingers on the home row keys', 'patience and practice will make you faster'];
+const W = (n, p = words) => Array.from({ length: n }, () => rnd(p)).join(' ');
+const sets = [['fj'], ['dk'], ['fdjk', 'Review: f d j k'], ['sl'], ['a;'], ['asdfjkl;', 'Home row'], ['gh'], ['asdfghjkl;', 'Full home row'], ['ei'], ['ru'], ['ty'], ['wo'], ['qp'], ['qwertyuiop', 'Top row'],
+  ['vm'], ['c,'], ['x.'], ['bn'], ['z/'], ['zxcvbnm,./', 'Bottom row'], ['abcdefghijklmnopqrstuvwxyz', 'All letters'], ['1234', 'Numbers 1-4'], ['5678', 'Numbers 5-8'], ['90', 'Numbers 9 & 0'],
+  ['1234567890', 'Number row'], ["-=[]';", 'Symbols'], ['abcdefghijklmnopqrstuvwxyz1234567890', 'Letters & numbers']];
+const levels = sets.map(([s, n]) => [n || `Keys ${s[0]} & ${s[1]}`, () => letters(s, s.length > 10 ? 8 : 6)]).concat([
+  ['Easy words', () => W(5)], ['Longer words', () => W(4, long)], ['Sentences 1', () => rnd(sA)], ['Sentences 2', () => rnd(sB)],
+  ['Paragraph', () => rnd(sA) + ' ' + rnd(sB)], ['Speed test', () => W(14, words.concat(long))], ['Challenge', () => letters('abcdefghijklmnopqrstuvwxyz1234567890', 10)]]);
+const inf = { 'Home row': () => letters('asdfghjkl;', 5), 'All letters': () => letters('abcdefghijklmnopqrstuvwxyz', 5), 'Words': () => W(6, words.concat(long)), 'Numbers': () => letters('1234567890', 5) };
 const ls = { get: k => { try { return localStorage.getItem(k) } catch (e) { return null } }, set: (k, v) => { try { localStorage.setItem(k, v) } catch (e) {} } };
-let unlocked = Math.min(+ls.get('tp_unlocked') || 1, levels.length + 1), snd = ls.get('tp_snd') !== '0', ac;
+let ac, snd = ls.get('tp_snd') !== '0';
 const beep = (f, d, ty = 'square', v = .05, at = 0) => { if (!snd) return; try {
   ac = ac || new (window.AudioContext || window.webkitAudioContext)(); const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + at;
   o.type = ty; o.frequency.value = f; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + d); } catch (e) {} };
 const ok = () => beep(850 + Math.random() * 150, .045, 'triangle', .07), bad = () => beep(130, .16, 'sawtooth', .06), win = () => [523, 659, 784, 1047].forEach((f, n) => beep(f, .16, 'sine', .08, n * .12));
-root.innerHTML = '<div class="tp-lv"></div><div class="tp-bar"><label>∞ Unlimited: <select></select></label><button type="button" class="snd"></button></div><div class="tp-pad" tabindex="0" aria-label="Typing practice area"><div class="tp-chars"></div><p class="tp-hint"></p><div class="tp-kb"></div></div><div class="tp-stats"><span>Speed <b id="tpw">0</b> WPM</span><span>Accuracy <b id="tpa">100</b>%</span><span>Progress <b id="tpp">0</b></span></div><small class="tp-note">Click kore type korun. Level pass korte 90% accuracy lagbe.</small>';
-const $ = s => root.querySelector(s), pad = $('.tp-pad'), chars = $('.tp-chars'), hint = $('.tp-hint'), kb = $('.tp-kb'), lv = $('.tp-lv'), sel = $('select'), sb = $('.snd');
+/* account + cloud progress */
+let fb = null;
+try { const B = 'https://www.gstatic.com/firebasejs/10.14.1/'; const [A, Au, F] = await Promise.all([import(B + 'firebase-app.js'), import(B + 'firebase-auth.js'), import(B + 'firebase-firestore.js')]);
+  const app = A.initializeApp(cfg); fb = { Au, F, auth: Au.getAuth(app), db: F.getFirestore(app) }; } catch (e) {}
+const blank = () => ({ unlocked: 1, best: {}, keys: 0 });
+const guest = () => { try { return Object.assign(blank(), JSON.parse(ls.get('tp_p') || '{}')) } catch (e) { return blank() } };
+let P = guest(), user = null;
+const merge = (a, b) => { const r = { unlocked: Math.max(a.unlocked || 1, b.unlocked || 1), keys: (a.keys || 0) + (b.keys || 0), best: { ...a.best } };
+  for (const k in b.best) { const x = r.best[k], y = b.best[k]; if (!x || y.wpm > x.wpm) r.best[k] = y } return r; };
+root.innerHTML = '<div class="tp-auth"><div class="tp-me"><span></span><button type="button" class="ab"></button></div><div class="tp-form" hidden><input class="fn" placeholder="Name (register er jonno)" autocomplete="name"><input class="fe" type="email" placeholder="Email" autocomplete="email"><input class="fp" type="password" placeholder="Password (min 6)" autocomplete="current-password"><div class="fb"><button type="button" data-a="l">Login</button><button type="button" data-a="r">Register</button><button type="button" data-a="g">Google</button><button type="button" data-a="f" class="lk">Forgot password?</button></div><p class="fm" role="status"></p></div></div><div class="tp-lv"></div><div class="tp-bar"><label>∞ Unlimited: <select></select></label><button type="button" class="snd"></button></div><div class="tp-pad" tabindex="0" aria-label="Typing practice area"><div class="tp-chars"></div><p class="tp-hint"></p><div class="tp-kb"></div></div><div class="tp-stats"><span>Speed <b id="tpw">0</b> WPM</span><span>Accuracy <b id="tpa">100</b>%</span><span>Progress <b id="tpp">0</b></span></div><small class="tp-note">Click kore type korun. Level pass korte 90% accuracy lagbe.</small>';
+const $ = s => root.querySelector(s), pad = $('.tp-pad'), chars = $('.tp-chars'), hint = $('.tp-hint'), kb = $('.tp-kb'), lv = $('.tp-lv'), sel = $('select'), sb = $('.snd'), form = $('.tp-form'), fm = $('.fm'), ab = $('.ab'), meT = $('.tp-me span');
+const save = () => { if (user && fb) fb.F.setDoc(fb.F.doc(fb.db, 'users', user.uid), { name: user.displayName || user.email.split('@')[0], unlocked: P.unlocked, best: P.best, totalKeys: P.keys, updatedAt: fb.F.serverTimestamp() }, { merge: true }).catch(() => meT.textContent = 'Save hoyni, internet/rules check korun.'); else ls.set('tp_p', JSON.stringify(P)); };
+const me = () => { const d = Object.keys(P.best).length, bw = Math.max(0, ...Object.values(P.best).map(b => b.wpm));
+  meT.textContent = user ? `👤 ${user.displayName || user.email} · ${d} levels done · best ${bw} WPM · ${P.keys} keys` : 'Guest mode. Account banale progress save thakbe, pore ese continue korte parben.';
+  ab.textContent = user ? 'Sign out' : 'Login / Register'; form.hidden = form.hidden || !!user; };
+ab.onclick = () => user ? fb.Au.signOut(fb.auth) : (fb ? (form.hidden = !form.hidden) : meT.textContent = 'Firebase load hoyni.');
+const em = { 'auth/invalid-credential': 'Email ba password bhul.', 'auth/email-already-in-use': 'Ei email e account ache, Login korun.', 'auth/weak-password': 'Password kom pokkhe 6 character.', 'auth/invalid-email': 'Email thik na.', 'auth/operation-not-allowed': 'Firebase e ei login method enable kora nai.', 'auth/popup-closed-by-user': '', 'auth/missing-password': 'Password din.' };
+form.onclick = async e => { const a = e.target.dataset.a; if (!a || !fb) return; const { Au, auth } = fb, mail = $('.fe').value.trim(), pw = $('.fp').value; fm.textContent = '';
+  try { if (a === 'l') await Au.signInWithEmailAndPassword(auth, mail, pw);
+    else if (a === 'r') { const c = await Au.createUserWithEmailAndPassword(auth, mail, pw); await Au.updateProfile(c.user, { displayName: $('.fn').value.trim() || mail.split('@')[0] }); user = c.user; save(); me(); }
+    else if (a === 'g') await Au.signInWithPopup(auth, new Au.GoogleAuthProvider());
+    else { await Au.sendPasswordResetEmail(auth, mail); fm.textContent = 'Reset email pathano hoyeche.'; } }
+  catch (err) { fm.textContent = em[err.code] ?? err.code; } };
+if (fb) fb.Au.onAuthStateChanged(fb.auth, async u => { user = u;
+  if (u) { try { const s = await fb.F.getDoc(fb.F.doc(fb.db, 'users', u.uid)), c = s.exists() ? s.data() : {};
+      P = merge({ unlocked: c.unlocked || 1, keys: c.totalKeys || 0, best: c.best || {} }, guest()); ls.set('tp_p', ''); save(); } catch (e) { fm.textContent = 'Progress load hoyni (Firestore rules publish korun).'; } }
+  else P = guest();
+  me(); start(Math.min(P.unlocked - 1, levels.length - 1)); });
 Object.keys(inf).forEach(k => sel.add(new Option(k, k)));
 const keys = {}, mk = (c, label, w) => { const k = document.createElement('i'); k.textContent = label || c; k.style.setProperty('--h', hues[fo[c]]); if (w) k.style.flex = w; keys[c] = k; return k; };
 rows.forEach(r => { const d = document.createElement('div'); [...r].forEach(c => d.append(mk(c))); kb.append(d); });
@@ -34,18 +61,17 @@ let text = '', i = 0, err = 0, typed = 0, t0 = 0, done = false, passed = false, 
 const snbtn = () => sb.textContent = snd ? '🔊 Sound on' : '🔇 Sound off';
 sb.onclick = () => { snd = !snd; ls.set('tp_snd', snd ? '1' : '0'); snbtn(); ok(); pad.focus(); }; snbtn();
 const cards = () => { lv.innerHTML = '';
-  levels.forEach((l, n) => { const b = document.createElement('button'); b.type = 'button'; const lock = n >= unlocked;
-    b.className = 'lvc' + (lock ? ' lock' : '') + (mode === 'lv' && n === cur ? ' on' : ''); b.innerHTML = `<b>${n + 1}</b><em>${lock ? '🔒' : n < unlocked - 1 ? '✓' : '▶'}</em><span>${l[0]}</span>`;
+  levels.forEach((l, n) => { const b = document.createElement('button'); b.type = 'button'; const lock = n >= P.unlocked, bs = P.best[n];
+    b.className = 'lvc' + (lock ? ' lock' : '') + (mode === 'lv' && n === cur ? ' on' : ''); b.innerHTML = `<b>${n + 1}</b><em>${lock ? '🔒' : n < P.unlocked - 1 ? '✓' : '▶'}</em><span>${l[0]}${bs ? `<br>★ ${bs.wpm} WPM` : ''}</span>`;
     b.onclick = () => { if (lock) return bad(); start(n); pad.focus(); }; lv.append(b); });
   const u = document.createElement('button'); u.type = 'button'; u.className = 'lvc inf' + (mode === 'inf' ? ' on' : ''); u.innerHTML = '<b>∞</b><em></em><span>Unlimited practice</span>'; u.onclick = () => { start('inf'); pad.focus(); }; lv.append(u); };
 const add = s => [...s].forEach(c => { const b = document.createElement('span'); b.textContent = c === ' ' ? '␣' : c; chars.append(b); boxes.push(b); });
-const stat = () => { const m = (Date.now() - t0) / 60000;
-  $('#tpw').textContent = t0 && m > 0 ? Math.round(typed / 5 / m) : 0; $('#tpa').textContent = typed + err ? Math.round(typed / (typed + err) * 100) : 100;
-  $('#tpp').textContent = mode === 'inf' ? '∞' : Math.round(i / text.length * 100) + '%'; };
+const wpm = () => { const m = (Date.now() - t0) / 60000; return t0 && m > 0 ? Math.round(typed / 5 / m) : 0; };
+const acc = () => typed + err ? Math.round(typed / (typed + err) * 100) : 100;
+const stat = () => { $('#tpw').textContent = wpm(); $('#tpa').textContent = acc(); $('#tpp').textContent = mode === 'inf' ? '∞' : Math.round(i / text.length * 100) + '%'; };
 const mark = () => { boxes.forEach((b, n) => b.className = n < i ? 'ok' : n === i ? 'now' : '');
   Object.values(keys).forEach(k => k.classList.remove('nx'));
-  if (done) { const w = $('#tpw').textContent, a = $('#tpa').textContent;
-    hint.innerHTML = passed ? `Level ${cur + 1} complete! ${w} WPM, ${a}%. <b>Enter</b> chaple porer level.` : `${a}% accuracy. 90% lagbe. <b>Enter</b> chaple abar try.`; return; }
+  if (done) { hint.innerHTML = passed ? `Level ${cur + 1} complete! ${wpm()} WPM, ${acc()}%. <b>Enter</b> chaple porer level.` : `${acc()}% accuracy. 90% lagbe. <b>Enter</b> chaple abar try.`; return; }
   const c = text[i]; keys[c] && keys[c].classList.add('nx');
   hint.innerHTML = `${mode === 'inf' ? '∞ ' : ''}Next: <b>${c === ' ' ? 'space' : c}</b> — use your ${names[fo[c]]}`; };
 function start(n) {
@@ -59,11 +85,12 @@ pad.addEventListener('keydown', e => {
   const k = keys[e.key.toLowerCase()]; if (k) { k.classList.add('pr'); setTimeout(() => k.classList.remove('pr'), 120); }
   if (!t0) t0 = Date.now();
   if (e.key === text[i]) { i++; typed++; ok();
-    if (mode === 'inf') { if (text.length - i < 12) { const s = ' ' + inf[sel.value](); text += s; add(s); }
+    if (mode === 'inf') { if (typed % 100 === 0) { P.keys += 100; save(); me(); }
+      if (text.length - i < 12) { const s = ' ' + inf[sel.value](); text += s; add(s); }
       if (i >= 40) { text = text.slice(20); i -= 20; boxes.splice(0, 20).forEach(b => b.remove()); } }
-    else if (i >= text.length) { done = true; const a = Math.round(typed / (typed + err) * 100); passed = a >= 90;
-      if (passed) { if (cur + 1 >= unlocked) { unlocked = Math.min(cur + 2, levels.length + 1); ls.set('tp_unlocked', unlocked); } win(); cards(); } else bad(); } }
+    else if (i >= text.length) { done = true; passed = acc() >= 90; P.keys += typed;
+      if (passed) { if (cur + 1 >= P.unlocked) P.unlocked = Math.min(cur + 2, levels.length + 1); const b = P.best[cur], w = wpm(); if (!b || w > b.wpm) P.best[cur] = { wpm: w, acc: acc() }; win(); } else bad();
+      save(); cards(); me(); } }
   else { err++; bad(); boxes[i].classList.add('bad'); setTimeout(() => boxes[i] && boxes[i].classList.remove('bad'), 250); }
   stat(); mark(); });
-start(Math.min(unlocked - 1, levels.length - 1));
-})();
+me(); if (!fb) start(Math.min(P.unlocked - 1, levels.length - 1));

@@ -11,3 +11,7 @@ Content edit korte hobe shudhu `data.js`.
 5. `https://YOUR-SITE/admin.html` e giye Google login korun. Shudhu `ruhulamineasy@gmail.com` access pabe (rules diye enforce kora).
 
 Admin e: message list (realtime), search, unread filter, mark read, reply, delete, CSV export.
+
+## Typing practice (/typing)
+- 34 level + unlimited mode + sound. Login korle progress Firestore `users/{uid}` e save hoy.
+- Authentication > Sign-in method e **Email/Password** ar **Google**, dutoi Enable korun.

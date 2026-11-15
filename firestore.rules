@@ -7,7 +7,6 @@ service cloud.firestore {
         && request.auth.token.email_verified == true;
     }
     match /messages/{id} {
-      // Visitor shudhu pathate parbe. Poda, edit, delete shudhu admin (apni).
       allow read, delete: if isAdmin();
       allow update: if isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read']);
       allow create: if request.resource.data.keys().hasOnly(['name','email','message','createdAt'])
@@ -15,6 +14,15 @@ service cloud.firestore {
         && request.resource.data.email is string && request.resource.data.email.size() <= 150
         && request.resource.data.message is string && request.resource.data.message.size() > 0 && request.resource.data.message.size() <= 3000
         && request.resource.data.createdAt == request.time;
+    }
+    // Typing progress: protyek user shudhu nijer data porte/likhte pare.
+    match /users/{uid} {
+      allow read: if request.auth != null && (request.auth.uid == uid || isAdmin());
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['name','unlocked','best','totalKeys','updatedAt'])
+        && request.resource.data.unlocked is int && request.resource.data.unlocked >= 1 && request.resource.data.unlocked <= 100
+        && request.resource.data.totalKeys is int && request.resource.data.totalKeys >= 0;
+      allow delete: if false;
     }
   }
 }
