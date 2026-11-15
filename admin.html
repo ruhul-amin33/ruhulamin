@@ -19,7 +19,7 @@ button.d{color:var(--dn)}button.on{border-color:var(--ac);color:var(--ac)}
 .act{display:flex;gap:8px;flex-wrap:wrap}.act a{text-decoration:none;color:inherit}#err{color:var(--dn)}
 </style></head><body><div class="w">
 <header><h1>Messages</h1><div><a href="/" style="color:var(--mu);margin-right:12px">← Back to site</a><span id="who"></span></div></header>
-<div id="login" hidden><p>Admin login korun (shudhu apnar Google account).</p><button class="p" id="in">Sign in with Google</button><p id="err"></p></div>
+<div id="login" hidden><p>Sign in with the admin Google account.</p><button class="p" id="in">Sign in with Google</button><p id="err"></p></div>
 <div id="app" hidden>
 <div class="bar"><input id="q" placeholder="Search name, email, message…"><button id="fa" class="on">All</button><button id="fu">Unread</button><button id="csv">Export CSV</button></div>
 <div class="st" id="stat"></div><div id="list"></div></div></div>
@@ -37,7 +37,7 @@ onAuthStateChanged(auth,u=>{
   const ok=u&&u.email===ADMIN;
   $('login').hidden=!!ok;$('app').hidden=!ok;$('err').textContent='';
   $('who').innerHTML='';
-  if(u&&!ok){$('err').textContent='Ei account e access nai: '+u.email;signOut(auth);return}
+  if(u&&!ok){$('err').textContent='This account does not have access: '+u.email;signOut(auth);return}
   if(!ok)return;
   const o=document.createElement('button');o.textContent='Sign out ('+u.email+')';o.onclick=()=>signOut(auth);$('who').append(o);
   unsub=onSnapshot(query(collection(db,'messages'),orderBy('createdAt','desc')),s=>{all=s.docs.map(d=>({id:d.id,...d.data()}));draw()},e=>$('stat').textContent='Error: '+e.message);
@@ -47,7 +47,7 @@ function draw(){
   const k=$('q').value.toLowerCase(),L=$('list');L.innerHTML='';
   const r=all.filter(m=>(!only||!m.read)&&(m.name+' '+m.email+' '+m.message).toLowerCase().includes(k));
   $('stat').textContent=`${all.length} total · ${all.filter(m=>!m.read).length} unread · showing ${r.length}`;
-  if(!r.length){L.textContent='Kono message nai.';return}
+  if(!r.length){L.textContent='No messages yet.';return}
   for(const m of r){
     const c=document.createElement('div');c.className='m'+(m.read?'':' un');
     const t=document.createElement('div');t.className='top';
@@ -58,7 +58,7 @@ function draw(){
     const rd=document.createElement('button');rd.textContent=m.read?'Mark unread':'Mark read';rd.onclick=()=>updateDoc(doc(db,'messages',m.id),{read:!m.read});
     a.append(rd);
     if(m.email){const rp=document.createElement('button');rp.textContent='Reply';rp.onclick=()=>location.href='mailto:'+m.email+'?subject='+encodeURIComponent('Re: your message');a.append(rp)}
-    const dl=document.createElement('button');dl.className='d';dl.textContent='Delete';dl.onclick=()=>{if(confirm('Delete korben?'))deleteDoc(doc(db,'messages',m.id))};a.append(dl);
+    const dl=document.createElement('button');dl.className='d';dl.textContent='Delete';dl.onclick=()=>{if(confirm('Delete this message?'))deleteDoc(doc(db,'messages',m.id))};a.append(dl);
     c.append(t,e,x,a);L.append(c);
   }
 }

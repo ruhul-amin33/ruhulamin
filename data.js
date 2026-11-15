@@ -1,14 +1,14 @@
-/* ====== SHUDHU EI FILE EDIT KORLEI HOBE ====== */
+/* ====== EDIT ONLY THIS FILE TO CHANGE THE SITE CONTENT ====== */
 const SITE = {
-  name: "Ruhul Amin",                      // <-- apnar nam
-  role: "Vibe Coder & AI-Assisted Developer",                  // <-- apnar porichoy
+  name: "Ruhul Amin",                      // <-- your name
+  role: "Vibe Coder & AI-Assisted Developer",                  // <-- your title
   tagline: "I build websites and apps by coding with AI, and I bring an engineer's eye to every detail.", // <-- hero er choto porichoy
-  typed: ["websites", "Android apps", "online stores", "ideas with AI"],   // <-- hero te likhe likhe dekhano shabdo
-  status: "Available for new projects",   // <-- hero er sobuj status; na chaile "" rakhun
+  typed: ["websites", "Android apps", "online stores", "ideas with AI"],   // <-- words typed in the hero
+  status: "Available for new projects",   // <-- green status in the hero; use "" to hide it
   location: "Bangladesh",
   education: { school: "Sylhet Engineering College", degree: "Electrical and Electronic Engineering" },
-  cv: "",                                // CV PDF downloads/ e rakhun, tarpor "downloads/cv.pdf" likhun
-  photo: "assets/photo.jpg",              // <-- nijer chobi assets/ folder e dile hoy (na dile initials dekhabe)
+  cv: "",                                // put your CV PDF in downloads/, then write "downloads/cv.pdf"
+  photo: "assets/photo.jpg",              // <-- put your photo in assets/ (initials show if missing)
   about: [
     "I'm Ruhul Amin, a vibe coder who builds websites and apps by coding with AI, and an Electrical and Electronic Engineering student at Sylhet Engineering College.",
     "I don't build AI models. I use AI tools to write, test and ship code faster, then review the result with an engineer's problem-solving mindset. That is how I took RumeDio Shop, Paraffin and YT BG Player from idea to a working product.",
@@ -65,7 +65,7 @@ const SITE = {
         "Location-based delivery pricing: Dhaka ৳60, outside Dhaka ৳120, free in Dhaka over ৳1,500",
         "Help and support centre for customers"
       ],
-      tech: ["Single-page app", "Cash on delivery", "Hosted on Vercel"],   // <-- asol tech stack likhe din
+      tech: ["Single-page app", "Cash on delivery", "Hosted on Vercel"],   // <-- write the real tech stack
       live: "https://rumedio.vercel.app/#/",
       code: "",
       image: "",                           // screenshot: "assets/rumedio.jpg"

@@ -52,29 +52,48 @@ const guest = () => { try { return Object.assign(blank(), JSON.parse(ls.get('tp_
 let P = guest(), user = null;
 const merge = (a, b) => { const r = { unlocked: Math.max(a.unlocked || 1, b.unlocked || 1), keys: (a.keys || 0) + (b.keys || 0), best: { ...a.best } };
   for (const k in b.best) { const x = r.best[k], y = b.best[k]; if (!x || y.wpm > x.wpm) r.best[k] = y } return r; };
-root.innerHTML = '<div class="tp-auth"><div class="tp-me"><span></span><button type="button" class="ab"></button></div><div class="tp-form" hidden><input class="fn" placeholder="Name (register er jonno)" autocomplete="name"><input class="fe" type="email" placeholder="Email" autocomplete="email"><input class="fp" type="password" placeholder="Password (min 6)" autocomplete="current-password"><div class="fb"><button type="button" data-a="l">Login</button><button type="button" data-a="r">Register</button><button type="button" data-a="g">Google</button><button type="button" data-a="f" class="lk">Forgot password?</button></div><p class="fm" role="status"></p></div></div><div class="tp-lv"></div><div class="tp-bar"><label>∞ Unlimited: <select></select></label><button type="button" class="snd"></button></div><div class="tp-pad" tabindex="0" aria-label="Typing practice area"><div class="tp-chars"></div><p class="tp-hint"></p><div class="tp-kb"></div></div><div class="tp-prog"><i></i></div><div class="tp-stats"><span>Speed <b id="tpw">0</b> WPM</span><span>Accuracy <b id="tpa">100</b>%</span><span>Progress <b id="tpp">0</b></span></div><small class="tp-note">Click kore type korun. 500 level. Level pass korte 90-95% accuracy lagbe.</small>';
+root.innerHTML = '<div class="tp-auth"><div class="tp-me"><span></span><button type="button" class="ab"></button></div><div class="tp-form" hidden><input class="fn" placeholder="Name (for registering)" autocomplete="name"><input class="fe" type="email" placeholder="Email" autocomplete="email"><input class="fp" type="password" placeholder="Password (min 6)" autocomplete="current-password"><div class="fb"><button type="button" data-a="l">Login</button><button type="button" data-a="r">Register</button><button type="button" data-a="g">Google</button><button type="button" data-a="f" class="lk">Forgot password?</button></div><p class="fm" role="status"></p></div></div><div class="tp-lv"></div><div class="tp-bar"><label>∞ Unlimited: <select></select></label><button type="button" class="snd"></button></div><div class="tp-pad" tabindex="0" aria-label="Typing practice area"><div class="tp-chars"></div><p class="tp-hint"></p><div class="tp-kb"></div></div><div class="tp-prog"><i></i></div><div class="tp-stats"><span>Speed <b id="tpw">0</b> WPM</span><span>Accuracy <b id="tpa">100</b>%</span><span>Progress <b id="tpp">0</b></span></div><small class="tp-note">Click the practice area and start typing. 500 levels. You need 90-95% accuracy to pass a level.</small>';
 const $ = s => root.querySelector(s), pad = $('.tp-pad'), chars = $('.tp-chars'), hint = $('.tp-hint'), kb = $('.tp-kb'), lv = $('.tp-lv'), sel = $('select'), sb = $('.snd'), form = $('.tp-form'), fm = $('.fm'), ab = $('.ab'), meT = $('.tp-me span');
-const save = () => { if (user && fb) fb.F.setDoc(fb.F.doc(fb.db, 'users', user.uid), { name: user.displayName || user.email.split('@')[0], unlocked: P.unlocked, best: P.best, totalKeys: P.keys, updatedAt: fb.F.serverTimestamp() }, { merge: true }).catch(() => meT.textContent = 'Save hoyni, internet/rules check korun.'); else ls.set('tp_p', JSON.stringify(P)); };
+const save = () => { if (user && fb) fb.F.setDoc(fb.F.doc(fb.db, 'users', user.uid), { name: user.displayName || user.email.split('@')[0], unlocked: P.unlocked, best: P.best, totalKeys: P.keys, updatedAt: fb.F.serverTimestamp() }, { merge: true }).catch(() => meT.textContent = 'Could not save. Check your internet connection or Firestore rules.'); else ls.set('tp_p', JSON.stringify(P)); };
 const me = () => { const d = Object.keys(P.best).length, bw = Math.max(0, ...Object.values(P.best).map(b => b.wpm));
-  meT.textContent = user ? `👤 ${user.displayName || user.email} · ${d} levels done · best ${bw} WPM · ${P.keys} keys` : 'Guest mode. Account banale progress save thakbe, pore ese continue korte parben.';
+  meT.textContent = user ? `👤 ${user.displayName || user.email} · ${d} levels done · best ${bw} WPM · ${P.keys} keys` : 'Guest mode. Create an account to save your progress and continue anytime.';
   ab.textContent = user ? 'Sign out' : 'Login / Register'; form.hidden = form.hidden || !!user; };
-ab.onclick = () => user ? fb.Au.signOut(fb.auth) : (fb ? (form.hidden = !form.hidden) : meT.textContent = 'Firebase load hoyni.');
-const em = { 'auth/invalid-credential': 'Email ba password bhul.', 'auth/email-already-in-use': 'Ei email e account ache, Login korun.', 'auth/weak-password': 'Password kom pokkhe 6 character.', 'auth/invalid-email': 'Email thik na.', 'auth/operation-not-allowed': 'Firebase e ei login method enable kora nai.', 'auth/popup-closed-by-user': '', 'auth/missing-password': 'Password din.' };
+ab.onclick = () => user ? fb.Au.signOut(fb.auth) : (fb ? (form.hidden = !form.hidden) : meT.textContent = 'Firebase could not load.');
+const em = { 'auth/invalid-credential': 'Wrong email or password.', 'auth/email-already-in-use': 'An account with this email already exists. Please log in.', 'auth/weak-password': 'Password must be at least 6 characters.', 'auth/invalid-email': 'Invalid email address.', 'auth/operation-not-allowed': 'This sign-in method is not enabled in Firebase.', 'auth/popup-closed-by-user': '', 'auth/missing-password': 'Please enter a password.' };
 form.onclick = async e => { const a = e.target.dataset.a; if (!a || !fb) return; const { Au, auth } = fb, mail = $('.fe').value.trim(), pw = $('.fp').value; fm.textContent = '';
   try { if (a === 'l') await Au.signInWithEmailAndPassword(auth, mail, pw);
     else if (a === 'r') { const c = await Au.createUserWithEmailAndPassword(auth, mail, pw); await Au.updateProfile(c.user, { displayName: $('.fn').value.trim() || mail.split('@')[0] }); user = c.user; save(); me(); }
     else if (a === 'g') await Au.signInWithPopup(auth, new Au.GoogleAuthProvider());
-    else { await Au.sendPasswordResetEmail(auth, mail); fm.textContent = 'Reset email pathano hoyeche.'; } }
+    else { await Au.sendPasswordResetEmail(auth, mail); fm.textContent = 'Password reset email sent.'; } }
   catch (err) { fm.textContent = em[err.code] ?? err.code; } };
 if (fb) fb.Au.onAuthStateChanged(fb.auth, async u => { user = u;
   if (u) { try { const s = await fb.F.getDoc(fb.F.doc(fb.db, 'users', u.uid)), c = s.exists() ? s.data() : {};
-      P = merge({ unlocked: c.unlocked || 1, keys: c.totalKeys || 0, best: c.best || {} }, guest()); ls.set('tp_p', ''); save(); } catch (e) { fm.textContent = 'Progress load hoyni (Firestore rules publish korun).'; } }
+      P = merge({ unlocked: c.unlocked || 1, keys: c.totalKeys || 0, best: c.best || {} }, guest()); ls.set('tp_p', ''); save(); } catch (e) { fm.textContent = 'Could not load progress (publish the Firestore rules).'; } }
   else P = guest();
   me(); start(Math.min(P.unlocked - 1, levels.length - 1)); });
 Object.keys(inf).forEach(k => sel.add(new Option(k, k)));
 const keys = {}, mk = (c, label, w) => { const k = document.createElement('i'); k.textContent = label || c; k.style.setProperty('--h', hues[fo[c]]); if (w) k.style.flex = w; keys[c] = k; return k; };
 rows.forEach(r => { const d = document.createElement('div'); [...r].forEach(c => d.append(mk(c))); kb.append(d); });
 const sp = document.createElement('div'); sp.append(mk(' ', 'space', 6)); kb.append(sp);
+/* animated 3D hands */
+const hw = document.createElement('span'); hw.className = 'tp-hands'; kb.append(hw);
+const HOME = ['a', 's', 'd', 'f', ' ', 'j', 'k', 'l', ';'], Fg = [], Pm = [document.createElement('b'), document.createElement('b')];
+Pm.forEach(p => { p.className = 'hp'; hw.append(p); });
+for (let n = 0; n < 10; n++) { const e = document.createElement('b'); e.className = 'hf'; hw.append(e); Fg.push({ el: e }); }
+let actF = null;
+const setHands = c => { Fg.forEach(f => { f.el.style.transform = ''; f.el.classList.remove('act'); }); actF = null; if (!c || !keys[c] || !Fg[0].w) return;
+  let fi = fo[c]; if (fi === 4) fi = i % 2 ? 4 : 9;
+  const f = Fg[fi], k = keys[c]; actF = f; f.el.classList.add('act');
+  if (fi !== 4 && fi !== 9) { const dx = k.offsetLeft + k.offsetWidth / 2 - f.bx, dy = k.offsetTop + k.offsetHeight / 2 - f.by;
+    f.el.style.transform = `rotate(${Math.atan2(dx, -dy)}rad) scaleY(${Math.hypot(dx, dy) / (f.l - f.w / 2)})`; } };
+const layout = () => { const kw = keys.a.offsetWidth; if (!kw) return; const W = kw * .86, L = kw * 4.1, sp = keys[' '];
+  Fg.forEach((f, fi) => { const th = fi === 4 || fi === 9, w = th ? W * 1.15 : W, l = th ? L * .52 : L * [.84, .98, 1.06, .98, 0, .98, 1.06, .98, .84][fi % 9 === fi ? fi : 4];
+    const x = th ? sp.offsetLeft + sp.offsetWidth * (fi === 4 ? .3 : .7) : keys[HOME[fi]].offsetLeft + keys[HOME[fi]].offsetWidth / 2, y = th ? sp.offsetTop + sp.offsetHeight / 2 : keys[HOME[fi]].offsetTop + keys[HOME[fi]].offsetHeight / 2;
+    Object.assign(f, { x, y, w, l, bx: x, by: y - w / 2 + l }); Object.assign(f.el.style, { width: w + 'px', height: l + 'px', left: x - w / 2 + 'px', top: y - w / 2 + 'px' }); });
+  [[0, 3], [5, 8]].forEach(([a, b], n) => { const x0 = Math.min(Fg[a].x, Fg[b].x) - W * .7, x1 = Math.max(Fg[a].x, Fg[b].x) + W * .7;
+    Object.assign(Pm[n].style, { left: x0 + 'px', width: x1 - x0 + 'px', top: kb.offsetHeight - kw * .45 + 'px', height: kw * 3.2 + 'px' }); });
+  setHands(done ? null : text[i]); };
+new ResizeObserver(layout).observe(kb);
 let text = '', i = 0, err = 0, typed = 0, t0 = 0, done = false, passed = false, cur = 0, mode = 'lv', boxes = [];
 const snbtn = () => sb.textContent = snd ? '🔊 Sound on' : '🔇 Sound off';
 sb.onclick = () => { snd = !snd; ls.set('tp_snd', snd ? '1' : '0'); snbtn(); ok(); pad.focus(); }; snbtn();
@@ -93,9 +112,9 @@ const stat = () => { $('.tp-prog i').style.width = (mode === 'inf' ? typed % 100
 const mark = () => { const w = Math.floor(Math.min(i, text.length - 1) / 30) * 30; if (w !== wv) { wv = w; chars.innerHTML = ''; boxes = []; add(text.slice(w, w + 60)); }
   boxes.forEach((b, n) => b.className = w + n < i ? 'ok' : w + n === i ? 'now' : '');
   Object.values(keys).forEach(k => k.classList.remove('nx'));
-  if (done) { hint.innerHTML = passed ? `Level ${cur + 1} complete! ${wpm()} WPM, ${acc()}%. <b>Enter</b> chaple porer level.` : `${acc()}% accuracy. ${need()}% lagbe. <b>Enter</b> chaple abar try.`; return; }
+  if (done) { hint.innerHTML = passed ? `Level ${cur + 1} complete! ${wpm()} WPM, ${acc()}%. Press <b>Enter</b> for the next level.` : `${acc()}% accuracy. ${need()}% needed. Press <b>Enter</b> to try again.`; setHands(null); return; }
   const c = text[i]; keys[c] && keys[c].classList.add('nx');
-  hint.innerHTML = `${mode === 'inf' ? '∞ ' : `Level ${cur + 1} · need ${need()}% · `}Next: <b>${c === ' ' ? 'space' : c}</b> — use your ${names[fo[c]]}`; };
+  hint.innerHTML = `${mode === 'inf' ? '∞ ' : `Level ${cur + 1} · need ${need()}% · `}Next: <b>${c === ' ' ? 'space' : c}</b> — use your ${names[fo[c]]}`; setHands(c); };
 function start(n) {
   if (n === 'inf') { mode = 'inf'; text = inf[sel.value]() + ' ' + inf[sel.value](); } else { mode = 'lv'; if (n !== undefined) cur = n; text = levels[cur][1](); stg = stages.findIndex(([, x, y]) => cur >= x && cur < y); }
   i = err = typed = t0 = 0; done = passed = false; wv = -1; cards(); stat(); mark(); }
@@ -108,6 +127,7 @@ pad.addEventListener('keydown', e => {
   if (e.key === 'Enter' && done) { e.preventDefault(); return start(passed && cur + 1 < levels.length ? cur + 1 : cur); }
   if (e.key.length !== 1 || done) return; e.preventDefault();
   const k = keys[e.key.toLowerCase()]; if (k) { k.classList.add('pr'); setTimeout(() => k.classList.remove('pr'), 120); }
+  if (actF) { actF.el.classList.remove('tap'); void actF.el.offsetWidth; actF.el.classList.add('tap'); }
   if (!t0) t0 = Date.now();
   if (e.key === text[i]) { i++; typed++; ok();
     if (mode === 'inf') { if (typed % 100 === 0) { P.keys += 100; save(); me(); } if (text.length - i < 80) text += ' ' + inf[sel.value](); }

@@ -15,7 +15,7 @@ service cloud.firestore {
         && request.resource.data.message is string && request.resource.data.message.size() > 0 && request.resource.data.message.size() <= 3000
         && request.resource.data.createdAt == request.time;
     }
-    // Typing progress: protyek user shudhu nijer data porte/likhte pare.
+    // Typing progress: each user can only read and write their own data.
     match /users/{uid} {
       allow read: if request.auth != null && (request.auth.uid == uid || isAdmin());
       allow create, update: if request.auth != null && request.auth.uid == uid
