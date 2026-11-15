@@ -461,16 +461,17 @@ img,svg,video{max-width:100%}
 /* ===== 3D animated hands ===== */
 .tp-kb{position:relative;margin-bottom:170px}.tp-kb>div:nth-last-child(2) i{max-width:none}
 .tp-hands{position:absolute;inset:0;display:block;pointer-events:none;transform:translateZ(28px);transform-style:preserve-3d}
-.hf,.hp{position:absolute;display:block}.hf svg,.hp svg{display:block;width:100%;height:100%;overflow:visible}
-.tp-hands{--hl:var(--acc);--ol:color-mix(in srgb,var(--ink) 45%,transparent);--fl:color-mix(in srgb,var(--ink) 6%,transparent)}
+.hp{position:absolute;display:block}.hp svg{display:block;width:100%;height:100%;overflow:visible}
+.hf{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible}
+.tp-hands{--hl:var(--acc);--ol:color-mix(in srgb,var(--ink) 45%,transparent)}
 .hp svg{-webkit-mask-image:linear-gradient(#000 60%,transparent 96%);mask-image:linear-gradient(#000 60%,transparent 96%)}
-.pf{fill:var(--fl);stroke:none}.ps{fill:none;stroke:var(--ol);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.fg{opacity:.07}.fg path{fill:var(--ink);stroke:none}
+.ps{fill:none;stroke:var(--ol);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
 .tf,.ts{fill:none;stroke:none}.ts{stroke-linecap:round;vector-effect:non-scaling-stroke}
 .th.act .tf{fill:color-mix(in srgb,var(--hl) 22%,transparent)}.th.act .ts{stroke:var(--hl);stroke-width:3}
 .th.tap{animation:thTap .17s ease-out}@keyframes thTap{50%{transform:translateY(.1px)}}
-.hf{transform-origin:50% 100%;opacity:0;transition:transform .22s cubic-bezier(.3,1.35,.5,1),opacity .15s}.hf.act{opacity:1}
-.hf svg{-webkit-mask-image:linear-gradient(to top,transparent,#000 40%);mask-image:linear-gradient(to top,transparent,#000 40%)}
-.sk{fill:color-mix(in srgb,var(--hl) 20%,transparent);stroke:var(--hl);stroke-width:3;stroke-linecap:round;vector-effect:non-scaling-stroke}
-.hf.tap{animation:hfTap .17s ease-out}@keyframes hfTap{50%{translate:0 6px}}
+.sk{fill:color-mix(in srgb,var(--hl) 20%,transparent);stroke:var(--hl);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:0;transition:opacity .15s}.sk.act{opacity:1}
+.sk.tap{animation:skTap .17s ease-out}@keyframes skTap{50%{transform:translateY(5px)}}
 @media(prefers-reduced-motion:reduce){.hf,.hp{animation:none!important;transition:none}}
 .tp-kb{transform:rotateX(12deg);margin-bottom:200px}
+.tp-hands[hidden]{display:none}.tp-kb.nohand{margin-bottom:24px}
