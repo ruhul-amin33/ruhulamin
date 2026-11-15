@@ -78,10 +78,10 @@ const sp = document.createElement('div'); sp.append(mk(' ', 'space', 6)); kb.app
 /* animated 3D hands */
 const hw = document.createElement('span'); hw.className = 'tp-hands'; kb.append(hw);
 const HOME = ['a', 's', 'd', 'f', ' ', 'j', 'k', 'l', ';'], Fg = [], Pm = [document.createElement('b'), document.createElement('b')];
-const SK = 'M7 300C7 210 9 130 13 66C15 26 22 3 30 3S45 26 47 66C51 130 53 210 53 300Z';
-const FS = `<svg viewBox="0 0 60 300" preserveAspectRatio="none"><path class="sk" d="${SK}"/><path class="tn" d="${SK}"/><ellipse class="nl" cx="30" cy="36" rx="11" ry="17"/><path class="cr" d="M14 128Q30 136 46 128M12 208Q30 217 48 208"/></svg>`;
-const PS = '<svg viewBox="0 0 200 300" preserveAspectRatio="none"><path class="sk" d="M10 36Q10 8 40 8H160Q192 8 194 36C199 82 196 124 177 154C168 172 172 220 172 300H38C38 220 34 170 22 140C10 112 8 72 10 36Z"/><path class="cr" d="M30 72Q100 96 172 62M146 96Q118 136 124 190"/></svg>';
-hw.insertAdjacentHTML('afterbegin', '<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="skin" x1="0" x2="1"><stop offset="0" stop-color="hsl(16 45% 56%)" stop-opacity=".62"/><stop offset=".35" stop-color="hsl(26 65% 76%)" stop-opacity=".52"/><stop offset=".62" stop-color="hsl(28 70% 83%)" stop-opacity=".46"/><stop offset="1" stop-color="hsl(16 45% 54%)" stop-opacity=".62"/></linearGradient></defs></svg>');
+const SK = 'M7 300C7 210 9 130 13 66C15 26 22 3 30 3S45 26 47 66C51 130 53 210 53 300';
+const FS = `<svg viewBox="0 0 60 300" preserveAspectRatio="none"><path class="sk" d="${SK}"/><path class="tn" d="${SK}"/></svg>`;
+const PL = 'M10 36C8 72 10 112 22 140C34 170 38 220 38 300', PR = 'M194 36C199 82 196 124 177 154C168 172 172 220 172 300';
+const PS = `<svg viewBox="0 0 200 300" preserveAspectRatio="none"><path class="pf" d="${PL}L172 300C172 220 168 172 177 154C196 124 199 82 194 36Z"/><path class="ps" d="${PL}"/><path class="ps" d="${PR}"/></svg>`;
 Pm.forEach((p, n) => { p.className = 'hp'; p.innerHTML = PS; if (n) p.style.transform = 'scaleX(-1)'; hw.append(p); });
 for (let n = 0; n < 10; n++) { const e = document.createElement('b'); e.className = 'hf'; e.innerHTML = FS; hw.append(e); Fg.push({ el: e }); }
 let actF = null;
