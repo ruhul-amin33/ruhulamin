@@ -13,5 +13,5 @@ Content edit korte hobe shudhu `data.js`.
 Admin e: message list (realtime), search, unread filter, mark read, reply, delete, CSV export.
 
 ## Typing practice (/typing)
-- 34 level + unlimited mode + sound. Login korle progress Firestore `users/{uid}` e save hoy.
+- 500 level + unlimited mode + sound. Login korle progress Firestore `users/{uid}` e save hoy.
 - Authentication > Sign-in method e **Email/Password** ar **Google**, dutoi Enable korun.

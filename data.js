@@ -11,7 +11,7 @@ const SITE = {
   photo: "assets/photo.jpg",              // <-- nijer chobi assets/ folder e dile hoy (na dile initials dekhabe)
   about: [
     "I'm Ruhul Amin, a vibe coder who builds websites and apps by coding with AI, and an Electrical and Electronic Engineering student at Sylhet Engineering College.",
-    "I don't build AI models. I use AI tools to write, test and ship code faster, then review the result with an engineer's problem-solving mindset. That is how I took RumeDio Shop and YT BG Player from idea to a working product.",
+    "I don't build AI models. I use AI tools to write, test and ship code faster, then review the result with an engineer's problem-solving mindset. That is how I took RumeDio Shop, Paraffin and YT BG Player from idea to a working product.",
     "I care about clean results: fast, reliable and easy to use. I keep learning new AI tools and turn real problems into simple digital products."
   ],
   services: [
@@ -35,6 +35,24 @@ const SITE = {
     { title: "Launch", text: "I deploy it, make sure everything works and hand over what you need to manage it." }
   ],
   projects: [
+    {
+      title: "Paraffin (প্যারাফিন)",
+      kind: "EdTech platform",
+      facts: [["Platform", "Web"], ["Language", "Bangla"], ["Exams", "Admission, HSC, SSC, BCS"]],
+      desc: "A Bangla EdTech platform for students in Bangladesh. It brings chapter-wise MCQ question banks, online model tests, live exams and result analysis into one place.",
+      points: [
+        "Chapter-wise MCQ question bank for Class 6-8, SSC, HSC, admission and BCS",
+        "Live exams, model tests and quizzes with result analysis",
+        "Courses, PDF books and notes in one place",
+        "Vocab Baaz for English vocabulary and game-style learning",
+        "Bookmarks and mentor support for students"
+      ],
+      tech: ["Web platform", "Bangla interface", "Exams & question bank"],
+      live: "https://paraffin.tech/",
+      code: "",
+      image: "",
+      file: ""
+    },
     {
       title: "RumeDio Shop",
       kind: "Web app",
