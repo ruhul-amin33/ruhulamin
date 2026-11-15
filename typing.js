@@ -75,28 +75,29 @@ Object.keys(inf).forEach(k => sel.add(new Option(k, k)));
 const keys = {}, mk = (c, label, w) => { const k = document.createElement('i'); k.textContent = label || c; k.style.setProperty('--h', hues[fo[c]]); if (w) k.style.flex = w; keys[c] = k; return k; };
 rows.forEach(r => { const d = document.createElement('div'); [...r].forEach(c => d.append(mk(c))); kb.append(d); });
 const sp = document.createElement('div'); sp.append(mk(' ', 'space', 6)); kb.append(sp);
-/* animated 3D hands */
+/* animated hands (outline style) */
 const hw = document.createElement('span'); hw.className = 'tp-hands'; kb.append(hw);
-const HOME = ['a', 's', 'd', 'f', ' ', 'j', 'k', 'l', ';'], Fg = [], Pm = [document.createElement('b'), document.createElement('b')];
-const SK = 'M7 300C7 210 9 130 13 66C15 26 22 3 30 3S45 26 47 66C51 130 53 210 53 300';
-const FS = `<svg viewBox="0 0 60 300" preserveAspectRatio="none"><path class="sk" d="${SK}"/><path class="tn" d="${SK}"/></svg>`;
-const PL = 'M10 36C8 72 10 112 22 140C34 170 38 220 38 300', PR = 'M194 36C199 82 196 124 177 154C168 172 172 220 172 300';
-const PS = `<svg viewBox="0 0 200 300" preserveAspectRatio="none"><path class="pf" d="${PL}L172 300C172 220 168 172 177 154C196 124 199 82 194 36Z"/><path class="ps" d="${PL}"/><path class="ps" d="${PR}"/></svg>`;
-Pm.forEach((p, n) => { p.className = 'hp'; p.innerHTML = PS; if (n) p.style.transform = 'scaleX(-1)'; hw.append(p); });
-for (let n = 0; n < 10; n++) { const e = document.createElement('b'); e.className = 'hf'; e.innerHTML = FS; hw.append(e); Fg.push({ el: e }); }
-let actF = null;
-const setHands = c => { Fg.forEach(f => { f.el.style.transform = f.rot ? `rotate(${f.rot}rad)` : ''; f.el.classList.remove('act'); }); actF = null; if (!c || !keys[c] || !Fg[0].w) return;
+const HOME = ['a', 's', 'd', 'f', ' ', 'j', 'k', 'l', ';'], Fg = [], Pm = [document.createElement('b'), document.createElement('b')], K = [2.3, 2.55, 2.55, 2.55];
+/* one hand outline, units: x = key pitch, y = row pitch, origin = pinky home key centre */
+const HD = 'M0.4 8L0.4 7.2C0.4 6 -0.45 4.8 -0.5 3.6C-0.52 3 -0.42 2.7 -0.42 2.3L-0.42 0.1C-0.42 -0.13 -0.23 -0.32 0 -0.32C0.23 -0.32 0.42 -0.13 0.42 0.1L0.42 2.2C0.42 2.34 0.58 2.34 0.58 2.2L0.58 0C0.58 -0.23 0.77 -0.42 1 -0.42C1.23 -0.42 1.42 -0.23 1.42 0L1.42 2.45C1.42 2.59 1.58 2.59 1.58 2.45L1.58 -0.06C1.58 -0.29 1.77 -0.48 2 -0.48C2.23 -0.48 2.42 -0.29 2.42 -0.06L2.42 2.45C2.42 2.59 2.58 2.59 2.58 2.45L2.58 0C2.58 -0.23 2.77 -0.42 3 -0.42C3.23 -0.42 3.42 -0.23 3.42 0L3.42 3.1C3.42 3.25 3.62 3.25 3.62 3.1';
+const TA = 'L3.64 2.3C3.64 1.9 3.78 1.65 3.96 1.65C4.16 1.65 4.32 1.9 4.32 2.3C4.36 3.1 4.35 3.7 4.22 4.4';
+const HAND = `<svg viewBox="-0.6 -0.7 5.3 8.9" preserveAspectRatio="none"><path class="pf" d="${HD}${TA}C4 5.4 2.9 6.2 2.8 7.2L2.8 8Z"/><path class="ps" d="${HD}${TA}C4 5.4 2.9 6.2 2.8 7.2L2.8 8"/><g class="th"><path class="tf" d="M3.62 3.1${TA}Z"/><path class="ts" d="M3.62 3.1${TA}"/></g></svg>`;
+Pm.forEach((p, n) => { p.className = 'hp'; p.innerHTML = HAND; if (n) p.style.transform = 'scaleX(-1)'; hw.append(p); });
+for (let n = 0; n < 10; n++) { if (n === 4 || n === 9) { Fg.push({ el: Pm[n === 4 ? 0 : 1].querySelector('.th') }); continue; }
+  const e = document.createElement('b'); e.className = 'hf'; hw.append(e); Fg.push({ el: e }); }
+let actF = null, G = null;
+const ctr = k => [k.offsetLeft + k.offsetWidth / 2, k.offsetTop + k.offsetHeight / 2];
+const setHands = c => { Fg.forEach(f => f.el.classList.remove('act')); actF = null; if (!c || !keys[c] || !G) return;
   let fi = fo[c]; if (fi === 4) fi = i % 2 ? 4 : 9;
-  const f = Fg[fi], k = keys[c]; actF = f; f.el.classList.add('act');
-  if (fi !== 4 && fi !== 9) { const dx = k.offsetLeft + k.offsetWidth / 2 - f.bx, dy = k.offsetTop + k.offsetHeight / 2 - f.by;
-    f.el.style.transform = `rotate(${Math.atan2(dx, -dy)}rad) scaleY(${Math.hypot(dx, dy) / (f.l - f.w / 2)})`; } };
-const layout = () => { const kw = keys.a.offsetWidth; if (!kw) return; const W = kw * .95, L = kw * 4.5, sp = keys[' '];
-  Fg.forEach((f, fi) => { const th = fi === 4 || fi === 9, w = th ? W * 1.15 : W, l = th ? L * .55 : L * [.84, .98, 1.06, .98, 0, .98, 1.06, .98, .84][fi % 9 === fi ? fi : 4];
-    const x = th ? sp.offsetLeft + sp.offsetWidth * (fi === 4 ? .43 : .57) : keys[HOME[fi]].offsetLeft + keys[HOME[fi]].offsetWidth / 2, y = th ? sp.offsetTop + sp.offsetHeight / 2 : keys[HOME[fi]].offsetTop + keys[HOME[fi]].offsetHeight / 2;
-    const rot = fi === 4 ? .35 : fi === 9 ? -.35 : 0, bx = x - (l - w / 2) * Math.sin(rot), by = y + (l - w / 2) * Math.cos(rot);
-    Object.assign(f, { x, y, w, l, rot, bx, by }); Object.assign(f.el.style, { width: w + 'px', height: l + 'px', left: bx - w / 2 + 'px', top: by - l + 'px', transform: rot ? `rotate(${rot}rad)` : '' }); });
-  [[Fg[0].x - W * .95, Fg[3].x + W * 1.1], [Fg[5].x - W * 1.1, Fg[8].x + W * .95]].forEach(([x0, x1], n) => {
-    Object.assign(Pm[n].style, { left: x0 + 'px', width: x1 - x0 + 'px', top: Fg[3].by - kw * 1.6 + 'px', height: kw * 5.6 + 'px' }); });
+  const f = Fg[fi]; actF = f; f.el.classList.add('act');
+  if (fi === 4 || fi === 9) return;
+  const w = .84 * G.sx, r = w / 2, [hx, hy] = ctr(keys[HOME[fi]]), [kx, ky] = ctr(keys[c]);
+  const bx = hx, by = hy + K[fi < 4 ? fi : 8 - fi] * G.sy, dx = kx - bx, dy = ky - by, d = Math.hypot(dx, dy), h = d + r;
+  f.el.innerHTML = `<svg width="${w}" height="${h}"><path class="sk" d="M0 ${h}L0 ${r}A${r} ${r} 0 0 1 ${w} ${r}L${w} ${h}"/></svg>`;
+  Object.assign(f.el.style, { width: w + 'px', height: h + 'px', left: bx - w / 2 + 'px', top: by - h + 'px', transform: `rotate(${Math.atan2(dx, -dy)}rad)` }); };
+const layout = () => { const A = keys.a; if (!A.offsetWidth) return;
+  const [ax, ay] = ctr(A), [sx0] = ctr(keys.s), [, zy] = ctr(keys.z), [rx] = ctr(keys[';']), sx = sx0 - ax, sy = zy - ay; G = { sx, sy };
+  Pm.forEach((p, n) => Object.assign(p.style, { width: 5.3 * sx + 'px', height: 8.9 * sy + 'px', top: ay - .7 * sy + 'px', left: (n ? rx - 4.7 * sx : ax - .6 * sx) + 'px' }));
   setHands(done ? null : text[i]); };
 new ResizeObserver(layout).observe(kb);
 let text = '', i = 0, err = 0, typed = 0, t0 = 0, done = false, passed = false, cur = 0, mode = 'lv', boxes = [];
@@ -132,7 +133,7 @@ pad.addEventListener('keydown', e => {
   if (e.key === 'Enter' && done) { e.preventDefault(); return start(passed && cur + 1 < levels.length ? cur + 1 : cur); }
   if (e.key.length !== 1 || done) return; e.preventDefault();
   const k = keys[e.key.toLowerCase()]; if (k) { k.classList.add('pr'); setTimeout(() => k.classList.remove('pr'), 120); }
-  if (actF) { actF.el.classList.remove('tap'); void actF.el.offsetWidth; actF.el.classList.add('tap'); }
+  if (actF) { actF.el.classList.remove('tap'); actF.el.getBoundingClientRect(); actF.el.classList.add('tap'); }
   if (!t0) t0 = Date.now();
   if (e.key === text[i]) { i++; typed++; ok();
     if (mode === 'inf') { if (typed % 100 === 0) { P.keys += 100; save(); me(); } if (text.length - i < 80) text += ' ' + inf[sel.value](); }
