@@ -75,40 +75,28 @@ Object.keys(inf).forEach(k => sel.add(new Option(k, k)));
 const keys = {}, mk = (c, label, w) => { const k = document.createElement('i'); k.textContent = label || c; k.style.setProperty('--h', hues[fo[c]]); if (w) k.style.flex = w; keys[c] = k; return k; };
 rows.forEach(r => { const d = document.createElement('div'); [...r].forEach(c => d.append(mk(c))); kb.append(d); });
 const sp = document.createElement('div'); sp.append(mk(' ', 'space', 6)); kb.append(sp);
-/* animated hands (outline style, natural curved fingers) */
+/* animated 3D hands */
 const hw = document.createElement('span'); hw.className = 'tp-hands'; kb.append(hw);
-const HOME = ['a', 's', 'd', 'f', ' ', 'j', 'k', 'l', ';'], Fg = [], Pm = [document.createElement('b'), document.createElement('b')], f2 = n => +n.toFixed(3);
-/* finger outline: T = tip centre, E = base centre, wt / wb = tip / base width, b1 / b2 = bow of the curve. Returns the outline path and keeps the base corners in fp.last */
-const fp = (T, E, wt, wb, b1, b2, close) => {
-  const dx = T[0] - E[0], dy = T[1] - E[1], L = Math.hypot(dx, dy), nl = v => { const m = Math.hypot(v[0], v[1]); return [v[1] / m, -v[0] / m]; }, n0 = nl([dx, dy]);
-  const P = [0, .33, .66, 1].map((t, k) => [E[0] + dx * t + (k === 1 ? n0[0] * b1 * L : k === 2 ? n0[0] * b2 * L : 0), E[1] + dy * t + (k === 1 ? n0[1] * b1 * L : k === 2 ? n0[1] * b2 * L : 0)]);
-  const tg = [[P[1][0] - P[0][0], P[1][1] - P[0][1]], [P[2][0] - P[0][0], P[2][1] - P[0][1]], [P[3][0] - P[1][0], P[3][1] - P[1][1]], [P[3][0] - P[2][0], P[3][1] - P[2][1]]];
-  const hh = [wb / 2, (wb * .7 + wt * .3) / 2, (wb * .3 + wt * .7) / 2, wt / 2], side = s => P.map((p, k) => { const n = nl(tg[k]); return [p[0] + s * n[0] * hh[k], p[1] + s * n[1] * hh[k]]; });
-  const l = side(1), r = side(-1), q = p => `${f2(p[0])} ${f2(p[1])}`; fp.last = { l, r };
-  return `M${q(l[0])}C${q(l[1])} ${q(l[2])} ${q(l[3])}A${f2(wt / 2)} ${f2(wt / 2)} 0 0 1 ${q(r[3])}C${q(r[2])} ${q(r[1])} ${q(r[0])}${close ? 'Z' : ''}`; };
-/* left hand, units: x = key pitch, y = row pitch, origin = pinky home key centre (the right hand is its mirror) */
-const FD = [[[0, .1], [-.9, 2.6], .84, .92, .05, -.03], [[1, 0], [.1, 2.8], .88, .96, .05, -.03], [[2, -.06], [1.3, 2.9], .9, .98, .05, -.03], [[3, 0], [2.3, 2.8], .88, .96, .05, -.03]], TM = [[3.5, 2], [3, 4.1], .86, 1.35, .04, -.02];
-const handSVG = () => {
-  const fs = FD.map(f => fp(...f)), pl = fp.last.l, fc = FD.map(f => fp(...f, true)), th = fp(...TM), thc = fp(...TM, true), tr = fp.last.r, nrm = (a, b) => { const m = Math.hypot(a[0] - b[0], a[1] - b[1]); return [(a[0] - b[0]) / m, (a[1] - b[1]) / m]; };
-  const pk = (() => { fp(...FD[0]); return fp.last; })(), p0 = pk.l[0], d0 = nrm(pk.l[0], pk.l[1]), t0 = tr[0], e0 = nrm(tr[0], tr[1]);
-  const PL = `M${f2(p0[0])} ${f2(p0[1])}C${f2(p0[0] + d0[0])} ${f2(p0[1] + d0[1])} -1.95 4.5 -1.9 5.6C-1.9 6.4 -1.85 7 -1.8 8`, PR = `M${f2(t0[0])} ${f2(t0[1])}C${f2(t0[0] + e0[0])} ${f2(t0[1] + e0[1])} 2.4 5.8 1.75 6.6C1.5 6.9 1.55 7.6 1.55 8`;
-  const palm = `${PL}L1.55 8C1.55 7.6 1.5 6.9 1.75 6.6C2.4 5.8 3.6 5 3.7 4.1L3 2.3L2.3 2.8L-.9 2.6Z`;
-  return `<svg viewBox="-2.2 -0.7 6.4 8.9" preserveAspectRatio="none"><g class="fg"><path d="${palm}"/>${fc.map(d => `<path d="${d}"/>`).join('')}<path d="${thc}"/></g>${fs.map(d => `<path class="ps" d="${d}"/>`).join('')}<path class="ps" d="${PL}"/><path class="ps" d="${th}"/><path class="ps" d="${PR}"/><g class="th"><path class="tf" d="${thc}"/><path class="ts" d="${th}"/></g></svg>`; };
-const HAND = handSVG();
-Pm.forEach((p, n) => { p.className = 'hp'; p.innerHTML = HAND; if (n) p.style.transform = 'scaleX(-1)'; hw.append(p); });
-const ov = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), ovp = document.createElementNS('http://www.w3.org/2000/svg', 'path'); ov.setAttribute('class', 'hf'); ovp.setAttribute('class', 'sk'); ov.append(ovp); hw.append(ov);
-for (let n = 0; n < 10; n++) Fg.push(n === 4 || n === 9 ? { el: Pm[n === 4 ? 0 : 1].querySelector('.th') } : { el: ovp });
-let actF = null, G = null;
-const ctr = k => [k.offsetLeft + k.offsetWidth / 2, k.offsetTop + k.offsetHeight / 2];
-const setHands = c => { const show = mode === 'lv' && cur < 3; hw.hidden = !show; kb.classList.toggle('nohand', !show); Fg.forEach(f => f.el.classList.remove('act')); actF = null; if (!show || !c || !keys[c] || !G) return;
+const HOME = ['a', 's', 'd', 'f', ' ', 'j', 'k', 'l', ';'], Fg = [], Pm = [document.createElement('b'), document.createElement('b')];
+const SK = 'M7 300C7 210 9 130 13 66C15 26 22 3 30 3S45 26 47 66C51 130 53 210 53 300Z';
+const FS = `<svg viewBox="0 0 60 300" preserveAspectRatio="none"><path class="sk" d="${SK}"/><path class="tn" d="${SK}"/><ellipse class="nl" cx="30" cy="36" rx="11" ry="17"/><path class="cr" d="M14 128Q30 136 46 128M12 208Q30 217 48 208"/></svg>`;
+const PS = '<svg viewBox="0 0 200 300" preserveAspectRatio="none"><path class="sk" d="M10 36Q10 8 40 8H160Q192 8 194 36C199 82 196 124 177 154C168 172 172 220 172 300H38C38 220 34 170 22 140C10 112 8 72 10 36Z"/><path class="cr" d="M30 72Q100 96 172 62M146 96Q118 136 124 190"/></svg>';
+hw.insertAdjacentHTML('afterbegin', '<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="skin" x1="0" x2="1"><stop offset="0" stop-color="hsl(16 45% 56%)" stop-opacity=".62"/><stop offset=".35" stop-color="hsl(26 65% 76%)" stop-opacity=".52"/><stop offset=".62" stop-color="hsl(28 70% 83%)" stop-opacity=".46"/><stop offset="1" stop-color="hsl(16 45% 54%)" stop-opacity=".62"/></linearGradient></defs></svg>');
+Pm.forEach((p, n) => { p.className = 'hp'; p.innerHTML = PS; if (n) p.style.transform = 'scaleX(-1)'; hw.append(p); });
+for (let n = 0; n < 10; n++) { const e = document.createElement('b'); e.className = 'hf'; e.innerHTML = FS; hw.append(e); Fg.push({ el: e }); }
+let actF = null;
+const setHands = c => { Fg.forEach(f => { f.el.style.transform = f.rot ? `rotate(${f.rot}rad)` : ''; f.el.classList.remove('act'); }); actF = null; if (!c || !keys[c] || !Fg[0].w) return;
   let fi = fo[c]; if (fi === 4) fi = i % 2 ? 4 : 9;
-  const f = Fg[fi]; actF = f; f.el.classList.add('act');
-  if (fi === 4 || fi === 9) return;
-  const lf = fi < 4 ? fi : 8 - fi, sg = fi < 4 ? 1 : -1, [T, E, wt, wb, b1, b2] = FD[lf], [kx, ky] = ctr(keys[c]), [hx, hy] = ctr(keys[HOME[fi]]), home = Math.hypot(kx - hx, ky - hy) < 4;
-  ovp.setAttribute('d', fp([kx, ky], [G.ox[fi < 4 ? 0 : 1] + sg * E[0] * G.sx, G.oy + E[1] * G.sy], wt * G.sx, wb * G.sx, sg * (home ? b1 : .12), sg * (home ? b2 : -.1))); };
-const layout = () => { const A = keys.a; if (!A.offsetWidth) return;
-  const [ax, ay] = ctr(A), [sx0] = ctr(keys.s), [, zy] = ctr(keys.z), [rx] = ctr(keys[';']), sx = sx0 - ax, sy = zy - ay; G = { sx, sy, ox: [ax, rx], oy: ay };
-  Pm.forEach((p, n) => Object.assign(p.style, { width: 6.4 * sx + 'px', height: 8.9 * sy + 'px', top: ay - .7 * sy + 'px', left: (n ? rx - 4.2 * sx : ax - 2.2 * sx) + 'px' }));
+  const f = Fg[fi], k = keys[c]; actF = f; f.el.classList.add('act');
+  if (fi !== 4 && fi !== 9) { const dx = k.offsetLeft + k.offsetWidth / 2 - f.bx, dy = k.offsetTop + k.offsetHeight / 2 - f.by;
+    f.el.style.transform = `rotate(${Math.atan2(dx, -dy)}rad) scaleY(${Math.hypot(dx, dy) / (f.l - f.w / 2)})`; } };
+const layout = () => { const kw = keys.a.offsetWidth; if (!kw) return; const W = kw * .95, L = kw * 4.5, sp = keys[' '];
+  Fg.forEach((f, fi) => { const th = fi === 4 || fi === 9, w = th ? W * 1.15 : W, l = th ? L * .55 : L * [.84, .98, 1.06, .98, 0, .98, 1.06, .98, .84][fi % 9 === fi ? fi : 4];
+    const x = th ? sp.offsetLeft + sp.offsetWidth * (fi === 4 ? .43 : .57) : keys[HOME[fi]].offsetLeft + keys[HOME[fi]].offsetWidth / 2, y = th ? sp.offsetTop + sp.offsetHeight / 2 : keys[HOME[fi]].offsetTop + keys[HOME[fi]].offsetHeight / 2;
+    const rot = fi === 4 ? .35 : fi === 9 ? -.35 : 0, bx = x - (l - w / 2) * Math.sin(rot), by = y + (l - w / 2) * Math.cos(rot);
+    Object.assign(f, { x, y, w, l, rot, bx, by }); Object.assign(f.el.style, { width: w + 'px', height: l + 'px', left: bx - w / 2 + 'px', top: by - l + 'px', transform: rot ? `rotate(${rot}rad)` : '' }); });
+  [[Fg[0].x - W * .95, Fg[3].x + W * 1.1], [Fg[5].x - W * 1.1, Fg[8].x + W * .95]].forEach(([x0, x1], n) => {
+    Object.assign(Pm[n].style, { left: x0 + 'px', width: x1 - x0 + 'px', top: Fg[3].by - kw * 1.6 + 'px', height: kw * 5.6 + 'px' }); });
   setHands(done ? null : text[i]); };
 new ResizeObserver(layout).observe(kb);
 let text = '', i = 0, err = 0, typed = 0, t0 = 0, done = false, passed = false, cur = 0, mode = 'lv', boxes = [];
@@ -144,7 +132,7 @@ pad.addEventListener('keydown', e => {
   if (e.key === 'Enter' && done) { e.preventDefault(); return start(passed && cur + 1 < levels.length ? cur + 1 : cur); }
   if (e.key.length !== 1 || done) return; e.preventDefault();
   const k = keys[e.key.toLowerCase()]; if (k) { k.classList.add('pr'); setTimeout(() => k.classList.remove('pr'), 120); }
-  if (actF) { actF.el.classList.remove('tap'); actF.el.getBoundingClientRect(); actF.el.classList.add('tap'); }
+  if (actF) { actF.el.classList.remove('tap'); void actF.el.offsetWidth; actF.el.classList.add('tap'); }
   if (!t0) t0 = Date.now();
   if (e.key === text[i]) { i++; typed++; ok();
     if (mode === 'inf') { if (typed % 100 === 0) { P.keys += 100; save(); me(); } if (text.length - i < 80) text += ' ' + inf[sel.value](); }
