@@ -26,6 +26,10 @@
     {
       "source": "/typing",
       "destination": "/typing.html"
+    },
+    {
+      "source": "/learn",
+      "destination": "/learn.html"
     }
   ]
 }
