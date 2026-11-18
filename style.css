@@ -501,3 +501,7 @@ img,svg,video{max-width:100%}
 .lr-nav{display:flex;justify-content:space-between;gap:10px;margin-top:20px}.lr-nav .p{margin-left:auto}
 @media(max-width:860px){.lr-grid{grid-template-columns:1fr}.lr-side{position:static;max-height:210px}.lr-split{grid-template-columns:1fr}.lr-out{border-left:0;border-top:1px solid var(--line)}}
 .lr-lab,.lr-lesson{padding:0;margin:0 0 20px;min-height:0}.lr-lesson{padding:26px 28px}
+.lr-side h4.lv{margin:14px 0 4px;padding:0 10px;font:600 11px "Instrument Sans",sans-serif;letter-spacing:.09em;text-transform:uppercase;color:var(--acc)}
+.lvb{background:color-mix(in srgb,var(--acc) 16%,transparent);padding:2px 9px;border-radius:99px;text-transform:none;letter-spacing:0}
+.lr-out table{border-collapse:collapse;margin-bottom:14px;font:14px ui-monospace,Menlo,monospace;white-space:normal}
+.lr-out th,.lr-out td{border:1px solid var(--line);padding:6px 12px;text-align:left}.lr-out th{background:color-mix(in srgb,var(--acc) 14%,transparent)}
