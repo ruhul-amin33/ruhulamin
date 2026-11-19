@@ -19,6 +19,6 @@ Admin panel: live message list, search, unread filter, mark read, reply, delete,
 ## Deploy
 Import the GitHub repo in Vercel (Framework: Other, no build command).
 
-## Code Lab (`/learn`)
-- Tutorials for Python (29), JavaScript (22), CSS (13), HTML (12) and SQL (10), each from Beginner to Advanced, with a built-in editor and compiler.
+## Learn Code (`/learn`)
+- Tutorials for Python (71), JavaScript (22), CSS (13), HTML (12) and SQL (10), each from Beginner to Advanced, with a built-in editor and compiler.
 - Add or edit lessons in `learn-data.js` and `learn-more.js` (`l` sets the level, `r:'html'` runs a JS lesson in the HTML preview). Python runs in the browser with Pyodide (loaded on first run).

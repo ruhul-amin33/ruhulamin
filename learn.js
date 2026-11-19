@@ -1,6 +1,7 @@
 (() => {
 const L = window.LEARN, root = document.getElementById('lr'), $ = s => root.querySelector(s);
-Object.values(L).forEach(T => { let lv = 'Beginner'; T.lessons.forEach(x => { if (x.l) lv = x.l; x.l = lv; }); });
+const LVL = { 'Classes & OOP': 'Intermediate', 'File Handling': 'Intermediate', 'NumPy & Pandas': 'Advanced', 'Data Structures': 'Advanced', 'Algorithms': 'Advanced' };
+Object.values(L).forEach(T => { let lv = 'Beginner'; T.lessons.forEach(x => { if (!x.g) { if (x.l) lv = x.l; x.g = lv; } x.l = LVL[x.g] || x.g; }); });
 const SQLB = 'https://cdn.jsdelivr.net/npm/sql.js@1.10.3/dist/', esc = s => String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
 let lang = 'python', idx = 0, py = null, sq = null;
 const getDone = () => { try { return JSON.parse(localStorage.getItem('lr_done') || '{}') } catch (e) { return {} } };
@@ -12,7 +13,7 @@ const go = (l, i) => { location.hash = `${l}/${i}`; };
 function render() {
   const D = getDone(), T = L[lang], c = T.lessons[idx];
   tabs.innerHTML = ''; Object.keys(L).forEach(k => { const b = document.createElement('button'); b.type = 'button'; b.className = k === lang ? 'on' : ''; b.textContent = `${L[k].icon} ${L[k].name}`; b.onclick = () => go(k, 0); tabs.append(b); });
-  side.innerHTML = `<h3>${T.name} Tutorial</h3>`; T.lessons.forEach((x, n) => { if (!n || x.l !== T.lessons[n - 1].l) { const h = document.createElement('h4'); h.className = 'lv'; h.textContent = x.l; side.append(h); } const a = document.createElement('a'); a.href = `#${lang}/${n}`; a.className = n === idx ? 'on' : ''; a.innerHTML = `<i>${(D[lang] || []).includes(n) ? '✓' : n + 1}</i>${x.t}`; side.append(a); });
+  side.innerHTML = `<h3>${T.name} Tutorial</h3>`; T.lessons.forEach((x, n) => { if (!n || x.g !== T.lessons[n - 1].g) { const h = document.createElement('h4'); h.className = 'lv'; h.textContent = x.g; side.append(h); } const a = document.createElement('a'); a.href = `#${lang}/${n}`; a.className = n === idx ? 'on' : ''; a.innerHTML = `<i>${(D[lang] || []).includes(n) ? '✓' : n + 1}</i>${x.t}`; side.append(a); });
   les.innerHTML = `<small>${T.name} · <span class="lvb">${c.l}</span> · Lesson ${idx + 1} of ${T.lessons.length}</small><h1>${c.t}</h1><p>${c.d}</p>`;
   ta.value = c.c; pre.textContent = ''; setFrame(''); const isH = (c.r || T.type) === 'html'; show(isH); if (isH) run();
   nav.innerHTML = ''; const mk = (txt, fn, cls) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = txt; b.className = cls || ''; b.onclick = fn; nav.append(b); };
@@ -37,7 +38,7 @@ async function run() {
   pre.textContent = 'Loading Python… (first run only, about 10 MB)';
   try {
     if (!py) { await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js'; s.onload = ok; s.onerror = no; document.head.append(s); }); py = await loadPyodide(); }
-    pre.textContent = ''; py.setStdout({ batched: s => pre.textContent += s + '\n' }); py.setStderr({ batched: s => pre.textContent += s + '\n' });
+    pre.textContent = 'Loading Python packages… (first time only)'; await py.loadPackagesFromImports(code); pre.textContent = ''; py.setStdout({ batched: s => pre.textContent += s + '\n' }); py.setStderr({ batched: s => pre.textContent += s + '\n' });
     await py.runPythonAsync(code); if (!pre.textContent) pre.textContent = '(no output)';
   } catch (e) { pre.textContent = (pre.textContent.startsWith('Loading') ? '' : pre.textContent) + String(e.message || e).split('\n').slice(-5).join('\n'); }
 }

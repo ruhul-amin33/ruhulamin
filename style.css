@@ -473,7 +473,7 @@ img,svg,video{max-width:100%}
 .hf.tap{animation:hfTap .17s ease-out}@keyframes hfTap{50%{translate:0 8px;filter:brightness(1.25)}}
 @keyframes hpFloat{50%{translate:0 5px}}
 @media(prefers-reduced-motion:reduce){.hf,.hp{animation:none!important;transition:none}}
-.tp-kb{transform:rotateX(12deg);margin-bottom:200px}
+.tp-kb{margin-bottom:170px}
 /* ===== Code Lab ===== */
 .lr-page{padding-bottom:90px}
 .lr-tabs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:22px}
@@ -505,3 +505,5 @@ img,svg,video{max-width:100%}
 .lvb{background:color-mix(in srgb,var(--acc) 16%,transparent);padding:2px 9px;border-radius:99px;text-transform:none;letter-spacing:0}
 .lr-out table{border-collapse:collapse;margin-bottom:14px;font:14px ui-monospace,Menlo,monospace;white-space:normal}
 .lr-out th,.lr-out td{border:1px solid var(--line);padding:6px 12px;text-align:left}.lr-out th{background:color-mix(in srgb,var(--acc) 14%,transparent)}
+/* level cards: keep numbers inside the card */
+.lvc b,.lvc em,.lvc span{transform:none!important}
