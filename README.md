@@ -22,3 +22,10 @@ Import the GitHub repo in Vercel (Framework: Other, no build command).
 ## Learn Code (`/learn`)
 - Tutorials for Python (71), JavaScript (22), CSS (13), HTML (12) and SQL (10), each from Beginner to Advanced, with a built-in editor and compiler.
 - Add or edit lessons in `learn-data.js` and `learn-more.js` (`l` sets the level, `r:'html'` runs a JS lesson in the HTML preview). Python runs in the browser with Pyodide (loaded on first run).
+
+
+## Cover Page Maker (`/cover`)
+- Students fill in college, department, course code, teacher, name, reg no etc. and download an A4 cover page as PDF/PNG (or print).
+- 4 designs (Classic = the Sylhet Engineering College demo, Modern, Elegant, Royal), custom colours, optional logo/watermark upload.
+- Files: `cover.html`, `cover.css`, `cover.js`, logo in `assets/sec-logo.png`. Uses html2canvas + jsPDF from cdnjs; no server needed.
+- Defaults (college, department, course code) are at the top of `cover.js` (`DEF`).

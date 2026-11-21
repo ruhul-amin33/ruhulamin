@@ -30,6 +30,10 @@
     {
       "source": "/learn",
       "destination": "/learn.html"
+    },
+    {
+      "source": "/cover",
+      "destination": "/cover.html"
     }
   ]
 }
