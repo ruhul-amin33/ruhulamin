@@ -7,7 +7,11 @@ var TPL = [null,
   { n: 'Classic', c1: '#1b2a6b', c2: '#9a1b2e' },
   { n: 'Modern',  c1: '#0d5561', c2: '#f2a93b' },
   { n: 'Elegant', c1: '#2b2b2b', c2: '#8a1c2b' },
-  { n: 'Royal',   c1: '#12263f', c2: '#c9a227' }
+  { n: 'Royal',   c1: '#12263f', c2: '#c9a227' },
+  { n: 'Corporate', c1: '#0b3d91', c2: '#f26b1d' },
+  { n: 'Heritage',  c1: '#6b1d2a', c2: '#b08d3c' },
+  { n: 'Swiss',     c1: '#111111', c2: '#e63946' },
+  { n: 'Aurora',    c1: '#5b2a86', c2: '#c2185b' }
 ];
 var DEF = {
   tpl: 1, c1: TPL[1].c1, c2: TPL[1].c2,
@@ -74,15 +78,14 @@ function cover(d) {
            (d.t2 && d.t2d ? '<p class="td">' + esc(d.t2d) + '</p>' : '');
 
   var by = row('Name', d.name) + row('Reg. No', d.reg) + row('Roll No', d.roll) +
-           row('Session', d.sess) + row('Year/Semester', d.sem) + row('Section', d.sec) +
-           row('Course Code', d.code);
+           row('Session', d.sess) + row('Year/Semester', d.sem) + row('Section', d.sec);
 
   var pd = d.pdate ? fmt(d.pdate) : '', sd = d.sdate ? fmt(d.sdate) : '';
   var dt = '';
   if (isLab || pd) dt += '<p><i>' + (isLab ? 'Date of Performance' : 'Date') + ':</i> ' + (pd ? '<b>' + esc(pd) + '</b>' : '<span class="cln"></span>') + '</p>';
   dt += '<p><i>Date of Submission:</i> ' + (sd ? '<b>' + esc(sd) + '</b>' : '<span class="cln"></span>') + '</p>';
 
-  return '<div class="cvr t' + d.tpl + '" style="--c1:' + esc(d.c1) + ';--c2:' + esc(d.c2) + '">' +
+  return '<div class="cvr t' + d.tpl + (d.rem ? '' : ' norm') + '" style="--c1:' + esc(d.c1) + ';--c2:' + esc(d.c2) + '">' +
     '<div class="deco"></div>' + wm +
     '<div class="cin">' +
       '<div class="hd">' + lg + '<div class="hdt"><div class="nm">' + esc(d.inst) + '</div>' +
@@ -91,7 +94,7 @@ function cover(d) {
       '<div class="rl"></div>' +
       '<div class="bdg">' + esc(d.type) + '</div>' +
       (d.code ? '<p class="cc">Course Code: ' + esc(d.code) + '</p>' : '') +
-      (d.ctitle ? '<p class="ct">' + esc(d.ctitle) + '</p>' : '') +
+      (d.ctitle ? '<p class="ct">Course Title: ' + esc(d.ctitle) + '</p>' : '') +
       (ex ? '<div class="ex">' + ex + '</div>' : '') +
       (d.rem ? '<div class="rm"><i>Remarks:</i></div>' : '') +
       '<div class="who"><div class="to"><div class="hd3">Submitted To:</div>' + to + '</div>' +
@@ -107,7 +110,7 @@ var GROUPS = [
     ['inst', 'College / University name'], ['aff', 'Affiliation line (optional)'],
     ['dept', 'Department', 'text', 'depts']] },
   { t: 'Report details', open: 1, f: [
-    ['type', 'Report type', 'text', 'types'], ['code', 'Course code'], ['ctitle', 'Course title (optional)'],
+    ['__kind'], ['type', 'Report type', 'text', 'types'], ['code', 'Course code'], ['ctitle', 'Course title (optional)'],
     ['no', 'Experiment / Assignment no.'], ['topic', 'Experiment name / Topic']], extra: 'rem' },
   { t: 'Submitted To', f: [
     ['t1', 'Teacher name'], ['t1d', 'Designation'], ['t1i', 'Institute line (optional)'],
@@ -126,6 +129,10 @@ var LISTS = {
 };
 
 function field(f) {
+  if (f[0] === '__kind') return '<div class="cv-f"><span class="cv-lb">Cover for</span><div class="cv-kinds" id="kinds">' +
+    '<button type="button" class="cv-mini" data-kind="Lab Report">Lab Report</button>' +
+    '<button type="button" class="cv-mini" data-kind="Assignment">Assignment</button>' +
+    '<button type="button" class="cv-mini" data-kind="Project Report">Project</button></div></div>';
   var k = f[0], id = 'f_' + k, ty = f[2] || 'text';
   return '<div class="cv-f"><label for="' + id + '">' + f[1] + '</label>' +
     '<input id="' + id + '" data-k="' + k + '" type="' + ty + '" value="' + esc(S[k]) + '"' +
@@ -277,6 +284,15 @@ function init() {
   f.addEventListener('input', onInput);
   f.addEventListener('change', onInput);
   f.addEventListener('click', function (e) {
+    var kb = e.target.closest && e.target.closest('[data-kind]');
+    if (kb) {
+      S.type = kb.dataset.kind; S.rem = /lab/i.test(S.type);
+      if (/lab/i.test(S.type)) { if (!S.no) S.no = '01'; } else { if (S.topic === DEF.topic) S.topic = 'Your assignment topic'; if (S.no === '01') S.no = '01'; }
+      document.querySelector('[data-k=type]').value = S.type;
+      document.querySelector('[data-k=topic]').value = S.topic;
+      document.querySelector('[data-k=rem]').checked = S.rem;
+      save(); return render();
+    }
     var t = e.target.closest && e.target.closest('.cv-tpl');
     if (t) return setTpl(+t.dataset.t);
     if (e.target.id === 'rstCol') { S.c1 = TPL[S.tpl].c1; S.c2 = TPL[S.tpl].c2; document.querySelector('[data-k=c1]').value = S.c1; document.querySelector('[data-k=c2]').value = S.c2; save(); render(); }

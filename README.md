@@ -26,6 +26,6 @@ Import the GitHub repo in Vercel (Framework: Other, no build command).
 
 ## Cover Page Maker (`/cover`)
 - Students fill in college, department, course code, teacher, name, reg no etc. and download an A4 cover page as PDF/PNG (or print).
-- 4 designs (Classic = the Sylhet Engineering College demo, Modern, Elegant, Royal), custom colours, optional logo/watermark upload.
+- 8 designs (Classic = the Sylhet Engineering College demo, Modern, Elegant, Royal, Corporate, Heritage, Swiss, Aurora), custom colours, optional logo/watermark upload.
 - Files: `cover.html`, `cover.css`, `cover.js`, logo in `assets/sec-logo.png`. Uses html2canvas + jsPDF from cdnjs; no server needed.
 - Defaults (college, department, course code) are at the top of `cover.js` (`DEF`).
