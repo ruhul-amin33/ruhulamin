@@ -8,7 +8,9 @@
 .cv-form summary::after{content:"+";font-size:20px;line-height:1;color:var(--acc)}
 .cv-form details[open] summary::after{content:"–"}
 .cv-form details[open] summary{color:var(--ink);border-bottom:1px solid var(--line)}
-.cv-body{padding:16px 18px 18px;display:grid;gap:12px}
+.cv-body{padding:16px 18px 18px;display:grid;gap:12px;min-width:0}
+.cv-body>*{min-width:0;max-width:100%}
+.cv-form,.cv-form details{min-width:0;max-width:100%}
 .cv-f{display:grid;gap:5px}
 .cv-f label,.cv-lb{font-size:13px;font-weight:600;color:var(--muted)}
 .cv-f input[type=text],.cv-f input[type=date]{font:inherit;font-size:15px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;min-width:0}
@@ -16,8 +18,9 @@
 .cv-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .cv-chk{display:flex;align-items:center;gap:9px;font-size:15px;cursor:pointer}
 .cv-chk input{width:18px;height:18px;accent-color:var(--acc)}
-.cv-tpls{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.cv-tpls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .cv-tpl{background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:6px 6px 8px;cursor:pointer;text-align:center;font:600 12px "Instrument Sans",sans-serif;color:var(--muted);transition:border-color .2s,transform .2s}
+.cv-tpl{min-width:0;overflow:hidden;overflow-wrap:anywhere;line-height:1.2}
 .cv-tpl:hover{transform:translateY(-2px)}
 .cv-tpl.on{border-color:var(--acc);color:var(--ink)}
 .cv-th{position:relative;width:100%;aspect-ratio:794/1123;overflow:hidden;margin-bottom:6px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.2)}
@@ -39,9 +42,11 @@
 #printRoot{display:none}
 
 @media(max-width:900px){
+  .cv-tpl{font-size:12px}
   .cv-grid{grid-template-columns:minmax(0,1fr)}
   .cv-side{position:static;order:-1}
-  .cv-tpls{grid-template-columns:repeat(4,1fr);gap:6px}
+  .cv-tpls{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .cv-grid{max-width:100%}
   .cv-2{grid-template-columns:1fr}
   .cv-pv{max-width:420px;margin:0 auto}
   .cv-act{position:sticky;bottom:0;z-index:5;background:var(--bg);padding:10px 0;border-top:1px solid var(--line)}
