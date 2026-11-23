@@ -11,7 +11,21 @@ var TPL = [null,
   { n: 'Corporate', c1: '#0b3d91', c2: '#f26b1d' },
   { n: 'Heritage',  c1: '#6b1d2a', c2: '#b08d3c' },
   { n: 'Swiss',     c1: '#111111', c2: '#e63946' },
-  { n: 'Aurora',    c1: '#5b2a86', c2: '#c2185b' }
+  { n: 'Aurora',    c1: '#5b2a86', c2: '#c2185b' },
+  { n: 'Minimal',   c1: '#1f2937', c2: '#10b981' },
+  { n: 'Twin Band', c1: '#14365d', c2: '#e0a82e' },
+  { n: 'Emerald',   c1: '#0f5c4d', c2: '#e9b949' },
+  { n: 'Geometric', c1: '#0f3d6e', c2: '#e4572e' },
+  { n: 'Ribbon',    c1: '#7a1f3d', c2: '#f0a500' },
+  { n: 'Blueprint', c1: '#1d4e89', c2: '#f28f3b' },
+  { n: 'Sunset',    c1: '#c2185b', c2: '#f59e0b' },
+  { n: 'Academic',  c1: '#2c3e50', c2: '#a67c37' },
+  { n: 'Split',     c1: '#1b3a4b', c2: '#2ec4b6' },
+  { n: 'Bold Block',c1: '#d62828', c2: '#003049' },
+  { n: 'Typewriter',c1: '#222222', c2: '#e76f51' },
+  { n: 'Halo',      c1: '#3a0ca3', c2: '#f72585' },
+  { n: 'Stripes',   c1: '#0b6e4f', c2: '#f4b942' },
+  { n: 'Soft Card', c1: '#3d5a80', c2: '#ee6c4d' }
 ];
 var DEF = {
   tpl: 1, c1: TPL[1].c1, c2: TPL[1].c2,
@@ -245,9 +259,31 @@ function snap(scale) {
     }).then(function (c) { h.remove(); return c; }, function (e) { h.remove(); throw e; });
   });
 }
-function run(label, fn) {
+/* ---------- log who made a cover (name, reg no, template, time) ---------- */
+function logCover(format) {
+  try {
+    var name = String(S.name || '').trim(), reg = String(S.reg || '').trim();
+    if (!name) return;
+    var rec = {
+      name: name.slice(0, 100), reg: reg.slice(0, 40),
+      tpl: S.tpl, tplName: TPL[S.tpl] ? TPL[S.tpl].n : '',
+      type: String(S.type || '').slice(0, 60), code: String(S.code || '').slice(0, 60),
+      format: format
+    };
+    import('./firebase-config.js').then(function (m) {
+      var cfg = m.default, V = '10.14.1', B = 'https://www.gstatic.com/firebasejs/' + V + '/';
+      return Promise.all([import(B + 'firebase-app.js'), import(B + 'firebase-firestore.js')]).then(function (x) {
+        var app = x[0].getApps().length ? x[0].getApp() : x[0].initializeApp(cfg);
+        var db = x[1].getFirestore(app);
+        rec.createdAt = x[1].serverTimestamp();
+        return x[1].addDoc(x[1].collection(db, 'covers'), rec);
+      });
+    }).catch(function () {});
+  } catch (e) {}
+}
+function run(label, fn, format) {
   busy(true); msg(label);
-  fn().then(function () { msg('Done ✓'); setTimeout(function () { msg(''); }, 3000); })
+  fn().then(function () { logCover(format); msg('Done ✓'); setTimeout(function () { msg(''); }, 3000); })
     .catch(function (e) { msg(e && e.message ? e.message : 'Something went wrong. Try “Print / Save as PDF”.'); })
     .then(function () { busy(false); });
 }
@@ -272,6 +308,7 @@ function dlPng() {
   });
 }
 function doPrint() {
+  logCover('print');
   $('#printRoot').innerHTML = cover(S);
   document.body.classList.add('cv-printing');
   setTimeout(function () { window.print(); }, 80);
@@ -300,8 +337,8 @@ function init() {
     if (e.target.id === 'rstAll') { if (confirm('Reset all fields to the sample values?')) { try { localStorage.removeItem(KEY); } catch (x) {} S = load(); buildForm(); render(); } }
   });
   f.addEventListener('change', function (e) { if (e.target.id === 'logoFile') pickLogo(e.target.files[0]); });
-  $('#bPdf').onclick = function () { run('Making your PDF…', dlPdf); };
-  $('#bPng').onclick = function () { run('Making your image…', dlPng); };
+  $('#bPdf').onclick = function () { run('Making your PDF…', dlPdf, 'pdf'); };
+  $('#bPng').onclick = function () { run('Making your image…', dlPng, 'png'); };
   $('#bPrint').onclick = doPrint;
   window.addEventListener('afterprint', function () { document.body.classList.remove('cv-printing'); });
   window.addEventListener('resize', fit);

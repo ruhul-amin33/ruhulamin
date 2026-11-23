@@ -15,6 +15,20 @@ service cloud.firestore {
         && request.resource.data.message is string && request.resource.data.message.size() > 0 && request.resource.data.message.size() <= 3000
         && request.resource.data.createdAt == request.time;
     }
+    // Cover Page Maker log: anyone can add one entry (create only); only admin can read/delete.
+    match /covers/{id} {
+      allow read, delete: if isAdmin();
+      allow update: if false;
+      allow create: if request.resource.data.keys().hasOnly(['name','reg','tpl','tplName','type','code','format','createdAt'])
+        && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 100
+        && request.resource.data.reg is string && request.resource.data.reg.size() <= 40
+        && request.resource.data.tpl is int && request.resource.data.tpl >= 1 && request.resource.data.tpl <= 60
+        && request.resource.data.tplName is string && request.resource.data.tplName.size() <= 40
+        && request.resource.data.type is string && request.resource.data.type.size() <= 60
+        && request.resource.data.code is string && request.resource.data.code.size() <= 60
+        && request.resource.data.format in ['pdf','png','print']
+        && request.resource.data.createdAt == request.time;
+    }
     // Typing progress: each user can only read and write their own data.
     match /users/{uid} {
       allow read: if request.auth != null && (request.auth.uid == uid || isAdmin());

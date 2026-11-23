@@ -29,3 +29,8 @@ Import the GitHub repo in Vercel (Framework: Other, no build command).
 - 8 designs (Classic = the Sylhet Engineering College demo, Modern, Elegant, Royal, Corporate, Heritage, Swiss, Aurora), custom colours, optional logo/watermark upload.
 - Files: `cover.html`, `cover.css`, `cover.js`, logo in `assets/sec-logo.png`. Uses html2canvas + jsPDF from cdnjs; no server needed.
 - Defaults (college, department, course code) are at the top of `cover.js` (`DEF`).
+
+### Cover log (admin)
+- Every PDF/PNG/Print from the cover page saves one entry to Firestore `covers` (name, reg no, template, type, course code, format, server time).
+- View it at `/admin` → **Covers** tab (search, delete, CSV export). Publish the updated `firestore.rules` in Firebase Console first.
+- Templates: 18 total (`TPL` in `cover.js`, styles `.t1`–`.t18` in `cover.css`).
