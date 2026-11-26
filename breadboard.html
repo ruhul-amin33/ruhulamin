@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3D Breadboard Lab — Ruhul Amin</title>
+<meta name="description" content="An interactive 3D breadboard simulator: place components, wire them up, run Arduino sketches and watch the circuit work.">
+<meta name="theme-color" content="#0d5561"><link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="style.css?v=21">
+<style>
+.bb-intro{max-width:720px;margin:0 0 26px}
+.bb-intro h1{font:400 clamp(38px,6vw,68px)/1 "Instrument Serif",serif;letter-spacing:-.02em;margin:0 0 14px}
+.bb-intro h1 em{color:var(--acc)}
+.bb-intro p{color:var(--muted);font-size:17px;line-height:1.6;margin:0}
+.bb-chips{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0;padding:0;list-style:none}
+.bb-chips li{font:500 13px "Instrument Sans",sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 14px}
+.bb-stage{position:relative;height:min(78vh,720px);min-height:420px;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:#1b1a1e;box-shadow:0 24px 50px -24px rgba(0,0,0,.45)}
+.bb-stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:none}
+.bb-stage.live iframe{display:block}
+.bb-poster{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;background:
+ radial-gradient(60% 60% at 25% 20%,color-mix(in srgb,var(--acc) 32%,transparent),transparent 70%),
+ radial-gradient(50% 50% at 80% 85%,hsl(30 90% 55%/.22),transparent 70%),#14161b;color:#ecebe7}
+.bb-stage.live .bb-poster{display:none}
+.bb-board{width:min(340px,70%);margin:0 auto 22px;display:grid;grid-template-columns:repeat(14,1fr);gap:5px;padding:14px;border-radius:12px;background:#e9e6de;box-shadow:0 18px 30px -12px rgba(0,0,0,.6)}
+.bb-board i{aspect-ratio:1;border-radius:2px;background:#16161a}
+.bb-board i.r{background:#d62a1c}.bb-board i.b{background:#2b5fd9}.bb-board i.l{background:#2bd94a;box-shadow:0 0 10px #2bd94a;animation:bbp 1.6s ease-in-out infinite}
+@keyframes bbp{50%{opacity:.35}}
+.bb-poster h2{font:400 clamp(24px,4vw,34px)/1.1 "Instrument Serif",serif;margin:0 0 8px}
+.bb-poster p{margin:0 0 22px;color:#a9a7a0;font-size:15px}
+.bb-poster .btn{border-color:#45d3bd;background:#45d3bd;color:#071522}
+.bb-bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-top:16px;color:var(--muted);font-size:14px}
+.bb-bar .acts{display:flex;gap:10px;flex-wrap:wrap}
+.bb-bar button,.bb-bar a{font:500 14px "Instrument Sans",sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 14px;cursor:pointer;text-decoration:none}
+.bb-bar button:hover,.bb-bar a:hover{border-color:var(--acc);color:var(--acc)}
+@media (max-width:600px){.bb-stage{height:72vh}.bb-board{width:80%}}
+@media (prefers-reduced-motion:reduce){.bb-board i.l{animation:none}}
+</style></head>
+<body><div class="tp-orbs" aria-hidden="true"><i></i><i></i><i></i></div>
+<header class="tp-head wrap"><a href="/">← Ruhul Amin</a><b>3D Breadboard Lab</b></header>
+<main class="wrap tp-main">
+  <div class="bb-intro">
+    <p class="kicker">Electronics · Simulator</p>
+    <h1>Build circuits in <em>3D.</em></h1>
+    <p>An interactive breadboard you can rotate and build on. Place components, drag wires between holes, upload an Arduino sketch and watch LEDs, buzzers and switches respond, with no hardware needed.</p>
+    <ul class="bb-chips"><li>Drag &amp; drop components</li><li>Wire connections</li><li>Arduino sketch editor</li><li>Works on phone</li></ul>
+  </div>
+
+  <div class="bb-stage" id="stage">
+    <div class="bb-poster">
+      <div>
+        <div class="bb-board" aria-hidden="true">
+          <i class="r"></i><i class="r"></i><i class="r"></i><i class="r"></i><i class="r"></i><i class="r"></i><i class="r"></i><i class="r"></i><i class="r"></i><i class="r"></i><i class="r"></i><i class="r"></i><i class="r"></i><i class="r"></i>
+          <i></i><i></i><i class="l"></i><i></i><i></i><i></i><i></i><i></i><i class="l"></i><i></i><i></i><i></i><i></i><i></i>
+          <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+          <i class="b"></i><i class="b"></i><i class="b"></i><i class="b"></i><i class="b"></i><i class="b"></i><i class="b"></i><i class="b"></i><i class="b"></i><i class="b"></i><i class="b"></i><i class="b"></i><i class="b"></i><i class="b"></i>
+        </div>
+        <h2>Ready to experiment?</h2>
+        <p>The 3D engine loads only when you press start.</p>
+        <button class="btn solid" id="launch" type="button">Launch lab ▶</button>
+      </div>
+    </div>
+    <iframe id="lab" title="3D Breadboard Lab" allow="fullscreen" loading="lazy"></iframe>
+  </div>
+
+  <div class="bb-bar">
+    <span>Tip: drag to rotate the camera. Best on a landscape screen.</span>
+    <div class="acts"><button id="fs" type="button">Fullscreen ⛶</button><a href="breadboard-lab.html" target="_blank" rel="noopener">Open in new tab ↗</a></div>
+  </div>
+</main>
+<script>
+(function(){
+  var st=document.getElementById('stage'),fr=document.getElementById('lab');
+  function go(){ if(!st.classList.contains('live')){ fr.src='breadboard-lab.html'; st.classList.add('live'); } }
+  document.getElementById('launch').onclick=go;
+  document.getElementById('fs').onclick=function(){ go(); var f=st.requestFullscreen||st.webkitRequestFullscreen; if(f)f.call(st); else window.open('breadboard-lab.html','_blank'); };
+})();
+</script>
+</body></html>
