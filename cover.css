@@ -723,3 +723,31 @@
 .t22 .to .ctn{font-weight:700}
 .t22 .dt{margin-top:20px;font-size:14px}
 .t22 .dt i{color:#778}
+
+/* ---- Classic (new, #23): plain black & white lab-report cover ---- */
+.t23 .deco,.t23 .lg,.t23 .rl{display:none}
+.t23 .wm{opacity:.26}
+.t23 .cin{padding:118px 96px 108px}
+.t23 .hd{text-align:center}
+.t23 .nm{font-size:28px;font-weight:700;line-height:1.2;color:var(--c1)}
+.t23 .aff{font-style:italic;font-weight:700;font-size:11.5px;margin-top:5px}
+.t23 .dp{font-size:18.5px;font-weight:700;margin-top:3px;color:var(--c1)}
+.t23 .bdg{align-self:center;margin-top:22px;font-style:italic;font-weight:700;font-size:29px;color:var(--c1)}
+.t23 .ex{margin-top:30px}
+.t23 .ex p{font-size:16.5px;margin-top:14px;font-style:italic;font-weight:700;color:var(--c1)}
+.t23 .ex i,.t23 .ex b{font-size:16.5px;font-style:italic;font-weight:700}
+.t23 .rm{margin-top:40px;border:2px dashed var(--c2);height:366px;padding:6px 10px;font-style:italic;font-weight:700;font-size:16.5px;color:var(--c1)}
+.t23 .rm i{font-style:italic;font-weight:700}
+.t23.norm .ex{margin-top:30px}
+.t23 .who{gap:0;align-items:flex-start}
+.t23 .to{width:306px}
+.t23 .hd3{font-style:italic;font-weight:700;font-size:16.5px;margin-bottom:8px;color:var(--c1)}
+.t23 .to .ctn{font-family:Arial,"Liberation Sans",Helvetica,sans-serif;font-weight:700;font-size:17px;line-height:1.45}
+.t23 .to .td,.t23 .to .ti{font-family:Arial,"Liberation Sans",Helvetica,sans-serif;font-weight:400;font-size:14.5px;line-height:1.4}
+.t23 .by p{font-size:14.5px;font-weight:700;line-height:1.5}
+.t23 .by p i{font-style:normal;font-weight:700}
+.t23 .by p b{font-weight:400}
+.t23 .dt{margin-top:58px;font-size:16.5px;justify-content:flex-start;flex-direction:column;gap:6px}
+.t23 .dt p:last-child{margin-left:0}
+.t23 .dt i{font-style:italic;font-weight:700;color:var(--c1)}
+.t23 .dt b{font-size:15px;font-weight:400}
