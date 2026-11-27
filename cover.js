@@ -4,7 +4,7 @@ var KEY = 'cover.v1';
 var LOGO = 'assets/sec-logo.png';
 var W = 794, H = 1123;
 var TPL = [null,
-  { n: 'Classic', c1: '#1b2a6b', c2: '#9a1b2e' },
+  { n: 'Classic (old)', c1: '#1b2a6b', c2: '#9a1b2e', off: true },
   { n: 'Modern',  c1: '#0d5561', c2: '#f2a93b' },
   { n: 'Elegant', c1: '#2b2b2b', c2: '#8a1c2b' },
   { n: 'Royal',   c1: '#12263f', c2: '#c9a227' },
@@ -25,10 +25,18 @@ var TPL = [null,
   { n: 'Typewriter',c1: '#222222', c2: '#e76f51' },
   { n: 'Halo',      c1: '#3a0ca3', c2: '#f72585' },
   { n: 'Stripes',   c1: '#0b6e4f', c2: '#f4b942' },
-  { n: 'Soft Card', c1: '#3d5a80', c2: '#ee6c4d' }
+  { n: 'Soft Card', c1: '#3d5a80', c2: '#ee6c4d' },
+  { n: 'Classic', c1: '#000000', c2: '#000000', pin: true }
 ];
+var NEWCLASSIC = 23;
+/* templates shown in the picker: disabled ones hidden, pinned ones first */
+function vis() {
+  var a = [], b = [];
+  for (var i = 1; i < TPL.length; i++) { if (TPL[i].off) continue; (TPL[i].pin ? a : b).push(i); }
+  return a.concat(b);
+}
 var DEF = {
-  tpl: 1, c1: TPL[1].c1, c2: TPL[1].c2,
+  tpl: NEWCLASSIC, c1: TPL[NEWCLASSIC].c1, c2: TPL[NEWCLASSIC].c2,
   inst: 'Sylhet Engineering College, Sylhet',
   aff: '(Affiliated with Shahjalal University of Science and Technology)',
   dept: 'Department of Electrical & Electronic Engineering',
@@ -50,6 +58,7 @@ function load() {
     var s = JSON.parse(localStorage.getItem(KEY) || '{}');
     for (k in s) if (k in DEF && k !== 'logo') o[k] = s[k];
   } catch (e) {}
+  if (!TPL[o.tpl] || TPL[o.tpl].off) { o.tpl = NEWCLASSIC; o.c1 = TPL[NEWCLASSIC].c1; o.c2 = TPL[NEWCLASSIC].c2; }
   return o;
 }
 function save() {
@@ -78,6 +87,8 @@ function labs(t) {
 /* ---------- the cover (returns an HTML string) ---------- */
 function cover(d) {
   var L = labs(d.type), isLab = /lab/i.test(d.type || '');
+  var nc = d.tpl === NEWCLASSIC;
+  if (nc) L = { no: (d.type || 'Report') + ' No', nm: (d.type || 'Report') + ' Name' };
   var lg = d.logoOn && d.logo ? '<img class="lg" src="' + esc(d.logo) + '" alt="">' : '';
   var wm = d.wmOn && d.logo ? '<div class="wm"><img src="' + esc(d.logo) + '" alt=""></div>' : '';
   var row = function (l, v) { return v ? '<p><i>' + l + ':</i> <b>' + esc(v) + '</b></p>' : ''; };
@@ -94,9 +105,11 @@ function cover(d) {
   var by = row('Name', d.name) + row('Reg. No', d.reg) + row('Roll No', d.roll) +
            row('Session', d.sess) + row('Year/Semester', d.sem) + row('Section', d.sec);
 
+  if (nc) by = row('Name', d.name) + row('Reg. No', d.reg) + row('Roll No', d.roll) + row('Session', d.sess) +
+    row('Year/Semester', d.sem) + row('Section', d.sec) + row('Course Code', d.code) + row('Course Title', d.ctitle);
   var pd = d.pdate ? fmt(d.pdate) : '', sd = d.sdate ? fmt(d.sdate) : '';
   var dt = '';
-  if (isLab || pd) dt += '<p><i>' + (isLab ? 'Date of Performance' : 'Date') + ':</i> ' + (pd ? '<b>' + esc(pd) + '</b>' : '<span class="cln"></span>') + '</p>';
+  if ((isLab || pd) && !(nc && !pd)) dt += '<p><i>' + (isLab ? 'Date of Performance' : 'Date') + ':</i> ' + (pd ? '<b>' + esc(pd) + '</b>' : '<span class="cln"></span>') + '</p>';
   dt += '<p><i>Date of Submission:</i> ' + (sd ? '<b>' + esc(sd) + '</b>' : '<span class="cln"></span>') + '</p>';
 
   return '<div class="cvr t' + d.tpl + (d.rem ? '' : ' norm') + '" style="--c1:' + esc(d.c1) + ';--c2:' + esc(d.c2) + '">' +
@@ -107,8 +120,8 @@ function cover(d) {
         (d.dept ? '<div class="dp">' + esc(d.dept) + '</div>' : '') + '</div></div>' +
       '<div class="rl"></div>' +
       '<div class="bdg">' + esc(d.type) + '</div>' +
-      (d.code ? '<p class="cc">Course Code: ' + esc(d.code) + '</p>' : '') +
-      (d.ctitle ? '<p class="ct">Course Title: ' + esc(d.ctitle) + '</p>' : '') +
+      (d.code && !nc ? '<p class="cc">Course Code: ' + esc(d.code) + '</p>' : '') +
+      (d.ctitle && !nc ? '<p class="ct">Course Title: ' + esc(d.ctitle) + '</p>' : '') +
       (ex ? '<div class="ex">' + ex + '</div>' : '') +
       (d.rem ? '<div class="rm"><i>Remarks:</i></div>' : '') +
       '<div class="who"><div class="to"><div class="hd3">Submitted To:</div>' + to + '</div>' +
@@ -158,8 +171,9 @@ function buildForm() {
     h += '<details' + (g.open ? ' open' : '') + '><summary>' + g.t + '</summary><div class="cv-body">';
     if (g.custom === 'design') {
       h += '<div class="cv-tpls" id="tpls">';
-      for (var i = 1; i < TPL.length; i++)
+      vis().forEach(function (i) {
         h += '<button type="button" class="cv-tpl" data-t="' + i + '" aria-label="' + TPL[i].n + ' design"><div class="cv-th"></div>' + TPL[i].n + '</button>';
+      });
       h += '</div><div class="cv-cols">' +
         '<div class="cv-f"><span class="cv-lb">Main colour</span><input type="color" data-k="c1" value="' + esc(S.c1) + '"></div>' +
         '<div class="cv-f"><span class="cv-lb">Accent colour</span><input type="color" data-k="c2" value="' + esc(S.c2) + '"></div>' +
