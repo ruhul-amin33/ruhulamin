@@ -110,7 +110,7 @@
 .t2{font-family:"Instrument Sans","Noto Sans Bengali",system-ui,sans-serif}
 .t2 .deco{left:0;top:0;bottom:0;width:150px;background:var(--c1)}
 .t2 .deco::after{content:"";position:absolute;right:-10px;top:0;bottom:0;width:10px;background:var(--c2)}
-.t2 .wm{left:277px}
+.t2 .wm{left:194px}
 .t2 .cin{padding:72px 58px 58px 212px}
 .t2 .lg{position:absolute;left:22px;top:58px;width:106px;height:106px;background:#fff;border-radius:50%;padding:10px}
 .t2 .nm{font-size:32px;font-weight:700;color:var(--c1);line-height:1.18}
@@ -133,7 +133,7 @@
 .t2 .who p i{color:#667;font-weight:400}
 .t2 .to .ctn{font-size:14.5px;font-weight:700}
 .t2 .dt{margin-top:28px;padding-top:16px;border-top:1px solid #d6dde4;font-size:14.5px}
-.t2 .dt i{color:#667;font-size:12px;letter-spacing:.1em;text-transform:uppercase;margin-right:6px}
+.t2 .dt i{color:#667;font-size:11px;letter-spacing:.06em;text-transform:uppercase;margin-right:4px}
 .t2 .dt .cln{width:86px}
 .t2 .dt p{white-space:nowrap}
 .t2 .dt b{font-weight:600;font-size:15.5px}
@@ -747,7 +747,8 @@
 .t23 .by p{font-size:14.5px;font-weight:700;line-height:1.5}
 .t23 .by p i{font-style:normal;font-weight:700}
 .t23 .by p b{font-weight:400}
-.t23 .dt{margin-top:58px;font-size:16.5px;justify-content:flex-start;flex-direction:column;gap:6px}
-.t23 .dt p:last-child{margin-left:0}
+.t23 .dt{margin-top:58px;font-size:16.5px;flex-direction:row;justify-content:space-between;align-items:baseline;gap:20px}
+.t23 .dt p{white-space:nowrap}
+.t23 .dt p:last-child{margin-left:auto;text-align:right}
 .t23 .dt i{font-style:italic;font-weight:700;color:var(--c1)}
 .t23 .dt b{font-size:15px;font-weight:400}
