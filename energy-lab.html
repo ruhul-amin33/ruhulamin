@@ -25,7 +25,7 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:240px 1fr 390px}
 #c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;outline:0}
 #hud{position:absolute;left:12px;right:12px;top:10px;pointer-events:none;color:#cfe3f3;font-size:13px}
 #hud b{display:block;font:400 20px "Instrument Serif",serif;color:#fff}
-#warn{margin-top:6px;display:none;background:#b3261e;color:#fff;padding:5px 10px;border-radius:8px;width:fit-content;font-weight:600}
+#hb{margin-top:8px}#bh{margin-top:6px}#bh:empty{display:none}#warn{margin-top:6px;display:none;background:#b3261e;color:#fff;padding:5px 10px;border-radius:8px;width:fit-content;font-weight:600}
 #panel{border-left:1px solid var(--line);background:var(--panel);overflow:auto;padding:14px;display:flex;flex-direction:column;gap:14px}
 #panel h3{font:600 12px "Instrument Sans";letter-spacing:.08em;color:var(--muted);margin:0 0 6px;text-transform:none}
 details summary{cursor:pointer;font-weight:600}details p,details ol{color:var(--muted);margin:6px 0;font-size:14px}details ol{padding-left:20px}
@@ -39,7 +39,16 @@ table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:ta
 #m2{display:none}#fs{flex:none;min-width:42px;font-size:18px;line-height:1;padding:6px 10px}
 body.xp header,body.xp #side,body.xp #panel{display:none}body.xp main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}body.xp #stage{padding-bottom:env(safe-area-inset-bottom,0)}
 @media(max-width:900px){main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(220px,42dvh) minmax(0,1fr)}#side{display:none}#m2{display:block}#panel{border-left:0;border-top:1px solid var(--line);-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:12px 12px calc(24px + env(safe-area-inset-bottom,0px))}header{padding:8px 12px;gap:10px;min-width:0}header a{white-space:nowrap}header h1{display:none}header select{flex:1;min-width:0;font-size:16px;min-height:42px}
-button{min-height:42px;padding:8px 12px;touch-action:manipulation}#wmode button{min-height:44px}.row{gap:8px}#hud{left:10px;right:10px;font-size:12px}#hud b{font-size:18px}#cut{min-height:38px}.mt{grid-template-columns:repeat(2,1fr)}canvas.pl{height:150px}table{display:block;overflow-x:auto;white-space:nowrap}#wd{max-height:none}.wbh{padding:8px 12px;padding-top:max(8px,env(safe-area-inset-top,0px))}#wmsg{padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}.wbg{padding:10px;-webkit-overflow-scrolling:touch}}
+button{min-height:42px;padding:8px 12px;touch-action:manipulation}#wmode button{min-height:44px}.row{gap:8px}.mt{grid-template-columns:repeat(2,1fr)}canvas.pl{height:150px}table{display:block;overflow-x:auto;white-space:nowrap}#wd{max-height:none}.wbh{padding:8px 12px;padding-top:max(8px,env(safe-area-inset-top,0px))}#wmsg{padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}.wbg{padding:10px;-webkit-overflow-scrolling:touch}}
+@media(max-width:900px){
+#hud{top:8px;bottom:10px;left:10px;right:10px;display:flex;flex-direction:column;align-items:flex-start;gap:6px;font-size:11.5px;line-height:1.35}
+#hud b{font-size:15px;line-height:1.2;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 4px #000,0 0 2px #000}
+#hint{display:none}
+#hud #warn,#hud #bh{margin:0;max-width:100%;background:rgba(8,18,29,.78);color:#dcebf7;padding:5px 9px;border-radius:8px;font-size:11.5px;line-height:1.35;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+#hud #warn{background:rgba(179,38,30,.92);color:#fff}
+#hb{margin:auto 0 0;display:flex;gap:8px;flex-wrap:wrap}
+#hb button{pointer-events:auto;min-height:34px;padding:5px 11px;font-size:12.5px;border-radius:999px;background:rgba(14,27,43,.82);color:#e8eef5;border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+}
 @media(max-width:380px){.mt{grid-template-columns:1fr 1fr}header a{font-size:14px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 #wb{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0)}#wb[hidden]{display:none}
@@ -61,7 +70,7 @@ button{min-height:42px;padding:8px 12px;touch-action:manipulation}#wmode button{
 <script src="/lab-track.js"></script>
 <header><a href="/lab">← 3D Labs</a><h1>MACHINE LAB · Energy Conversion II</h1><select id="m2" aria-label="Experiment"></select><button id="fs" type="button" aria-label="Full screen" title="Full screen">⛶</button></header>
 <main><nav id="side" aria-label="Experiments"></nav>
-<section id="stage"><canvas id="c" aria-label="3D machine view"></canvas><div id="hud"><b id="ht"></b>Drag to rotate · scroll / pinch to zoom · tap a part to identify it<div id="warn"></div><div id="bh" style="margin-top:6px"></div><button id="cut" style="pointer-events:auto;margin-top:8px"></button> <button id="xp" type="button" style="pointer-events:auto;margin-top:8px">⤢ Expand 3D</button></div></section>
+<section id="stage"><canvas id="c" aria-label="3D machine view"></canvas><div id="hud"><b id="ht"></b><span id="hint">Drag to rotate · scroll / pinch to zoom · tap a part to identify it</span><div id="warn"></div><div id="bh"></div><div id="hb"><button id="cut" style="pointer-events:auto"></button> <button id="xp" type="button" style="pointer-events:auto">⤢ Expand 3D</button></div></div></section>
 <aside id="panel">
 <div id="wmw"><div id="wmode"><button id="wm_man" class="on" type="button">Manual connection</button><button id="wm_auto" type="button">Auto connection</button></div><div id="wmn" style="font-size:12.5px;color:var(--muted);margin:2px 0 8px;font-family:'Noto Sans Bengali','Instrument Sans',sans-serif">Manual: নিজে তার লাগিয়ে শেখো। Auto: তার নিজে নিজেই লাগবে — শুধু connection দেখার জন্য।</div>
 </div>
