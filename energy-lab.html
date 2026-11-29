@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, viewport-fit=cover">
 <title>MACHINE LAB — Energy Conversion II · Ruhul Amin</title>
 <meta name="description" content="Energy Conversion II 3D virtual lab: wire DC and AC machines, read digital meters and plot characteristics."><meta name="theme-color" content="#08121d"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -9,8 +9,8 @@
 :root{--bg:#f2f5f8;--panel:#fff;--ink:#0a1f33;--muted:#566a80;--line:#d3dce5;--acc:#0b7a75;--hot:#c27a14;--chip:#e6edf3;color-scheme:light dark}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#08121d;--panel:#0e1b2b;--ink:#e8eef5;--muted:#8da0b5;--line:#1c2d40;--acc:#45d3bd;--hot:#f2a93b;--chip:#162840}}
 :root[data-theme=dark]{--bg:#08121d;--panel:#0e1b2b;--ink:#e8eef5;--muted:#8da0b5;--line:#1c2d40;--acc:#45d3bd;--hot:#f2a93b;--chip:#162840}
-*{box-sizing:border-box}html,body{height:100%;margin:0}
-body{background:var(--bg);color:var(--ink);font:15px/1.5 "Instrument Sans",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden;padding-top:env(safe-area-inset-top,0)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{height:100%;margin:0;overscroll-behavior:none;-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 "Instrument Sans",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden;padding-top:env(safe-area-inset-top,0);height:100vh;height:100dvh;width:100%;max-width:100vw}
 header{display:flex;align-items:center;gap:14px;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--panel)}
 header h1{font:400 22px "Instrument Serif",Georgia,serif;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 header a{color:var(--muted);text-decoration:none;font-weight:500}header a:hover{color:var(--acc)}
@@ -22,7 +22,7 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:240px 1fr 390px}
 #side button{text-align:left;border:0;background:none;padding:9px 10px;line-height:1.3;color:var(--muted)}
 #side button.on{background:var(--chip);color:var(--ink);box-shadow:inset 3px 0 var(--acc)}
 #stage{position:relative;min-width:0;background:#0a1622}
-#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;outline:0}
 #hud{position:absolute;left:12px;right:12px;top:10px;pointer-events:none;color:#cfe3f3;font-size:13px}
 #hud b{display:block;font:400 20px "Instrument Serif",serif;color:#fff}
 #warn{margin-top:6px;display:none;background:#b3261e;color:#fff;padding:5px 10px;border-radius:8px;width:fit-content;font-weight:600}
@@ -37,7 +37,9 @@ canvas.pl{width:100%;height:170px;display:block;border:1px solid var(--line);bor
 table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}th,td{border-bottom:1px solid var(--line);padding:4px 6px;text-align:right}th{color:var(--muted);font-weight:500}
 .row{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}#info{font-size:14px;color:var(--muted);min-height:3em}#info b{color:var(--ink)}
 #m2{display:none}
-@media(max-width:900px){main{grid-template-columns:1fr;grid-template-rows:44vh 1fr}#side{display:none}#m2{display:block}#panel{border-left:0;border-top:1px solid var(--line)}header h1{display:none}header select{flex:1}}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(220px,42dvh) minmax(0,1fr)}#side{display:none}#m2{display:block}#panel{border-left:0;border-top:1px solid var(--line);-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:12px 12px calc(24px + env(safe-area-inset-bottom,0px))}header{padding:8px 12px;gap:10px;min-width:0}header a{white-space:nowrap}header h1{display:none}header select{flex:1;min-width:0;font-size:16px;min-height:42px}
+button{min-height:42px;padding:8px 12px;touch-action:manipulation}#wmode button{min-height:44px}.row{gap:8px}#hud{left:10px;right:10px;font-size:12px}#hud b{font-size:18px}#cut{min-height:38px}.mt{grid-template-columns:repeat(2,1fr)}canvas.pl{height:150px}table{display:block;overflow-x:auto;white-space:nowrap}#wd{max-height:none}.wbh{padding:8px 12px;padding-top:max(8px,env(safe-area-inset-top,0px))}#wmsg{padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}.wbg{padding:10px;-webkit-overflow-scrolling:touch}}
+@media(max-width:380px){.mt{grid-template-columns:1fr 1fr}header a{font-size:14px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 #wb{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0)}#wb[hidden]{display:none}
 .wbh{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--panel)}.wbh b{font:400 20px "Instrument Serif",serif;flex:1;min-width:180px}
@@ -77,11 +79,12 @@ table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:ta
 <script>
 const $=s=>document.querySelector(s),PI=Math.PI;
 /* ---------- 3D scene ---------- */
-const R=new THREE.WebGLRenderer({canvas:$('#c'),antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;
+const MOB=matchMedia('(pointer:coarse)').matches||Math.min(screen.width,screen.height)<700;
+const R=new THREE.WebGLRenderer({canvas:$('#c'),antialias:!MOB||devicePixelRatio<2,powerPreference:'high-performance'});R.setPixelRatio(Math.min(devicePixelRatio||1,MOB?1.5:2));R.shadowMap.enabled=true;
 const sc=new THREE.Scene();sc.background=new THREE.Color(0x0a1622);sc.fog=new THREE.Fog(0x0a1622,34,70);
 const cam=new THREE.PerspectiveCamera(40,1,.1,100);
 sc.add(new THREE.HemisphereLight(0xcfe8ff,0x16222f,.8));
-const dl=new THREE.DirectionalLight(0xffffff,.9);dl.position.set(5,8,4);dl.castShadow=true;dl.shadow.mapSize.set(1024,1024);Object.assign(dl.shadow.camera,{left:-6,right:6,top:6,bottom:-6});sc.add(dl);
+const dl=new THREE.DirectionalLight(0xffffff,.9);dl.position.set(5,8,4);dl.castShadow=true;dl.shadow.mapSize.set(MOB?512:1024,MOB?512:1024);Object.assign(dl.shadow.camera,{left:-6,right:6,top:6,bottom:-6});sc.add(dl);
 const pl=new THREE.PointLight(0x45d3bd,.6,20);pl.position.set(-5,2,-4);sc.add(pl);
 const fl=new THREE.Mesh(new THREE.CircleGeometry(14,64),new THREE.MeshStandardMaterial({color:0x0d1d2c,roughness:.9}));fl.rotation.x=-PI/2;fl.position.y=-1.9;fl.receiveShadow=true;sc.add(fl);
 const gr=new THREE.GridHelper(28,28,0x1f3a4d,0x12263a);gr.position.y=-1.89;sc.add(gr);
@@ -94,7 +97,9 @@ cv.addEventListener('pointermove',e=>{if(!ptr.has(e.pointerId))return;const o=pt
 const up=e=>{if(ptr.size==1&&moved<5)pick(e);ptr.delete(e.pointerId);pd=0;cv.style.cursor='grab'};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 cv.addEventListener('wheel',e=>{e.preventDefault();tdi=clamp(tdi*(1+e.deltaY*.001),4,40)},{passive:false});
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
-function size(){const s=$('#stage');R.setSize(s.clientWidth,s.clientHeight,false);cam.aspect=s.clientWidth/s.clientHeight;cam.updateProjectionMatrix()}addEventListener('resize',size);
+function size(){const s=$('#stage'),w=s.clientWidth,h=s.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w/h<.9?52:40;cam.updateProjectionMatrix()}addEventListener('resize',size);addEventListener('orientationchange',()=>setTimeout(size,250));if(window.ResizeObserver)new ResizeObserver(size).observe($('#stage'));
+/* stop browser pinch/zoom gestures and context menu from hijacking the 3D view */
+$('#c').addEventListener('touchmove',e=>e.preventDefault(),{passive:false});$('#c').addEventListener('contextmenu',e=>e.preventDefault());
 
 /* ---------- machine models ---------- */
 const D={'Stator frame':'Yoke / outer frame. Carries the poles and closes the magnetic circuit (drawn transparent so you can see inside).','End shield':'Holds the bearings and keeps the rotor centred inside the stator.','Main poles':'Pole body + shoe. Produce the main field flux φ in the air-gap.','Field winding':'Shunt field coil. Field current If = V/(Rsh+Rf) makes the flux φ; the coil glows with current.','Armature core':'Laminated steel core (reduces eddy-current loss) carrying the armature conductors.','Armature winding':'Conductors in the slots. EMF Ea = kφω is induced here; torque T = kφIa.','Commutator':'Copper segments that rectify the AC induced in the coils into DC at the brushes (generator) or reverse Ia at the right instant (motor).','Brushes':'Carbon brushes that carry current between the rotating part and the external circuit.','Shaft':'Transfers mechanical power between the machine and the prime mover / load.','Cooling fan':'Mounted on the shaft; blows air through the machine.','Base plate':'Bed-plate the machine is bolted to.','Stator (armature) winding':'Three-phase winding (R, Y, B coils, 120° apart). The rotating field induces the generator EMF here.','Rotor poles':'Salient-pole rotor. DC excitation makes alternate N and S poles that rotate at synchronous speed Ns = 120f/P.','Slip rings':'Two rings that bring DC field current to the rotating field winding through the brushes.'};
@@ -347,15 +352,15 @@ function chart(el,p){const d=devicePixelRatio||1,w=el.clientWidth,h=el.clientHei
  if(p.dot){x.beginPath();x.arc(X(p.dot[0]),Y(p.dot[1]),9,0,7);x.fillStyle=ho+'33';x.fill();x.beginPath();x.arc(X(p.dot[0]),Y(p.dot[1]),4.5,0,7);x.fillStyle=ho;x.fill()}}
 
 /* ---------- main loop ---------- */
-let last=performance.now(),ui=0;
-function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000);last=t;
+let last=performance.now(),ui=0;const UIMS=MOB?220:120;
+function loop(t){requestAnimationFrame(loop);if(document.hidden){last=t;return}const dt=Math.min(.05,(t-last)/1000);last=t;
  th+=(tth-th)*.12;ph+=(tph-ph)*.12;di+=(tdi-di)*.12;
  cam.position.set(di*Math.sin(ph)*Math.sin(th),di*Math.cos(ph),di*Math.sin(ph)*Math.cos(th));tg.z+=(tgz-tg.z)*.1;cam.lookAt(tg);
  if(ex.w&&!ex.ok&&c.on){c.on=0;swUp.forEach(f=>f())}out=ex.tick(c,s,dt);if(ex.w&&!ex.ok)out.warn='Circuit not wired — connect the cables on the 3D bench.';cur.rot.rotation.y+=out.vw*dt;
  if(ex.w){const ts2=t/1000;for(const id in bP){const q=bP[id].material;q.emissive.setHex(id==bsel?0x45d3bd:0);q.emissiveIntensity=id==bsel?.6+.4*Math.sin(ts2*8):0}const rd=ex.ok&&RD[ex.w]?RD[ex.w](out,c):{};bM.forEach(m=>{const r=rd[m.k]||[0,1];m.fs=r[1];m.v+=(r[0]-m.v)*.15;if(Math.abs(m.v-m.l)>m.fs*.0004){dial(m);m.l=m.v}});bL.forEach(m=>m.emissiveIntensity=clamp(rd.L||0,0,1.2))}
  const ts=t/1000;cur.all.forEach(m=>{const mt=m.material;if(HL===m.userData.n){mt.emissive.setHex(0x45d3bd);mt.emissiveIntensity=.45+.25*Math.sin(ts*5)}else if(m.userData.gl){mt.emissive.setHex(0xff7a18);mt.emissiveIntensity=clamp(m.userData.gl=='F'?out.gF:out.gA,0,1.1)}else if(mt.emissiveIntensity){mt.emissiveIntensity=0}});
  const wd=$('#warn');wd.style.display=out.warn?'block':'none';wd.textContent=out.warn;
- if(t-ui>120){ui=t;$('#mt').innerHTML=out.m.map(q=>'<div><small>'+q[0]+'</small><span>'+(typeof q[1]=='number'?+q[1].toFixed(Math.abs(q[1])<10?2:1):q[1])+'</span> <small style="display:inline">'+q[2]+'</small></div>').join('');
+ if(t-ui>UIMS){ui=t;$('#mt').innerHTML=out.m.map(q=>'<div><small>'+q[0]+'</small><span>'+(typeof q[1]=='number'?+q[1].toFixed(Math.abs(q[1])<10?2:1):q[1])+'</span> <small style="display:inline">'+q[2]+'</small></div>').join('');
   chart($('#p1'),out.pl[0]);chart($('#p2'),out.pl[1]);$('#p2').style.display=out.pl[1]&&!out.pl[1].hide?'':'none'}
  R.render(sc,cam);if(!window._ld){window._ld=1;$('#ld').classList.add('done')}}
 /* ---------- wiring bench ---------- */
