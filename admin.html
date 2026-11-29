@@ -27,11 +27,16 @@ button.d{color:var(--dn)}button.on{border-color:var(--ac);color:var(--ac)}
 <div class="st" id="cstat"></div><div class="tw" id="clist"></div></div>
 <div id="pl" hidden>
 <div class="m" style="max-width:560px">
-<div class="top"><b>3D Breadboard Lab</b><span id="lbadge"></span></div>
+<div class="top"><b>3D Labs (সব ল্যাব একসাথে)</b><span id="lbadge"></span></div>
 <p class="mail" id="lstat" style="margin:8px 0">লোড হচ্ছে…</p>
 <label class="mail" for="lmsg">বন্ধ থাকলে ভিজিটরকে যে বার্তা দেখাবেন (ঐচ্ছিক)</label>
 <input id="lmsg" maxlength="300" placeholder="যেমন: রক্ষণাবেক্ষণের কাজ চলছে, কিছুক্ষণ পরে আসুন।" style="width:100%;margin:6px 0 12px;padding:8px 12px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--tx)">
 <div class="act"><button id="ltog" class="p">…</button> <button id="lsave">বার্তা সেভ করুন</button></div>
+</div>
+<div class="m" style="max-width:560px">
+<div class="top"><b>🤖 Robotics World</b><span id="rbadge"></span></div>
+<p class="mail" id="rstat" style="margin:8px 0">লোড হচ্ছে…</p>
+<div class="act"><button id="rtog" class="p">…</button></div>
 </div></div>
 <div id="pm">
 <div class="bar"><input id="q" placeholder="Search name, email, message…"><button id="fa" class="on">All</button><button id="fu">Unread</button><button id="csv">Export CSV</button></div>
@@ -43,7 +48,7 @@ const {initializeApp}=await import(B+'firebase-app.js');
 const {getAuth,onAuthStateChanged,signInWithPopup,GoogleAuthProvider,signOut}=await import(B+'firebase-auth.js');
 const {getFirestore,collection,query,orderBy,onSnapshot,doc,updateDoc,deleteDoc,setDoc,serverTimestamp}=await import(B+'firebase-firestore.js');
 const app=initializeApp(cfg),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
-let all=[],cov=[],only=false,unsub,unsub2,unsub3,labOn=true;
+let all=[],cov=[],only=false,unsub,unsub2,unsub3,labOn=true,robOn=true;
 $('in').onclick=()=>signInWithPopup(auth,new GoogleAuthProvider()).catch(e=>$('err').textContent=e.message);
 onAuthStateChanged(auth,u=>{
   if(unsub){unsub();unsub=null}if(unsub2){unsub2();unsub2=null}if(unsub3){unsub3();unsub3=null}
@@ -54,7 +59,7 @@ onAuthStateChanged(auth,u=>{
   if(!ok)return;
   const o=document.createElement('button');o.textContent='Sign out ('+u.email+')';o.onclick=()=>signOut(auth);$('who').append(o);
   unsub=onSnapshot(query(collection(db,'messages'),orderBy('createdAt','desc')),s=>{all=s.docs.map(d=>({id:d.id,...d.data()}));draw()},e=>$('stat').textContent='Error: '+e.message);
-  unsub3=onSnapshot(doc(db,'settings','lab'),s=>{const d=s.exists()?s.data():{};labOn=d.enabled!==false;if(document.activeElement!==$('lmsg'))$('lmsg').value=d.message||'';drawL()},e=>$('lstat').textContent='Error: '+e.message);
+  unsub3=onSnapshot(doc(db,'settings','lab'),s=>{const d=s.exists()?s.data():{};labOn=d.enabled!==false;robOn=d.robotics!==false;if(document.activeElement!==$('lmsg'))$('lmsg').value=d.message||'';drawL()},e=>$('lstat').textContent='Error: '+e.message);
   unsub2=onSnapshot(query(collection(db,'covers'),orderBy('createdAt','desc')),s=>{cov=s.docs.map(d=>({id:d.id,...d.data()}));drawC()},e=>$('cstat').textContent='Error: '+e.message);
 });
 const fmt=t=>t&&t.toDate?t.toDate().toLocaleString():'…';
@@ -105,10 +110,14 @@ function drawL(){
   $('lbadge').textContent=labOn?'🟢 চালু':'🔴 বন্ধ';
   $('lstat').textContent=labOn?'ল্যাব এখন সবার জন্য চালু আছে।':'ল্যাব বন্ধ আছে — ভিজিটররা "ল্যাব এখন বন্ধ আছে" স্ক্রিন দেখছে।';
   $('ltog').textContent=labOn?'ল্যাব বন্ধ করুন':'ল্যাব চালু করুন';$('ltog').className=labOn?'d':'p';
+  $('rbadge').textContent=robOn?'👁 দেখা যাচ্ছে':'🙈 লুকানো';
+  $('rstat').textContent=robOn?'Robotics World হোম পেজ ও 3D Labs পেজে দেখা যাচ্ছে।':'Robotics World লুকানো আছে — কার্ড দেখা যায় না, সরাসরি লিংকে গেলে "বন্ধ আছে" স্ক্রিন আসে। MACHINE LAB চালু থাকবে।';
+  $('rtog').textContent=robOn?'Robotics World লুকান':'Robotics World দেখান';$('rtog').className=robOn?'d':'p';
 }
-const saveL=on=>setDoc(doc(db,'settings','lab'),{enabled:on,message:$('lmsg').value.trim().slice(0,300),updatedAt:serverTimestamp()}).catch(e=>alert('সেভ হয়নি: '+e.message));
-$('ltog').onclick=()=>saveL(!labOn);
-$('lsave').onclick=()=>saveL(labOn);
+const saveL=(on,rob)=>setDoc(doc(db,'settings','lab'),{enabled:on,robotics:rob,message:$('lmsg').value.trim().slice(0,300),updatedAt:serverTimestamp()}).catch(e=>alert('সেভ হয়নি: '+e.message));
+$('ltog').onclick=()=>saveL(!labOn,robOn);
+$('lsave').onclick=()=>saveL(labOn,robOn);
+$('rtog').onclick=()=>saveL(labOn,!robOn);
 $('ccsv').onclick=()=>{
   const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
   const rows=[['date_time','name','reg_no','template','type','course_code','format'],...cov.map(c=>[fmt(c.createdAt),c.name,c.reg,'#'+c.tpl+' '+(c.tplName||''),c.type,c.code,c.format])];

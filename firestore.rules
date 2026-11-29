@@ -42,8 +42,9 @@ service cloud.firestore {
     match /settings/{id} {
       allow read: if id == 'lab';
       allow create, update: if isAdmin() && id == 'lab'
-        && request.resource.data.keys().hasOnly(['enabled','message','updatedAt'])
+        && request.resource.data.keys().hasOnly(['enabled','robotics','message','updatedAt'])
         && request.resource.data.enabled is bool
+        && (!('robotics' in request.resource.data) || request.resource.data.robotics is bool)
         && request.resource.data.message is string && request.resource.data.message.size() <= 300;
       allow delete: if false;
     }
