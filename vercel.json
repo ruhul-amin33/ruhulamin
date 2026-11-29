@@ -38,6 +38,14 @@
     {
       "source": "/breadboard",
       "destination": "/breadboard.html"
+    },
+    {
+      "source": "/lab",
+      "destination": "/lab.html"
+    },
+    {
+      "source": "/energy-lab",
+      "destination": "/energy-lab.html"
     }
   ]
 }

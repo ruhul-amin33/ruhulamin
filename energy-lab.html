@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MACHINE LAB — Energy Conversion II · Ruhul Amin</title>
+<meta name="description" content="Energy Conversion II 3D virtual lab: wire DC and AC machines, read digital meters and plot characteristics."><meta name="theme-color" content="#08121d"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Instrument+Sans:wght@400;500;600&family=Noto+Sans+Bengali:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f2f5f8;--panel:#fff;--ink:#0a1f33;--muted:#566a80;--line:#d3dce5;--acc:#0b7a75;--hot:#c27a14;--chip:#e6edf3;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#08121d;--panel:#0e1b2b;--ink:#e8eef5;--muted:#8da0b5;--line:#1c2d40;--acc:#45d3bd;--hot:#f2a93b;--chip:#162840}}
+:root[data-theme=dark]{--bg:#08121d;--panel:#0e1b2b;--ink:#e8eef5;--muted:#8da0b5;--line:#1c2d40;--acc:#45d3bd;--hot:#f2a93b;--chip:#162840}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 "Instrument Sans",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden;padding-top:env(safe-area-inset-top,0)}
+header{display:flex;align-items:center;gap:14px;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--panel)}
+header h1{font:400 22px "Instrument Serif",Georgia,serif;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header a{color:var(--muted);text-decoration:none;font-weight:500}header a:hover{color:var(--acc)}
+select,button{font:inherit;color:var(--ink);background:var(--chip);border:1px solid var(--line);border-radius:8px;padding:6px 10px;cursor:pointer}
+button:hover{border-color:var(--acc)}button.on{background:var(--acc);color:#04201c;border-color:var(--acc)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+main{flex:1;min-height:0;display:grid;grid-template-columns:240px 1fr 390px}
+#side{border-right:1px solid var(--line);background:var(--panel);overflow:auto;padding:10px;display:flex;flex-direction:column;gap:4px}
+#side button{text-align:left;border:0;background:none;padding:9px 10px;line-height:1.3;color:var(--muted)}
+#side button.on{background:var(--chip);color:var(--ink);box-shadow:inset 3px 0 var(--acc)}
+#stage{position:relative;min-width:0;background:#0a1622}
+#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+#hud{position:absolute;left:12px;right:12px;top:10px;pointer-events:none;color:#cfe3f3;font-size:13px}
+#hud b{display:block;font:400 20px "Instrument Serif",serif;color:#fff}
+#warn{margin-top:6px;display:none;background:#b3261e;color:#fff;padding:5px 10px;border-radius:8px;width:fit-content;font-weight:600}
+#panel{border-left:1px solid var(--line);background:var(--panel);overflow:auto;padding:14px;display:flex;flex-direction:column;gap:14px}
+#panel h3{font:600 12px "Instrument Sans";letter-spacing:.08em;color:var(--muted);margin:0 0 6px;text-transform:none}
+details summary{cursor:pointer;font-weight:600}details p,details ol{color:var(--muted);margin:6px 0;font-size:14px}details ol{padding-left:20px}
+.ctl{display:grid;grid-template-columns:1fr auto;gap:2px 8px;margin-bottom:8px;align-items:center}
+.ctl input[type=range]{grid-column:1/3;width:100%;accent-color:var(--acc)}.ctl output{font-variant-numeric:tabular-nums;color:var(--acc);font-weight:600}
+.mt{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.mt div{background:var(--chip);border-radius:8px;padding:6px 8px}.mt small{display:block;color:var(--muted);font-size:11px;line-height:1.2}.mt span{font:600 17px/1.3 "Instrument Sans";font-variant-numeric:tabular-nums}
+canvas.pl{width:100%;height:170px;display:block;border:1px solid var(--line);border-radius:8px;margin-bottom:8px}
+table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}th,td{border-bottom:1px solid var(--line);padding:4px 6px;text-align:right}th{color:var(--muted);font-weight:500}
+.row{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}#info{font-size:14px;color:var(--muted);min-height:3em}#info b{color:var(--ink)}
+#m2{display:none}
+@media(max-width:900px){main{grid-template-columns:1fr;grid-template-rows:44vh 1fr}#side{display:none}#m2{display:block}#panel{border-left:0;border-top:1px solid var(--line)}header h1{display:none}header select{flex:1}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+#wb{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0)}#wb[hidden]{display:none}
+.wbh{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--panel)}.wbh b{font:400 20px "Instrument Serif",serif;flex:1;min-width:180px}
+.wbg{flex:1;overflow:auto;display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:14px}.wbg figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px}.wbg figcaption{font-weight:600;font-size:13px;color:var(--muted);margin-bottom:4px}
+.wbg svg{width:100%;height:auto;display:block;touch-action:none;user-select:none}#wmsg{white-space:pre-line;padding:8px 14px;border-top:1px solid var(--line);background:var(--panel);font-size:14px;min-height:3.2em}
+.dv{fill:var(--chip);stroke:var(--muted);stroke-width:1.5}.dl{fill:var(--ink);font:600 12px "Instrument Sans",sans-serif}.tl{fill:var(--muted);font:11px "Instrument Sans",sans-serif;pointer-events:none}
+.tm{fill:var(--panel);stroke:var(--hot);stroke-width:2.5}.tm.sel{fill:var(--hot)}.th{fill:transparent;cursor:crosshair}.wr{fill:none;stroke-width:3.5;stroke-linecap:round;pointer-events:none}.wh{fill:none;stroke:transparent;stroke-width:14;cursor:pointer}
+#wrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}#wst{font-weight:600;font-size:13px}
+@media(max-width:900px){.wbg{grid-template-columns:1fr}}
+.sl{fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.sl.sf{fill:var(--panel)}.sd{fill:var(--ink)}.st{fill:var(--ink);font:12px "Instrument Sans",sans-serif}
+.wbg{grid-template-columns:1fr!important}.wbg figure:nth-child(2){display:none}#wd{max-height:80vh}
+#gd{font-family:"Noto Sans Bengali","Instrument Sans",sans-serif;font-size:14px;line-height:1.75;color:var(--ink)}#gd h4{margin:10px 0 2px;color:var(--acc);font-size:14px}#gd ul,#gd ol{margin:2px 0;padding-left:22px;color:var(--muted)}#gdw summary{font-family:"Noto Sans Bengali","Instrument Sans",sans-serif}
+#ld{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:radial-gradient(60% 60% at 25% 15%,rgba(69,211,189,.2),transparent 70%),radial-gradient(50% 50% at 85% 90%,rgba(242,169,59,.14),transparent 70%),#08121d;color:#e8eef5;transition:opacity .7s,visibility .7s}#ld.done{opacity:0;visibility:hidden;pointer-events:none}#ld div{display:grid;gap:14px;justify-items:center;text-align:center}#ld img{animation:ldp 1.8s ease-in-out infinite}@keyframes ldp{50%{transform:scale(1.1);opacity:.7}}#ld h1{font:400 28px "Instrument Serif",serif;margin:0}
+#wmode{display:flex;margin-bottom:6px}#wmode button{flex:1;border-radius:0;padding:8px 6px;font-weight:600}#wmode button:first-child{border-radius:8px 0 0 8px}#wmode button:last-child{border-radius:0 8px 8px 0}#wrow button[disabled]{opacity:.45;cursor:not-allowed}
+</style></head><body>
+<div id="ld" role="status"><div><img src="/assets/logo.svg" width="72" height="72" alt=""><h1>MACHINE LAB</h1><p style="margin:0;color:#8da0b5">Energy Conversion II · loading 3D bench…</p></div></div>
+<script src="/lab-gate.js"></script>
+<header><a href="/lab">← 3D Labs</a><h1>MACHINE LAB · Energy Conversion II</h1><select id="m2" aria-label="Experiment"></select></header>
+<main><nav id="side" aria-label="Experiments"></nav>
+<section id="stage"><canvas id="c" aria-label="3D machine view"></canvas><div id="hud"><b id="ht"></b>Drag to rotate · scroll / pinch to zoom · tap a part to identify it<div id="warn"></div><div id="bh" style="margin-top:6px"></div><button id="cut" style="pointer-events:auto;margin-top:8px"></button></div></section>
+<aside id="panel">
+<div id="wmw"><div id="wmode"><button id="wm_man" class="on" type="button">Manual connection</button><button id="wm_auto" type="button">Auto connection</button></div><div id="wmn" style="font-size:12.5px;color:var(--muted);margin:2px 0 8px;font-family:'Noto Sans Bengali','Instrument Sans',sans-serif">Manual: নিজে তার লাগিয়ে শেখো। Auto: তার নিজে নিজেই লাগবে — শুধু connection দেখার জন্য।</div>
+</div>
+<details open><summary id="at">Aim</summary><p id="aim"></p><ol id="steps"></ol></details>
+<details id="gdw" open><summary>সহজ গাইড (বাংলা)</summary><div id="gd"></div></details>
+<div id="wbox"><div id="wrow"><button id="wchk" class="on">Check connections</button><button id="wclr">Remove all wires</button><button id="wopen">Enlarge diagram</button><span id="wst"></span></div><svg id="wd2" viewBox="0 0 560 360" style="width:100%;height:auto;margin-top:8px;border:1px solid var(--line);border-radius:8px"></svg><div id="wm2" style="white-space:pre-line;font-size:13px;color:var(--muted);margin-top:6px"></div></div>
+<div><h3>Controls</h3><div id="ctl"></div></div>
+<div><h3>Meters</h3><div class="mt" id="mt"></div></div>
+<div><h3>Graphs</h3><canvas class="pl" id="p1"></canvas><canvas class="pl" id="p2"></canvas></div>
+<div><h3>Observation table</h3><div class="row"><button id="rec">Record reading</button><button id="clr">Clear</button><button id="csv">Export CSV</button></div><table id="tb"></table></div>
+<div><h3>Part info</h3><div class="row" id="parts"></div><div id="info">Tap any part of the machine.</div></div>
+</aside></main>
+<div id="wb" hidden><div class="wbh"><b id="wbt"></b><button id="wx">Close</button></div>
+<div class="wbg"><figure><figcaption>Circuit diagram — build exactly this on the board</figcaption><svg id="wd" viewBox="0 0 560 360"></svg></figure><figure><figcaption>Your wiring board — no connections are made for you</figcaption><svg id="wu" viewBox="0 0 560 360"></svg></figure></div><div id="wmsg"></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $=s=>document.querySelector(s),PI=Math.PI;
+/* ---------- 3D scene ---------- */
+const R=new THREE.WebGLRenderer({canvas:$('#c'),antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;
+const sc=new THREE.Scene();sc.background=new THREE.Color(0x0a1622);sc.fog=new THREE.Fog(0x0a1622,34,70);
+const cam=new THREE.PerspectiveCamera(40,1,.1,100);
+sc.add(new THREE.HemisphereLight(0xcfe8ff,0x16222f,.8));
+const dl=new THREE.DirectionalLight(0xffffff,.9);dl.position.set(5,8,4);dl.castShadow=true;dl.shadow.mapSize.set(1024,1024);Object.assign(dl.shadow.camera,{left:-6,right:6,top:6,bottom:-6});sc.add(dl);
+const pl=new THREE.PointLight(0x45d3bd,.6,20);pl.position.set(-5,2,-4);sc.add(pl);
+const fl=new THREE.Mesh(new THREE.CircleGeometry(14,64),new THREE.MeshStandardMaterial({color:0x0d1d2c,roughness:.9}));fl.rotation.x=-PI/2;fl.position.y=-1.9;fl.receiveShadow=true;sc.add(fl);
+const gr=new THREE.GridHelper(28,28,0x1f3a4d,0x12263a);gr.position.y=-1.89;sc.add(gr);
+let th=.8,ph=1.15,di=9,tth=th,tph=ph,tdi=di;
+const ptr=new Map();let moved=0,pd=0;
+const cv=$('#c');
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptr.set(e.pointerId,[e.clientX,e.clientY]);moved=0;cv.style.cursor='grabbing'});
+cv.addEventListener('pointermove',e=>{if(!ptr.has(e.pointerId))return;const o=ptr.get(e.pointerId);const dx=e.clientX-o[0],dy=e.clientY-o[1];ptr.set(e.pointerId,[e.clientX,e.clientY]);moved+=Math.abs(dx)+Math.abs(dy);
+ if(ptr.size==2){const [a,b]=[...ptr.values()];const d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pd)tdi=clamp(tdi*pd/d,4,40);pd=d}else{tth-=dx*.007;tph=clamp(tph-dy*.007,.2,1.55)}});
+const up=e=>{if(ptr.size==1&&moved<5)pick(e);ptr.delete(e.pointerId);pd=0;cv.style.cursor='grab'};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+cv.addEventListener('wheel',e=>{e.preventDefault();tdi=clamp(tdi*(1+e.deltaY*.001),4,40)},{passive:false});
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+function size(){const s=$('#stage');R.setSize(s.clientWidth,s.clientHeight,false);cam.aspect=s.clientWidth/s.clientHeight;cam.updateProjectionMatrix()}addEventListener('resize',size);
+
+/* ---------- machine models ---------- */
+const D={'Stator frame':'Yoke / outer frame. Carries the poles and closes the magnetic circuit (drawn transparent so you can see inside).','End shield':'Holds the bearings and keeps the rotor centred inside the stator.','Main poles':'Pole body + shoe. Produce the main field flux φ in the air-gap.','Field winding':'Shunt field coil. Field current If = V/(Rsh+Rf) makes the flux φ; the coil glows with current.','Armature core':'Laminated steel core (reduces eddy-current loss) carrying the armature conductors.','Armature winding':'Conductors in the slots. EMF Ea = kφω is induced here; torque T = kφIa.','Commutator':'Copper segments that rectify the AC induced in the coils into DC at the brushes (generator) or reverse Ia at the right instant (motor).','Brushes':'Carbon brushes that carry current between the rotating part and the external circuit.','Shaft':'Transfers mechanical power between the machine and the prime mover / load.','Cooling fan':'Mounted on the shaft; blows air through the machine.','Base plate':'Bed-plate the machine is bolted to.','Stator (armature) winding':'Three-phase winding (R, Y, B coils, 120° apart). The rotating field induces the generator EMF here.','Rotor poles':'Salient-pole rotor. DC excitation makes alternate N and S poles that rotate at synchronous speed Ns = 120f/P.','Slip rings':'Two rings that bring DC field current to the rotating field winding through the brushes.'};
+D['Terminal panel']='Terminal panel with 4 mm banana sockets, like the real lab machine: A1 A2 armature, E1 E2 shunt field, S1 S2 series field (not used in shunt connection). Connect leads here.';D['Fan cover']='Cast fan cover with air grille; directs cooling air over the frame fins.';D['Terminal box']='Brass terminals for the winding leads (A1 A2 F1 F2 / U V W).';D['Coupling']='Flexible coupling joining the machine shaft to the prime mover or load. The white mark shows rotation.';D['Prime mover (3-phase induction motor)']='Squirrel-cage induction motor that drives the generator at a nearly constant speed.';D['Mechanical load (brake drum)']='Brake drum / dynamometer that loads the motor; load torque is set with the Load slider.';const mats=[];
+const PNL={dc:{w:2.7,d:1.9,ttl:'DC COMPOUND WOUND MACHINE',t:[['A1',.14,.27],['A2',.27,.25],['E1',.22,.47],['E2',.35,.43],['S1',.3,.67],['S2',.43,.62]]},
+ sync:{w:2.8,d:1.7,ttl:'3-PHASE SYNCHRONOUS MACHINE',t:[['U',.14,.3],['V',.28,.3],['W',.42,.3],['F1',.18,.74],['F2',.38,.74]]},
+ pm:{w:1.5,d:1.3,ttl:'3-PHASE INDUCTION MOTOR',t:[['U',.25,.5],['V',.5,.5],['W',.75,.5]]}};
+function panelTex(k){const P=PNL[k],c=document.createElement('canvas');c.width=512;c.height=Math.round(512*P.d/P.w);const x=c.getContext('2d'),W=c.width,H=c.height;
+ x.fillStyle='#ece9df';x.fillRect(0,0,W,H);x.strokeStyle=x.fillStyle='#222';x.lineWidth=3;x.strokeRect(6,6,W-12,H-12);x.font='bold '+(k=='pm'?13:15)+'px sans-serif';x.textAlign='center';if(k!='dc')x.fillText(P.ttl,W/2,28);
+ x.font='bold 16px sans-serif';x.textAlign='right';P.t.forEach(q=>x.fillText(q[0],q[1]*W-24,q[2]*H+6));
+ const coil=(cx,cy,n)=>{x.beginPath();x.moveTo(cx-n*10,cy);for(let i=0;i<n;i++)x.arc(cx-n*10+10+i*20,cy,10,PI,0);x.stroke()};x.textAlign='center';x.lineWidth=2.5;
+ if(k=='dc'){x.lineWidth=2.5;x.strokeRect(26,14,54,26);x.font='bold 16px sans-serif';x.fillText('LKT',53,33);x.textAlign='left';x.font='bold 15px sans-serif';x.fillText('DC COMPOUND WOUND MACHINE',92,33);
+  [[18,18],[W-18,18],[18,H-18],[W-18,H-18]].forEach(q=>{x.beginPath();x.arc(q[0],q[1],6,0,7);x.stroke();x.beginPath();x.moveTo(q[0]-4,q[1]-4);x.lineTo(q[0]+4,q[1]+4);x.stroke()});
+  const cx=W*.62,cy=H*.3;x.beginPath();x.arc(cx,cy,38,0,7);x.stroke();x.textAlign='center';x.font='bold 19px sans-serif';x.fillText('M/G',cx,cy+7);x.font='bold 14px sans-serif';x.fillText('A1',cx-52,cy-36);x.fillText('A2',cx+54,cy+52);
+  [[cx-28,cy-26],[cx+28,cy+26]].forEach(q=>{x.beginPath();x.arc(q[0],q[1],4,0,7);x.fill()});
+  [[.78,.2,'E1','E2'],[.78,.36,'S1','S2']].forEach(q=>{x.fillRect(W*q[0],H*q[1],64,13);x.font='bold 13px sans-serif';x.textAlign='right';x.fillText(q[2],W*q[0]-6,H*q[1]+12);x.textAlign='left';x.fillText(q[3],W*q[0]+70,H*q[1]+12)});
+  x.strokeRect(W*.14,H*.82,58,34);x.font='bold 17px sans-serif';x.textAlign='center';x.fillText('I>',W*.14+29,H*.82+24);x.beginPath();x.moveTo(W*.14+58,H*.82+17);x.lineTo(W*.52-22,H*.87);x.stroke();x.beginPath();x.moveTo(W*.52+22,H*.87);x.lineTo(W*.68-22,H*.84);x.stroke();
+  x.font='11px sans-serif';x.textAlign='right';x.fillText('EM-3330-1C',W-16,H-12)}
+ else if(k=='sync'){[.26,.36,.46].forEach(v=>coil(W*.72,H*v,3));x.beginPath();x.moveTo(W*.72+34,H*.26);x.lineTo(W*.72+34,H*.46);x.stroke();x.font='13px sans-serif';x.fillText('STATOR (U V W)',W*.72,H*.58);coil(W*.72,H*.78,3);x.fillText('ROTOR FIELD (F1 F2)',W*.72,H*.78+26)}
+ else{[.45,.6,.75].forEach(v=>coil(W*.5,H*v,3));x.font='12px sans-serif';x.fillText('U V W  (400 V)',W/2,H*.9)}
+ return new THREE.CanvasTexture(c)}
+function supTex(k,ttl){const c=document.createElement('canvas');c.width=512;c.height=242;const x=c.getContext('2d');x.fillStyle='#cfd3d2';x.fillRect(0,0,512,242);x.fillStyle=x.strokeStyle='#222';x.lineWidth=2;x.font='bold 15px sans-serif';x.textAlign='left';x.fillText(ttl,14,22);
+ if(k=='SUP'){[70,112,154].forEach((y,i)=>{x.fillStyle='#111';x.beginPath();x.arc(26,y,10,0,7);x.fill();x.fillStyle='#222';x.font='12px sans-serif';x.fillText('L'+(i+1)+'  400V',8,y-14);x.beginPath();x.moveTo(38,y);x.lineTo(150,y);x.moveTo(198,y);x.lineTo(310,y);x.stroke();x.strokeRect(150,y-13,48,26)});
+  x.fillStyle='#f4f4f4';x.fillRect(100,182,150,50);x.strokeRect(100,182,150,50);[0,1,2].forEach(i=>{x.fillStyle='#2f5fb0';x.fillRect(112+i*44,190,32,34)});x.fillStyle='#2bb5a0';x.beginPath();x.arc(40,208,13,0,7);x.fill();x.stroke();x.fillStyle='#222';x.font='12px sans-serif';x.fillText('3-POLE MCB',110,178)}
+ else{x.fillStyle='#f4f4f4';x.fillRect(60,70,150,100);x.strokeRect(60,70,150,100);x.fillStyle='#222';x.font='13px sans-serif';x.fillText('RECTIFIER',88,100);x.beginPath();x.moveTo(100,130);x.lineTo(130,115);x.lineTo(130,145);x.closePath();x.stroke();x.beginPath();x.moveTo(135,112);x.lineTo(135,148);x.stroke();x.fillStyle='#2bb5a0';x.beginPath();x.arc(36,206,13,0,7);x.fill();x.stroke();x.fillStyle='#222';x.font='bold 16px sans-serif';x.fillText('+',430,60);x.fillText('−',430,130)}
+ return new THREE.CanvasTexture(c)}
+function build(type){
+ const dc=type[0]=='d',add={dcm:'brake',dcg:'pm',sg:'pm',sm:'brake'}[type],paint=dc?0xe6e2d3:0xd8dde0;
+ const g=new THREE.Group(),P={},all=[];
+ const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,metalness:.5,roughness:.45},o));
+ const mk=(n,geo,mat,par,gl,ho)=>{const m=new THREE.Mesh(geo,mat);m.userData={n,gl,ho};m.castShadow=true;if(ho)mat.transparent=true;(P[n]=P[n]||[]).push(m);all.push(m);par.add(m);return m};
+ const cu=()=>M(0xc7772e,{emissive:0xff7a18,emissiveIntensity:0,metalness:.8,roughness:.3}),pt=(o={})=>M(paint,Object.assign({metalness:.3,roughness:.5},o));
+ const ax=new THREE.Group();ax.rotation.z=PI/2;g.add(ax);const rot=new THREE.Group();ax.add(rot);
+ mk('Stator frame',new THREE.CylinderGeometry(1.6,1.6,2.4,64,1,true),pt({side:THREE.DoubleSide}),ax,0,1);
+ for(let i=0;i<28;i++){const a=i*PI/14.0,f=mk('Stator frame',new THREE.BoxGeometry(.14,2.2,.09),pt(),ax,0,2);f.position.set(Math.cos(a)*1.66,0,Math.sin(a)*1.66);f.rotation.y=-a}
+ [-1,1].forEach(k=>{mk('End shield',new THREE.CylinderGeometry(1.62,1.62,.22,48),pt(),ax,0,1).position.y=k*1.31;
+  for(let j=0;j<8;j++){const a=j*PI/4,b=mk('End shield',new THREE.CylinderGeometry(.06,.06,.08,8),M(0xb8c0c8),ax,0,2);b.position.set(Math.cos(a)*1.4,k*1.44,Math.sin(a)*1.4)}});
+ mk('End shield',new THREE.CylinderGeometry(.5,.5,.2,32),M(0x9aa5b0),ax,0,1).position.y=-1.5;
+ mk('Fan cover',new THREE.CylinderGeometry(1.3,1.3,.7,40),pt(),ax,0,1).position.y=-1.8;mk('Fan cover',new THREE.CylinderGeometry(1.33,1.33,.08,40),M(0x20262d),ax,0,1).position.y=-2.15;
+ const sl=add?6.6:5.8;mk('Shaft',new THREE.CylinderGeometry(.15,.15,sl,24),M(0xcfd6dd,{metalness:.9,roughness:.2}),rot).position.y=2-sl/2;
+ [-2.8,-3.05].forEach(y=>mk('Coupling',new THREE.CylinderGeometry(.55,.55,.18,32),M(0xaab3bc,{metalness:.85,roughness:.3}),rot).position.y=y);
+ mk('Coupling',new THREE.BoxGeometry(.1,.45,.1),M(0xffffff,{metalness:0}),rot).position.set(.56,-2.925,0);
+ const fan=new THREE.Group();fan.position.y=-1.75;rot.add(fan);for(let i=0;i<8;i++){const b=mk('Cooling fan',new THREE.BoxGeometry(.7,.06,.22),M(0x3b4b5c),fan);b.position.set(Math.cos(i*PI/4)*.5,0,Math.sin(i*PI/4)*.5);b.rotation.y=-i*PI/4;b.rotation.x=.4}
+ if(dc){
+  mk('Armature core',new THREE.CylinderGeometry(.85,.85,2,48),M(0x9aa7b4),rot);
+  for(let i=0;i<16;i++){const a=i*PI/8,s=mk('Armature winding',new THREE.BoxGeometry(.1,2.04,.22),cu(),rot,'A');s.position.set(Math.cos(a)*.86,0,Math.sin(a)*.86);s.rotation.y=-a}
+  [0,PI].forEach(a=>{const p=new THREE.Group();p.rotation.y=-a;ax.add(p);
+   mk('Main poles',new THREE.BoxGeometry(.5,1.7,.8),M(0x7d8c9b),p).position.x=1.25;mk('Main poles',new THREE.BoxGeometry(.14,1.9,1.4),M(0x7d8c9b),p).position.x=.98;
+   mk('Field winding',new THREE.BoxGeometry(.4,1.5,1.25),cu(),p,'F').position.x=1.3});
+  for(let i=0;i<16;i++){const a=i*PI/8,s=mk('Commutator',new THREE.BoxGeometry(.12,.5,.3),M(0xb8641f,{metalness:.9}),rot);s.position.set(Math.cos(a)*.42,1.7,Math.sin(a)*.42);s.rotation.y=-a}
+  [-1,1].forEach(k=>mk('Brushes',new THREE.BoxGeometry(.32,.3,.3),M(0x151515,{metalness:.1}),ax).position.set(k*.62,1.7,0));
+ }else{
+  for(let i=0;i<12;i++){const a=i*PI/6,s=mk('Stator (armature) winding',new THREE.BoxGeometry(.28,2,.55),cu(),ax,'A');s.material.color.set([0xd24b4b,0xe0b43a,0x3b78d8][i%3]);s.position.set(Math.cos(a)*1.4,0,Math.sin(a)*1.4);s.rotation.y=-a}
+  mk('Rotor poles',new THREE.CylinderGeometry(.55,.55,2,32),M(0x8a97a4),rot);
+  [0,PI].forEach((a,k)=>{const p=new THREE.Group();p.rotation.y=-a;rot.add(p);
+   mk('Rotor poles',new THREE.BoxGeometry(.4,1.9,.9),M(k?0x2f6fd6:0xd24b4b,{metalness:.4}),p).position.x=.85;mk('Field winding',new THREE.BoxGeometry(.3,1.5,.8),cu(),p,'F').position.x=.55});
+  [1.5,1.85].forEach(y=>{mk('Slip rings',new THREE.CylinderGeometry(.4,.4,.16,32),M(0xc9a24a,{metalness:.9,roughness:.2}),rot).position.y=y;mk('Brushes',new THREE.BoxGeometry(.28,.2,.28),M(0x151515,{metalness:.1}),ax).position.set(.52,y,0)});
+ }
+ const pan=(x,yb,key)=>{const P=PNL[key];mk('Terminal panel',new THREE.BoxGeometry(P.w*.92,.5,P.d*.7),pt(),g).position.set(x,yb-.3,0);mk('Terminal panel',new THREE.BoxGeometry(P.w,.1,P.d),M(0xeeeae0,{roughness:.7,metalness:.05}),g).position.set(x,yb,0);const f=new THREE.Mesh(new THREE.PlaneGeometry(P.w-.06,P.d-.06),new THREE.MeshBasicMaterial({map:panelTex(key)}));f.rotation.x=-PI/2;f.position.set(x,yb+.056,0);g.add(f)};pan(0,1.93,dc?'dc':'sync');
+ [-1,1].forEach(k=>mk('Stator frame',new THREE.BoxGeometry(1.8,.3,.5),pt(),g,0,1).position.set(0,-1.58,k*1.1));
+ const base=mk('Base plate',new THREE.BoxGeometry(add?10.4:5.2,.2,3.5),M(0x2b3a4a,{metalness:.3}),g);base.position.set(add?2.2:0,-1.9,0);base.receiveShadow=true;
+ if(add=='pm'){const n='Prime mover (3-phase induction motor)',c=M(0x4a5560,{metalness:.35,roughness:.55});
+  mk(n,new THREE.CylinderGeometry(1.25,1.25,2.2,48),c,ax).position.y=-4.9;mk(n,new THREE.CylinderGeometry(1.1,1.1,.5,32),c,ax).position.y=-6.2;
+  for(let i=0;i<24;i++){const a=i*PI/12,f=mk(n,new THREE.BoxGeometry(.12,2,.08),c,ax);f.position.set(Math.cos(a)*1.3,-4.9,Math.sin(a)*1.3);f.rotation.y=-a}
+  pan(4.9,1.6,'pm');[-1,1].forEach(k=>mk(n,new THREE.BoxGeometry(1.4,.25,.45),c,g).position.set(4.9,-1.55,k*.9))}
+ if(add=='brake'){const n='Mechanical load (brake drum)';
+  mk(n,new THREE.CylinderGeometry(1.05,1.05,.9,48),M(0x3a3f45,{metalness:.7,roughness:.35}),rot).position.y=-4.5;mk(n,new THREE.CylinderGeometry(1.07,1.07,.12,48),M(0xc9352a,{metalness:.2}),rot).position.y=-4.5;
+  mk(n,new THREE.BoxGeometry(.1,.9,.1),M(0xffffff,{metalness:0}),rot).position.set(1.06,-4.5,0);
+  mk(n,new THREE.BoxGeometry(1.2,1.2,1.0),M(0x2b3a4a,{metalness:.3}),g).position.set(4.5,-1.1,0);mk(n,new THREE.BoxGeometry(.5,.35,.6),M(0x6b7580),g).position.set(4.5,1.15,0)}
+ g.position.x=add?-2.1:0;return{g,rot,fan,P,all,add}
+}
+const MC={};let cur=null,cut=0;
+function setCut(v){cut=v;$('#cut').textContent='Cutaway view: '+(v?'ON':'OFF');cur.all.forEach(m=>{const h=m.userData.ho;if(h==2)m.visible=!v;else if(h){m.material.opacity=v?.13:1;m.material.depthWrite=!v}})}
+$('#cut').onclick=()=>setCut(cut?0:1);
+function setMachine(t){if(cur)sc.remove(cur.g);cur=MC[t]=MC[t]||build(t);sc.add(cur.g);setCut(cut);tdi=cur.add?13:9;const ps=$('#parts');ps.innerHTML='';Object.keys(cur.P).forEach(n=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>hl(n);ps.appendChild(b)})}
+let HL=null;function hl(n){HL=n;$('#info').innerHTML='<b>'+n+'.</b> '+(D[n]||'');}
+const rc=new THREE.Raycaster();
+function pick(e){const r=cv.getBoundingClientRect();rc.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),cam);if(ex.w){const b=rc.intersectObjects(bT.concat(bC),false)[0];if(b){const u=b.object.userData;if(u.t)bclick(u.t);else if(bsel==null&&!AUTO){ex.wires.splice(u.w,1);wset(0,'Wire removed — press “Check connections”.')}return}}
+ const h=rc.intersectObjects(cur.all.filter(m=>m.visible&&!(cut&&m.userData.ho)),false)[0];if(h)hl(h.object.userData.n)}
+
+/* ---------- physics models ---------- */
+const samp=(f,a,b,n)=>{const o=[];for(let i=0;i<=n;i++){const x=a+(b-a)*i/n,y=f(x);if(y!=null&&isFinite(y))o.push([x,y])}return o};
+const rpm=w=>w*60/(2*PI);
+// DC shunt motor
+const Ra=1,Kk=1.737,Tf=.5,J=.15;
+const kphi=(V,Rf)=>{const i=V/(220+Rf);return Kk*i/(i+.3)+1e-6};
+function mss(V,Rf,TL,Rs){const k=kphi(V,Rf);let Ia=(TL+Tf)/k,w=(V-Ia*(Ra+Rs))/k;if(w<0){w=0;Ia=V/(Ra+Rs)}return{k,Ia,w}}
+function motor(c,s,dt,mode){
+ if(c.on&&!s.on)s.ipk=0;s.on=c.on;const k=kphi(c.Va,c.Rf),n=Math.max(1,Math.ceil(dt/.004)),h=dt/n;let Ia=0,T=0;
+ for(let i=0;i<n;i++){Ia=s.on?(c.Va-k*s.w)/(Ra+c.Rs):0;T=k*Ia;let a=(T-c.TL-Tf)/J;if(s.w<=0&&a<0)a=0;s.w=Math.max(0,s.w+a*h)}
+ s.ipk=Math.max(s.ipk,Ia);const N=rpm(s.w),If=c.Va/(220+c.Rf),Eb=k*s.w,Pin=s.on?c.Va*(Ia+If):0,Po=c.TL*s.w;
+ const o={vw:s.w/157*8,gF:s.on?If/1.1:0,gA:Math.abs(Ia)/15,warn:Ia>45?'Overcurrent! Use the starter resistance.':(s.on&&s.w<1&&c.TL>8?'Motor stalled — reduce load or raise Va.':'')};
+ o.m=[['Armature V',c.Va,'V'],['Armature I',Ia,'A'],['Back EMF Eb',Eb,'V'],['Speed N',N,'rpm'],['Torque T',T,'N·m'],['Field I',If,'A'],['Flux φ',k,'Wb×'],['Peak start I',s.ipk,'A'],['Efficiency',Pin>1?Po/Pin*100:0,'%']];
+ const dot=mode==2?[T,N]:mode==1?[N,Eb]:[c.Va,N];
+ if(mode==0){const q=samp(v=>mss(v,c.Rf,c.TL,c.Rs).w?rpm(mss(v,c.Rf,c.TL,c.Rs).w):0,60,240,30);o.pl=[{xl:'Armature voltage Va (V)',yl:'Speed N (rpm)',cv:[{p:q}],dot}];o.pl.push({xl:'Field resistance Rf (Ω)',yl:'Speed N (rpm)',cv:[{p:samp(r=>rpm(mss(c.Va,r,c.TL,c.Rs).w),0,300,30)}],dot:[c.Rf,N]})}
+ if(mode==1){o.pl=[{xl:'Speed N (rpm)',yl:'Back EMF Eb (V)',cv:[{p:samp(v=>0,0,0,0)}],dot}];const pts=[];for(let v=40;v<=240;v+=8){const q=mss(v,c.Rf,c.TL,0);pts.push([rpm(q.w),q.k*q.w])}o.pl[0].cv=[{p:pts}];o.pl.push({xl:'Time since start',yl:'—',cv:[],dot:null,hide:1})}
+ if(mode==2){const pts=[];for(let t=0;t<=22;t+=.5){const q=mss(c.Va,c.Rf,t,0);pts.push([q.k*q.Ia,rpm(q.w)])}o.pl=[{xl:'Torque T (N·m)',yl:'Speed N (rpm)',cv:[{p:pts}],dot},{xl:'Torque T (N·m)',yl:'Armature current Ia (A)',cv:[{p:samp(t=>mss(c.Va,c.Rf,t,0).Ia,0,22,22).map(([t,i])=>[kphi(c.Va,c.Rf)*i,i])}],dot:[T,Ia]}]}
+ o.rec={cols:['Va','Rf','Ia','Eb','N','T'],vals:[c.Va,c.Rf,Ia,Eb,N,T]};return o}
+const motorUI=[{k:'on',l:'Supply switch',sw:1,v:0},{k:'Va',l:'Armature voltage',min:0,max:240,st:5,v:220,u:'V'},{k:'Rf',l:'Field rheostat Rf',min:0,max:300,st:5,v:0,u:'Ω'},{k:'Rs',l:'Starter resistance',min:0,max:10,st:.5,v:0,u:'Ω'},{k:'TL',l:'Load torque',min:0,max:20,st:.5,v:6,u:'N·m'}];
+const minit=()=>({w:0,ipk:0,on:0});
+// DC shunt generator
+const GE=380,GK=1,GRa=.6,GRsh=100;
+const Eg=(If,N,er)=>(GE*If/(If+GK)+(er?8:0))*N/1500;
+function gss(N,Rt,RL,er){let If=er?.05:0,V=0;for(let i=0;i<250;i++){const E=Eg(If,N,er);V=E/(1+GRa*(1/RL+1/Rt));If+=.5*(V/Rt-If)}return{V,If,I:V/RL}}
+function gen(c,s,dt){
+ const Rt=c.Rf+GRsh,RL=c.ld?c.RL:Infinity,N=c.on?c.N:0;s.on=c.on;if(!c.on&&s.lastOn){s.tr=[];s.t=0}s.lastOn=c.on;
+ const E=Eg(s.If,N,c.er),V=E/(1+GRa*(1/RL+1/Rt));s.If+=(V/Rt-s.If)*Math.min(1,dt/.6);if(!c.on)s.If*=Math.exp(-dt*3);
+ s.t+=dt;s.acc=(s.acc||0)+dt;if(c.on&&s.acc>.1){s.acc=0;s.tr.push([s.t,V]);if(s.tr.length>150)s.tr.shift()}
+ const Il=V/RL,nl=gss(N||1500,Rt,Infinity,c.er).V,VR=V>20?(nl-V)/V*100:0;
+ const o={vw:N/1500*8,gF:s.If/2,gA:(Il+s.If)/12,warn:c.on?(!c.er&&V<15?'No residual magnetism — voltage cannot build up.':(Rt>=GE?'Field resistance above critical value — no build-up.':'')):''};
+ o.m=[['Terminal V',V,'V'],['Load I',Il,'A'],['Field I',s.If,'A'],['Generated Ea',E,'V'],['Speed N',N,'rpm'],['No-load V',nl*(c.on?1:0),'V'],['Regulation',VR,'%'],['Critical Rf',GE-GRsh,'Ω'],['Rtotal field',Rt,'Ω']];
+ o.pl=[{xl:'Time (s)',yl:'Terminal voltage (V)',cv:[{p:s.tr.length>1?s.tr:[[0,0],[10,0]]}],dot:s.tr.length?s.tr[s.tr.length-1]:null},{xl:'Load current IL (A)',yl:'Terminal voltage (V)',cv:[{p:samp(r=>{const q=gss(N||1500,Rt,r,c.er);return q.V},400,4,40).map(([r,v])=>[v/r,v])}],dot:[Il,V]}];
+ o.rec={cols:['N','Rf','If','IL','V'],vals:[N,c.Rf,s.If,Il,V]};return o}
+const OE=290,OK=.0825,OR=4,ORs=250,oE=(i,N)=>(OE*i/(i+OK)+OR)*N/1500;
+const OC={E:275,K:.07,R:3},oc=(i,N)=>(OC.E*i/(i+OC.K)+OC.R)*N/1500,REF=[[.02,56],[.03,76],[.04,99],[.05,116],[.06,134],[.07,140],[.08,146],[.09,156],[.11,167],[.12,170]];
+function occGen(c,s,dt){const Rt=c.Rf+ORs;s.w+=((c.on?1:0)-s.w)*Math.min(1,dt*2);const n=1500*s.w,E=oc(s.If,n);s.If+=(E/Rt-s.If)*Math.min(1,dt/.25);if(!c.on)s.If*=Math.exp(-dt*3);
+ const o={vw:s.w*8,gF:s.If/.15,gA:.1,warn:c.on&&s.w>.9&&E<12?'Voltage not building up — reduce the field regulator Rf.':''};
+ o.m=[['Eo (open-circuit)',E,'V'],['Field I  If',s.If,'A'],['Speed N',n,'rpm'],['Field regulator Rf',c.Rf,'Ω'],['Field circuit R',Rt,'Ω'],['Residual Eo',oc(0,n),'V']];
+ const pts=tab.filter(r=>r.cols[0]=='N'&&r.cols[3]=='Eo').map(r=>[r.vals[2],r.vals[3]]).sort((a,b)=>a[0]-b[0]);
+ o.pl=[{xl:'Field current If (A)',yl:'Open-circuit voltage Eo (V)',cv:[{p:samp(i=>oc(i,1500),0,.16,40)}],dot:[s.If,E],ref:REF},{xl:'Field current If (A)',yl:'Eo (V) — your recorded OCC',cv:pts.length>1?[{p:pts}]:[],pts,dot:null}];
+ o.rec={cols:['N','Rf','If','Eo'],vals:[n,c.Rf,s.If,E]};return o}
+const XRa=26,XRt=1450;
+function xvs(RL){let If=.1,V=0;for(let i=0;i<400;i++){const E=oE(If,1500);V=(E-If*XRa)/(1+(RL==Infinity?0:XRa/RL));If+=(V/XRt-If)*.2}return V}
+function extGen(c,s,dt){const RL=c.ld?c.RL:Infinity;s.w+=((c.on?1:0)-s.w)*Math.min(1,dt*2);const n=1500*s.w,E=oE(s.If,n),V=(E-s.If*XRa)/(1+(c.ld?XRa/RL:0));s.If+=(V/XRt-s.If)*Math.min(1,dt/.25);if(!c.on)s.If*=Math.exp(-dt*3);
+ const IL=c.ld&&c.on?V/RL:0,Ia=IL+s.If,nl=xvs(Infinity),ss=xvs(RL),VR=c.on&&s.w>.9&&ss>20?(nl-ss)/ss*100:0;
+ const o={vw:s.w*8,gF:s.If/.15,gA:Ia/1.2,warn:c.on&&s.w>.9&&V<15?'Voltage not building up.':''};
+ o.m=[['Terminal Vt',V,'V'],['Load I  IL',IL,'A'],['Field I',s.If,'A'],['Armature I  Ia',Ia,'A'],['No-load V  E0',c.on?nl:0,'V'],['Regulation',VR,'%'],['Load R',c.ld?c.RL:0,'Ω'],['Speed N',n,'rpm']];
+ const pts=tab.filter(r=>r.cols[0]=='IL').map(r=>[r.vals[0],r.vals[1]]).sort((a,b)=>a[0]-b[0]);
+ o.pl=[{xl:'Load current IL (A)',yl:'Terminal voltage Vt (V)',cv:[{p:[[0,nl]].concat(samp(r=>xvs(r),2000,100,40).map(([r,v])=>[v/r,v]))}],dot:[IL,V]},{xl:'IL (A)',yl:'Vt (V) — your recorded readings',cv:pts.length>1?[{p:pts}]:[],pts,dot:null}];
+ o.rec={cols:['IL','Vt','If','Ia'],vals:[IL,V,s.If,Ia]};return o}
+// Synchronous machine
+const SE=300,SI=2.5,SX=8,SR=.5,VM=231,occ=I=>SE*Math.tanh(I/SI);
+function sg(If,Ia,pf,s){const E=occ(If),sp=Math.sqrt(1-pf*pf),b=Ia*(SR*pf+s*SX*sp),c=(Ia*Math.hypot(SR,SX))**2-E*E,d=b*b-c;return d<0?0:Math.max(0,-b+Math.sqrt(d))}
+const PFS=[[.8,1,'0.8 lagging'],[1,1,'unity'],[.8,-1,'0.8 leading']];
+function sgen(c,s,dt){
+ s.w+=((c.on?1:0)-s.w)*Math.min(1,dt*1.5);const f=s.w,pf=PFS[c.pf];const E=occ(c.If)*f,Vt=sg(c.If,c.Ia,pf[0],pf[1])*f;
+ const o={vw:f*8,gF:c.If/5,gA:c.Ia/15,warn:''};
+ o.m=[['Excitation If',c.If,'A'],['Ef (line)',Math.sqrt(3)*E,'V'],['Vt (line)',Math.sqrt(3)*Vt,'V'],['Load Ia',c.Ia,'A'],['Frequency',50*f,'Hz'],['Speed N',1500*f,'rpm'],['Regulation',Vt>5?(E-Vt)/Vt*100:0,'%'],['Power factor',pf[0],pf[1]>0?'lag':'lead'],['Output P',3*Vt*c.Ia*pf[0]/1000,'kW']];
+ o.pl=[{xl:'Field current If (A)',yl:'Open-circuit voltage Ef (V, line)',cv:[{p:samp(i=>Math.sqrt(3)*occ(i),0,5,40)}],dot:[c.If,Math.sqrt(3)*E]},{xl:'Load current Ia (A)',yl:'Terminal voltage Vt (V, line)',cv:[{p:samp(i=>Math.sqrt(3)*sg(c.If,i,pf[0],pf[1]),0,20,40)}],dot:[c.Ia,Math.sqrt(3)*Vt]}];
+ o.rec={cols:['If','Ia','pf','Ef','Vt'],vals:[c.If,c.Ia,pf[0]*pf[1],Math.sqrt(3)*E,Math.sqrt(3)*Vt]};return o}
+function smot(If,P){const E=occ(If),s=P*1000/3*SX/(VM*E);if(!(s<=1))return null;const d=Math.asin(s),re=VM-E*Math.cos(d),im=E*Math.sin(d),Ia=Math.hypot(re,im)/SX;return{E,d,Ia,pf:Ia>.01?Math.min(1,P*1000/(3*VM*Ia)):1,lead:E*Math.cos(d)>VM}}
+function sm(c,s,dt){
+ const q=smot(c.If,c.P);s.w+=((c.on&&q?1:0)-s.w)*Math.min(1,dt*1.5);s.i=(s.i||0)+((q?q.Ia:0)-(s.i||0))*Math.min(1,dt*6);
+ const o={vw:s.w*8,gF:c.If/5,gA:s.i/20,warn:c.on&&!q?'Pulled out of synchronism! Increase excitation or reduce load.':''};
+ o.m=[['Armature Ia',q?q.Ia:0,'A'],['Power factor',q?q.pf:0,q?(q.lead?'lead':'lag'):''],['Load angle δ',q?q.d*180/PI:0,'°'],['Excitation If',c.If,'A'],['Ef (phase)',occ(c.If),'V'],['Load',c.P,'kW'],['Speed N',1500*s.w,'rpm'],['Supply','400','V (L-L)'],['State',q?'In step':'Out','']];
+ const cl=P=>samp(i=>{const r=smot(i,P);return r?r.Ia:null},.5,5,45);
+ o.pl=[{xl:'Field current If (A)',yl:'Armature current Ia (A)',cv:[{p:cl(0),d:1},{p:cl(3),d:1},{p:cl(6),d:1},{p:cl(c.P)}],dot:q?[c.If,q.Ia]:null},{xl:'Field current If (A)',yl:'Power factor',cv:[{p:samp(i=>{const r=smot(i,Math.max(c.P,.5));return r?r.pf:null},.5,5,45)}],dot:q?[c.If,q.pf]:null}];
+ o.rec={cols:['P kW','If','Ia','pf','δ°'],vals:[c.P,c.If,q?q.Ia:0,q?q.pf*(q.lead?1:-1):0,q?q.d*180/PI:0]};return o}
+
+/* ---------- experiments ---------- */
+const W3=['3φ সাপ্লাইয়ের R → Motor ammeter (+); Motor ammeter (−) → Induction motor U','সাপ্লাইয়ের Y → Induction motor V','সাপ্লাইয়ের B → Induction motor W'];
+const DCW=['DC supply (+) → Ammeter (+)','Ammeter (−) → Starter Rs (1)','Starter Rs (2) → Motor A1','Motor A2 → DC supply (−)','DC supply (+) → Field Rf (1)','Field Rf (2) → Motor E1','Motor E2 → DC supply (−)','Voltmeter (+) → DC supply (+); Voltmeter (−) → DC supply (−)'];
+const GUIDE=[
+[['উদ্দেশ্য',['DC machine ও Synchronous machine-এর অংশগুলো চেনা এবং প্রতিটির কাজ বোঝা।']],
+ ['কী করবে',['উপরের "Machine" থেকে DC machine বা Synchronous machine বেছে নাও।','"Cutaway view" চালু করে ভিতরের অংশ দেখো।','যেকোনো অংশে ক্লিক/ট্যাপ করলে "Part info"-তে নাম ও কাজ আসবে।','DC machine-এ Commutator ও Brush দেখো; Synchronous machine-এ Slip ring দেখো।','দুই মেশিনের পার্থক্য খাতায় লিখে রাখো।'],1],
+ ['মনে রাখবে',['DC machine: field stator-এ, armature rotor-এ (commutator দিয়ে DC আউটপুট)।','Alternator: field rotor-এ (slip ring দিয়ে DC), armature stator-এ (3-phase AC আউটপুট)।']]],
+[['উদ্দেশ্য',['Armature voltage ও field resistance বদলে DC shunt motor-এর speed নিয়ন্ত্রণ করা।']],
+ ['তত্ত্ব',['N ∝ (V − Ia·Ra)/φ। Va কমালে speed কমে। Rf বাড়ালে field current ও flux কমে, তাই speed বাড়ে।']],
+ ['কানেকশন (3D টেবিলে তার দিয়ে)',DCW.concat(['"Check connections" চাপো — সবুজ ✓ আসলে Supply ON করা যাবে।']),1],
+ ['পদ্ধতি',['Rs = 5 Ω, Rf = 0, Va = 220 V রাখো। Supply ON করো।','Motor চলতে শুরু করলে Rs ধীরে ধীরে 0 করো।','Rf = 0 রেখে Va কমিয়ে কমিয়ে প্রতিবার "Record reading" চাপো (N দেখো)।','Va = 220 V করে এবার Rf বাড়াও, প্রতিবার Record করো।','দুটি গ্রাফ মিলিয়ে দেখো।'],1],
+ ['ফলাফল',['Va-র সাথে speed প্রায় সরলরেখায় বাড়ে। Rf বাড়ালে speed বাড়ে (field weakening)।']],
+ ['সতর্কতা',['Start করার আগে Rs বেশি ও Rf = 0 রাখো। Field circuit কখনো খোলা রাখবে না — speed বিপজ্জনক বেড়ে যায়।']]],
+[['উদ্দেশ্য',['Back EMF (Eb) যাচাই করা এবং বোঝা কেন start-এ বেশি current আসে।']],
+ ['তত্ত্ব',['Eb = V − Ia·Ra এবং Eb ∝ N। Start-এ N = 0, তাই Eb = 0 এবং Ia = V/Ra অনেক বড়। Starter resistance এই current কমায়।']],
+ ['কানেকশন',DCW.concat(['"Check connections" চাপো।']),1],
+ ['পদ্ধতি',['Rs = 0 রেখে Supply ON করো — "Peak start I" দেখো (খুব বড়, লাল সতর্কতা আসবে)।','Supply OFF করো, Rs = 6 Ω দিয়ে আবার চালাও — এবার peak current কম।','Speed স্থির হলে V ও Ia পড়ে Eb = V − Ia·Ra হিসাব করো (মিটারে Eb-ও দেখা যায়)।','Va বদলে বদলে Record করো। গ্রাফে Eb বনাম N দেখো।'],1],
+ ['ফলাফল',['Eb speed-এর সাথে সরলরেখায় বাড়ে। Eb যত বাড়ে Ia তত কমে।']],
+ ['সতর্কতা',['Rs = 0 দিয়ে বড় মোটরে start করলে বাস্তবে armature পুড়ে যেতে পারে — সবসময় starter ব্যবহার করবে।']]],
+[['উদ্দেশ্য',['DC shunt motor-এর torque–speed (N–T) ও Ia–T বৈশিষ্ট্য আঁকা।']],
+ ['কানেকশন',DCW.concat(['"Check connections" চাপো।']),1],
+ ['পদ্ধতি',['Rs = 5 Ω দিয়ে start করো, মোটর চললে Rs = 0 করো। Va = 220 V, Rf = 0।','Load torque 0 থেকে শুরু করে প্রতিবার 2 N·m করে বাড়াও।','প্রতিবার "Record reading" চাপো (Ia, N, T লেখা হবে)।','গ্রাফে N–T ও Ia–T দেখো।'],1],
+ ['ফলাফল',['Load বাড়লে speed সামান্য কমে (shunt motor প্রায় constant speed)। Torque ∝ Ia, তাই Ia–T প্রায় সরলরেখা।']]],
+[['উদ্দেশ্য',['DC shunt generator-এর open-circuit characteristic (OCC): constant speed-এ Eo বনাম If।']],
+ ['কানেকশন (report-এর diagram অনুযায়ী)',W3.concat(['Generator A1 → Generator E1 এবং Voltmeter (+) (field coil armature-এর সমান্তরালে)','Generator A2 → Generator E2 এবং Voltmeter (−)','Field regulator (rheostat) মেশিনের ভিতরেই আছে — ডান পাশের "Field regulator Rf" স্লাইডার দিয়ে বদলাবে।','"Check connections" চাপো।']),1],
+ ['পদ্ধতি',['Rf সর্বোচ্চ (3000 Ω) রাখো।','Induction motor ON করো — generator 1500 rpm-এ ঘুরবে, সামান্য residual voltage আসবে।','Rf কমিয়ে কমিয়ে If = 0.02, 0.03, 0.04, 0.05, 0.06, 0.07, 0.08, 0.09, 0.11, 0.12 A করো (Meters-এর "Field I" দেখো)।','প্রতিবার Voltmeter-এর মান পড়ে "Record reading" চাপো।','গ্রাফ ১-এ ফাঁপা বৃত্তগুলো report-এর মান (56 V থেকে 170 V); গ্রাফ ২-এ তোমার নিজের OCC।'],1],
+ ['ফলাফল',['কম If-এ Eo প্রায় সরলরেখায় বাড়ে (If 0.02 A-এ ≈ 56 V); তারপর লোহা saturate হয়ে বাঁক নেয় (If 0.12 A-এ ≈ 170 V)।']],
+ ['কেন residual voltage',['Field current শূন্য হলেও লোহায় অবশিষ্ট চুম্বকত্ব থাকে। এটা না থাকলে self-excited generator-এ ভোল্টেজ গড়ে ওঠে না।']]],
+[['উদ্দেশ্য',['DC shunt generator-এর load (external) characteristic বের করা: load current IL বাড়ালে terminal voltage Vt কীভাবে কমে।']],
+ ['তত্ত্ব',['Vt = Eg − Ia·Ra। Load বাড়লে Ia বাড়ে ও Ra-তে ভোল্টেজ-পতন হয়। Vt কমলে field current কমে, তাই Eg-ও কমে — দুই কারণেই Vt নিচে নামে।']],
+ ['কানেকশন (report-এর diagram অনুযায়ী)',W3.concat(['Generator A1 → Ammeter (+) ও Generator E1 (field armature-এর সমান্তরালে, field rheostat নেই)','Ammeter (−) → Load (1) ও Voltmeter (+)','Load (2) → Generator A2, Generator E2 ও Voltmeter (−)','"Check connections" চাপো।']),1],
+ ['পদ্ধতি',['Prime mover ON করো, Load switch OFF — no-load Vt (প্রায় 171 V) "Record reading" দিয়ে লিখে নাও (IL = 0)।','Load switch ON করো। RL ধীরে ধীরে কমাও (প্রায় 1000 Ω থেকে 170 Ω) যাতে IL প্রায় 0.17, 0.32, 0.46, 0.59, 0.70, 0.80 A হয়।','প্রতিবার "Record reading" চাপো।','গ্রাফ ২-এ Vt বনাম IL দেখো।','Voltage regulation = (Vnl − Vfl)/Vfl × 100% — মিটারেও দেখা যায়।'],1],
+ ['ফলাফল',['IL বাড়ার সাথে Vt প্রায় সরলরেখায় কমে — প্রায় 171 V থেকে 132 V (report-এর table-এর মতো)।']],
+ ['সতর্কতা',['Load resistance খুব কম করলে generator-এর voltage ভেঙে পড়ে। Load switch OFF করে আবার চালু করো।']]],
+[['উদ্দেশ্য',['Alternator-এর OCC ও load characteristic এবং বিভিন্ন power factor-এ voltage regulation।']],
+ ['কানেকশন',W3.concat(['Alternator U → AC ammeter (+); AC ammeter (−) → 3-phase load U','Alternator V → Load V ও AC voltmeter (1)','Alternator W → Load W ও AC voltmeter (2)','DC exciter (+) → Field ammeter (+); Field ammeter (−) → Field Rf (1)','Field Rf (2) → Alternator F1; Alternator F2 → DC exciter (−)','"Check connections" চাপো।']),1],
+ ['পদ্ধতি',['Prime mover ON (1500 rpm, 50 Hz), Ia = 0।','If ধাপে ধাপে বাড়িয়ে Ef (line voltage) Record করো — এটাই OCC।','If = 2.5 A রেখে 0.8 lagging pf-এ Ia বাড়াও, Vt Record করো।','একই কাজ unity ও 0.8 leading pf-এ করো।','Regulation = (Ef − Vt)/Vt × 100%।'],1],
+ ['ফলাফল',['Lagging load-এ Vt সবচেয়ে বেশি কমে; leading load-এ Vt বাড়তেও পারে (Ferranti-এর মতো প্রভাব)।']]],
+[['উদ্দেশ্য',['Synchronous motor-এর V-curve: field current বদলে armature current ও power factor-এর পরিবর্তন দেখা।']],
+ ['কানেকশন',['3φ সাপ্লাইয়ের R → AC ammeter (+); AC ammeter (−) → Motor U','সাপ্লাইয়ের Y → Motor V; সাপ্লাইয়ের B → Motor W','DC exciter (+) → Field Rf (1)','Field Rf (2) → Motor F1; Motor F2 → DC exciter (−)','"Check connections" চাপো।'],1],
+ ['পদ্ধতি',['Supply ON করো — motor synchronous speed-এ ঘুরবে।','Load 3 kW রাখো।','If 0.5 A থেকে বাড়াতে থাকো, প্রতিবার Ia ও pf Record করো।','একইভাবে 0 kW ও 6 kW-এ করে V-curve-এর পরিবার আঁকো।'],1],
+ ['ফলাফল',['Ia-এর সর্বনিম্ন মান unity pf-এ। কম excitation-এ lagging, বেশি excitation-এ leading pf। Load বাড়লে curve উপরে ওঠে।']],
+ ['সতর্কতা',['বেশি load-এ কম excitation দিলে motor "pull-out" হয়ে synchronism হারায় — তখন লাল সতর্কতা আসবে।']]]];
+
+const EX=[
+{t:'1. Familiarization with machines',m:c=>c.mach?'sync':'dc',aim:'Identify the parts of DC and AC rotating machines and know what each one does.',
+ steps:['Pick DC machine or Synchronous machine.','Tap parts on the 3D model (or the buttons under Part info).','Note the field winding, armature winding, commutator vs slip rings.','Compare the two machines and record the differences.'],
+ ui:[{k:'mach',l:'Machine',sel:['DC machine','Synchronous machine'],v:0},{k:'spin',l:'Rotate rotor',sw:1,v:1}],init:()=>({}),
+ tick:(c)=>({vw:c.spin?1.2:0,gF:.3,gA:.3,m:[['Machine',c.mach?'Alternator':'DC shunt',''],['Poles',c.mach?'Salient, 2 (shown)':'2 main poles',''],['Rotor feed',c.mach?'Slip rings':'Commutator',''],['Output',c.mach?'3-phase AC':'DC',''],['Field',c.mach?'DC on rotor':'DC on stator',''],['Armature',c.mach?'Stator':'Rotor','']],pl:[],rec:{cols:['Part','Machine'],vals:[HL||'-',c.mach?'Sync':'DC']}})},
+{w:'dcm',wires:[],ok:0,t:'2. Speed control of DC shunt motor',m:()=>'dcm',aim:'Control motor speed by (a) armature voltage and (b) field resistance. N ∝ (V − IaRa)/φ.',
+ steps:['Set Rs = 5 Ω and switch the supply ON (starter).','Slowly reduce Rs to 0 as the motor accelerates.','Vary Va with Rf = 0, record N for each Va.','Keep Va = 220 V, increase Rf: flux falls and speed rises.','Compare both graphs.'],ui:motorUI.map(x=>({...x})),init:minit,tick:(c,s,dt)=>motor(c,s,dt,0)},
+{w:'dcm',wires:[],ok:0,t:'3. Back EMF of DC shunt motor',m:()=>'dcm',aim:'Verify that the motor generates a back EMF Eb = V − IaRa that rises with speed and limits the armature current.',
+ steps:['Start with Rs = 0: watch the large peak starting current (no back EMF yet).','Repeat with Rs = 6 Ω and compare the peak current.','At steady speed read V, Ia and calculate Eb = V − IaRa.','Record Eb for different Va and plot Eb vs N.'],ui:motorUI.map(x=>({...x})),init:minit,tick:(c,s,dt)=>motor(c,s,dt,1)},
+{w:'dcm',wires:[],ok:0,t:'4. Torque–speed characteristics of DC motor',m:()=>'dcm',aim:'Obtain the N–T and Ia–T characteristics of a DC shunt motor (nearly constant speed, slight droop with load).',
+ steps:['Start the motor with Rs = 5 Ω then set Rs = 0.','Increase load torque in steps of 2 N·m.','Record Ia, N and T each time.','Plot N vs T and note the speed regulation.'],ui:motorUI.map(x=>({...x,v:x.k=='Rs'?0:x.v})),init:minit,tick:(c,s,dt)=>motor(c,s,dt,2)},
+{w:'occ',wires:[],ok:0,t:'Open-circuit characteristic (OCC) of DC shunt generator',m:()=>'dcg',aim:'Obtain the open-circuit characteristic (Eo vs If at constant speed) of a DC shunt generator driven by a three-phase squirrel-cage induction motor. Hollow circles on graph 1 are the values from the reference report (If 0.02 to 0.12 A, Eo 56 to 170 V).',
+ steps:['Set the field regulator (built-in rheostat) to maximum resistance (3000 Ω).','Switch ON the induction motor (prime mover): the generator runs at constant 1500 rpm and a small residual voltage appears.','Reduce Rf in steps so that If = 0.02, 0.03, 0.04, 0.05, 0.06, 0.07, 0.08, 0.09, 0.11, 0.12 A (see the Field I meter).','At each step read the voltmeter and press Record reading (If and Eo are saved).','Graph 2 plots your readings; compare with the reference circles on graph 1. The curve is nearly linear at low If and bends at the knee point.'],
+ ui:[{k:'on',l:'Induction motor (prime mover)',sw:1,v:0},{k:'Rf',l:'Field regulator Rf',min:0,max:3000,st:10,v:3000,u:'Ω'}],init:()=>({If:0,w:0}),tick:occGen},
+{w:'dcg',wires:[],ok:0,t:'Load (external) characteristics of DC shunt generator',m:()=>'dcg',aim:'Obtain the load (external) characteristic of a DC shunt generator driven by a 3-phase squirrel-cage induction motor: terminal voltage Vt versus load current IL, starting from the no-load voltage E0, and find the voltage regulation.',
+ steps:['Switch ON the induction motor (prime mover) with the load switch OFF: record the no-load voltage (IL = 0).','Switch the load ON and reduce RL step by step so that IL is about 0.17, 0.32, 0.46, 0.59, 0.70 and 0.80 A.','At every step press Record reading (IL and Vt are saved).','Graph 2 shows your external characteristic: Vt falls almost linearly from E0 (about 171 V) to about 132 V.','Voltage regulation = (Vnl − Vfl)/Vfl × 100 %.'],
+ ui:[{k:'on',l:'Induction motor (prime mover)',sw:1,v:0},{k:'ld',l:'Load switch',sw:1,v:0},{k:'RL',l:'Load resistance',min:100,max:2000,st:10,v:1000,u:'Ω'}],init:()=>({If:0,w:0}),tick:extGen},
+{w:'sg',wires:[],ok:0,t:'6. No-load & loading characteristics of synchronous generator',m:()=>'sg',aim:'Draw the open-circuit characteristic (OCC) and the load characteristic of an alternator and find its voltage regulation at different power factors.',
+ steps:['Prime mover ON (1500 rpm, 50 Hz), Ia = 0.','Increase If in steps and record Ef: OCC (saturation appears).','Fix If = 2.5 A; raise Ia at 0.8 lagging and record Vt.','Repeat for unity and 0.8 leading pf.','Regulation = (Ef − Vt)/Vt × 100.'],
+ ui:[{k:'on',l:'Prime mover',sw:1,v:1},{k:'If',l:'Field current If',min:0,max:5,st:.1,v:2.5,u:'A'},{k:'Ia',l:'Load current Ia',min:0,max:15,st:.5,v:0,u:'A'},{k:'pf',l:'Load power factor',sel:PFS.map(x=>x[2]),v:0}],init:()=>({w:0}),tick:sgen},
+{w:'sm',wires:[],ok:0,t:'7. V-curve of synchronous motor',m:()=>'sm',aim:'Show how armature current changes with field excitation at constant load: minimum current at unity pf, lagging when under-excited, leading when over-excited.',
+ steps:['Supply ON; the motor runs at synchronous speed.','Set the load (e.g. 3 kW).','Vary If from low to high; record Ia and pf.','Repeat at 0 kW and 6 kW to draw the family of V-curves.','Try a heavy load with weak excitation to see pull-out.'],
+ ui:[{k:'on',l:'Supply switch',sw:1,v:1},{k:'If',l:'Field current If',min:.5,max:5,st:.1,v:2.5,u:'A'},{k:'P',l:'Mechanical load',min:0,max:8,st:.5,v:3,u:'kW'}],init:()=>({w:0}),tick:sm}];
+
+/* ---------- UI ---------- */
+let ex,c,s,out,tab=[],idx=0,swUp=[];
+function mount(i){idx=i;ex=EX[i];$('#ht').textContent=ex.t;$('#aim').textContent=ex.aim;$('#at').textContent='Aim & procedure';$('#steps').innerHTML=(ex.w?['Wire the circuit in 3D: click a terminal, then another to run a cable (click a cable to remove it). Match the circuit diagram, then press <b>Check connections</b>.']:[]).concat(ex.steps).map(x=>'<li>'+x+'</li>').join('');$('#wbox').style.display=$('#wmw').style.display=ex.w?'':'none';$('#gd').innerHTML=(ex.g||[]).map(([h,a,o])=>'<h4>'+h+'</h4><'+(o?'ol':'ul')+'>'+a.map(x=>'<li>'+x+'</li>').join('')+'</'+(o?'ol':'ul')+'>').join('');swUp=[];ex.w&&wset(ex.ok,ex.ok?'':'Circuit not wired yet');
+ c={};s=ex.init();tab=[];renderT();document.querySelectorAll('#side button').forEach((b,j)=>b.classList.toggle('on',j==i));$('#m2').value=i;HL=null;
+ const box=$('#ctl');box.innerHTML='';
+ ex.ui.forEach(u=>{c[u.k]=u.v;const d=document.createElement('div');d.className='ctl';
+  if(u.sw){d.innerHTML='<label>'+u.l+'</label>';const b=document.createElement('button');const set=()=>{b.textContent=c[u.k]?'ON':'OFF';b.classList.toggle('on',!!c[u.k])};set();swUp.push(set);b.onclick=()=>{if(u.k=='on'&&!c.on&&ex.w&&!ex.ok){$('#wst').textContent='Wire & verify the circuit first!';return}c[u.k]=c[u.k]?0:1;set();if(u.k=='on'&&c.on&&s.ipk!=null)s.ipk=0;if(u.k=='mach')setMachine(ex.m(c))};d.appendChild(b)}
+  else if(u.sel){d.innerHTML='<label>'+u.l+'</label>';const e=document.createElement('select');u.sel.forEach((t,j)=>e.add(new Option(t,j)));e.value=u.v;e.onchange=()=>{c[u.k]=+e.value;setMachine(ex.m(c))};d.appendChild(e)}
+  else{const r=document.createElement('input');r.type='range';Object.assign(r,{min:u.min,max:u.max,step:u.st,value:u.v});const o=document.createElement('output');const sh=()=>o.textContent=c[u.k]+' '+u.u;sh();r.oninput=()=>{c[u.k]=+r.value;sh()};d.innerHTML='<label>'+u.l+'</label>';d.append(o,r)}
+  box.appendChild(d)});
+ setMachine(ex.m(c));setCut(i==0?1:0);bench();if(ex.w){drawW();tdi=clamp((bw+1)/(.62*cam.aspect),12,38);tph=.95;tth=.3;$('#bh').textContent='Wiring: click one terminal, then another to connect a cable. Click a cable to remove it.'}else $('#bh').textContent='';tgz=ex.w?1.8:0;if(ex.w){modeUI();if(AUTO)autoWire()}$('#p2').style.display=''}
+function renderT(){const t=$('#tb');if(!tab.length){t.innerHTML='<tr><td style="text-align:left;color:var(--muted)">No readings yet — set conditions and press “Record reading”.</td></tr>';return}
+ t.innerHTML='<tr><th>#</th>'+tab[0].cols.map(x=>'<th>'+x+'</th>').join('')+'</tr>'+tab.map((r,i)=>'<tr><td>'+(i+1)+'</td>'+r.vals.map(v=>'<td>'+(typeof v=='number'?+v.toFixed(2):v)+'</td>').join('')+'</tr>').join('')}
+$('#rec').onclick=()=>{if(out&&out.rec){tab.push({cols:out.rec.cols,vals:out.rec.vals.slice()});renderT()}};$('#clr').onclick=()=>{tab=[];renderT()};
+$('#csv').onclick=()=>{if(!tab.length)return;const t=tab[0].cols.join(',')+'\n'+tab.map(r=>r.vals.map(v=>typeof v=='number'?+v.toFixed(3):v).join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download='energy-lab-exp'+(idx+1)+'.csv';a.click()};
+EX.forEach((e,i)=>e.g=GUIDE[i]);
+EX.forEach((e,i)=>e.t=(i+1)+'. '+e.t.replace(/^\d+\.\s*/,''));
+EX.forEach((e,i)=>{const b=document.createElement('button');b.textContent=e.t;b.onclick=()=>mount(i);$('#side').appendChild(b);$('#m2').add(new Option(e.t,i))});
+$('#m2').onchange=e=>mount(+e.target.value);
+
+/* ---------- charts ---------- */
+function chart(el,p){const d=devicePixelRatio||1,w=el.clientWidth,h=el.clientHeight;if(!w)return;if(el.width!=Math.round(w*d)){el.width=Math.round(w*d);el.height=Math.round(h*d)}
+ const x=el.getContext('2d');x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);if(!p||p.hide)return;
+ const cs=getComputedStyle(document.documentElement),mu=cs.getPropertyValue('--muted'),ac=cs.getPropertyValue('--acc').trim(),ho=cs.getPropertyValue('--hot').trim(),ln=cs.getPropertyValue('--line');
+ let xs=[],ys=[];p.cv.forEach(k=>k.p.forEach(q=>{xs.push(q[0]);ys.push(q[1])}));if(p.dot){xs.push(p.dot[0]);ys.push(p.dot[1])}(p.pts||[]).concat(p.ref||[]).forEach(q=>{xs.push(q[0]);ys.push(q[1])});
+ if(!xs.length)return;const x0=Math.min(0,...xs),x1=Math.max(...xs)||1,y0=Math.min(0,...ys),y1=(Math.max(...ys)||1)*1.08;
+ const L=44,B=30,T=14,Rr=10,X=v=>L+(v-x0)/(x1-x0||1)*(w-L-Rr),Y=v=>h-B-(v-y0)/(y1-y0||1)*(h-B-T);
+ x.font='11px "Instrument Sans",sans-serif';x.fillStyle=mu;x.strokeStyle=ln;x.lineWidth=1;
+ for(let i=0;i<=4;i++){const gy=y0+(y1-y0)*i/4,gx=x0+(x1-x0)*i/4;x.beginPath();x.moveTo(L,Y(gy));x.lineTo(w-Rr,Y(gy));x.stroke();x.textAlign='right';x.fillText(+gy.toPrecision(3),L-4,Y(gy)+4);x.textAlign='center';x.fillText(+gx.toPrecision(3),X(gx),h-B+13)}
+ x.textAlign='center';x.fillText(p.xl,(L+w)/2,h-3);x.save();x.translate(10,(T+h-B)/2);x.rotate(-PI/2);x.fillText(p.yl,0,0);x.restore();
+ p.cv.forEach(k=>{x.beginPath();k.p.forEach((q,i)=>i?x.lineTo(X(q[0]),Y(q[1])):x.moveTo(X(q[0]),Y(q[1])));x.strokeStyle=k.d?ln:ac;x.lineWidth=k.d?1.5:2.4;x.lineJoin='round';x.stroke()});
+ (p.ref||[]).forEach(q=>{x.beginPath();x.arc(X(q[0]),Y(q[1]),4,0,7);x.strokeStyle=mu;x.lineWidth=1.5;x.stroke()});(p.pts||[]).forEach(q=>{x.beginPath();x.arc(X(q[0]),Y(q[1]),3.5,0,7);x.fillStyle=ho;x.fill()});
+ if(p.dot){x.beginPath();x.arc(X(p.dot[0]),Y(p.dot[1]),9,0,7);x.fillStyle=ho+'33';x.fill();x.beginPath();x.arc(X(p.dot[0]),Y(p.dot[1]),4.5,0,7);x.fillStyle=ho;x.fill()}}
+
+/* ---------- main loop ---------- */
+let last=performance.now(),ui=0;
+function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000);last=t;
+ th+=(tth-th)*.12;ph+=(tph-ph)*.12;di+=(tdi-di)*.12;
+ cam.position.set(di*Math.sin(ph)*Math.sin(th),di*Math.cos(ph),di*Math.sin(ph)*Math.cos(th));tg.z+=(tgz-tg.z)*.1;cam.lookAt(tg);
+ if(ex.w&&!ex.ok&&c.on){c.on=0;swUp.forEach(f=>f())}out=ex.tick(c,s,dt);if(ex.w&&!ex.ok)out.warn='Circuit not wired — connect the cables on the 3D bench.';cur.rot.rotation.y+=out.vw*dt;
+ if(ex.w){const ts2=t/1000;for(const id in bP){const q=bP[id].material;q.emissive.setHex(id==bsel?0x45d3bd:0);q.emissiveIntensity=id==bsel?.6+.4*Math.sin(ts2*8):0}const rd=ex.ok&&RD[ex.w]?RD[ex.w](out,c):{};bM.forEach(m=>{const r=rd[m.k]||[0,1];m.fs=r[1];m.v+=(r[0]-m.v)*.15;if(Math.abs(m.v-m.l)>m.fs*.0004){dial(m);m.l=m.v}});bL.forEach(m=>m.emissiveIntensity=clamp(rd.L||0,0,1.2))}
+ const ts=t/1000;cur.all.forEach(m=>{const mt=m.material;if(HL===m.userData.n){mt.emissive.setHex(0x45d3bd);mt.emissiveIntensity=.45+.25*Math.sin(ts*5)}else if(m.userData.gl){mt.emissive.setHex(0xff7a18);mt.emissiveIntensity=clamp(m.userData.gl=='F'?out.gF:out.gA,0,1.1)}else if(mt.emissiveIntensity){mt.emissiveIntensity=0}});
+ const wd=$('#warn');wd.style.display=out.warn?'block':'none';wd.textContent=out.warn;
+ if(t-ui>120){ui=t;$('#mt').innerHTML=out.m.map(q=>'<div><small>'+q[0]+'</small><span>'+(typeof q[1]=='number'?+q[1].toFixed(Math.abs(q[1])<10?2:1):q[1])+'</span> <small style="display:inline">'+q[2]+'</small></div>').join('');
+  chart($('#p1'),out.pl[0]);chart($('#p2'),out.pl[1]);$('#p2').style.display=out.pl[1]&&!out.pl[1].hide?'':'none'}
+ R.render(sc,cam);if(!window._ld){window._ld=1;$('#ld').classList.add('done')}}
+/* ---------- wiring bench ---------- */
+/* ---------- schematic diagrams ---------- */
+const SL=p=>`<polyline class="sl" points="${p}"/>`,ST=(x,y,t,a)=>`<text class="st" x="${x}" y="${y}" text-anchor="${a||'middle'}">${t}</text>`,SD=(x,y)=>`<circle class="sd" cx="${x}" cy="${y}" r="3.5"/>`;
+const SMt=(x,y,t,r=16)=>`<circle class="sl sf" cx="${x}" cy="${y}" r="${r}"/>`+ST(x,y+4,t),SG=(x,y,r,b)=>`<g transform="translate(${x} ${y}) rotate(${r})">${b}</g>`;
+const SZ=(x,y,r,t,lx,ly)=>SG(x,y,r,'<rect class="sl sf" x="-22" y="-7" width="44" height="14"/><path class="sl" d="M-14 12L14 -12M14 -12l-7 1M14 -12l-1 7"/>')+ST(lx,ly,t);
+const SC=(x,y,r)=>SG(x,y,r,'<path class="sl" d="M-24 0a6 6 0 0 1 12 0a6 6 0 0 1 12 0a6 6 0 0 1 12 0a6 6 0 0 1 12 0"/>');
+const SA=(x,y,r,t)=>SG(x,y,r,'<circle class="sl sf" r="22"/><rect class="sl sf" x="-30" y="-6" width="8" height="12"/><rect class="sl sf" x="22" y="-6" width="8" height="12"/>')+ST(x,y+4,t);
+const SB=(x,y)=>`<path class="sl" d="M${x-14} ${y}h28M${x-8} ${y+10}h16"/>`;
+const SBX=(x,y,w,h,t,t2)=>`<rect class="sl sf" x="${x}" y="${y}" width="${w}" height="${h}" rx="5"/>`+ST(x+w/2,y+h/2-(t2?2:-4),t)+(t2?ST(x+w/2,y+h/2+12,t2):'');
+const DASH=(x,y,w,h)=>`<rect class="sl" style="stroke:var(--muted);stroke-dasharray:6 4" x="${x}" y="${y}" width="${w}" height="${h}" rx="4"/>`;
+const CPL=(x1,x2,y)=>`<path class="sl" d="M${x1} ${y-4}H${x2}M${x1} ${y+4}H${x2}"/>`;
+const SUPL=()=>SL('34,112 55,112')+SMt(67,112,'A',12)+SL('79,112 100,112')+SL('34,140 100,140')+SL('34,168 100,168')+ST(26,116,'R','end')+ST(26,144,'Y','end')+ST(26,172,'B','end')+ST(60,92,'3φ supply'),SUPR=()=>SL('546,100 573,100')+SMt(585,100,'A',12)+SL('597,100 630,100')+SL('546,115 630,115')+SL('546,130 630,130')+ST(638,104,'R','start')+ST(638,119,'Y','start')+ST(638,134,'B','start')+ST(588,82,'3φ supply');
+const OCCS=()=>'<g transform="translate(90 0)">'+SBX(10,90,92,100,'','')+ST(56,66,'Prime mover')+ST(56,80,'3φ induction motor')+[112,140,168].map(y=>SL(`10,${y} 32,${y}`)+SC(56,y,0)+`<circle class="sl sf" cx="10" cy="${y}" r="3.5"/>`).join('')
+ +CPL(102,150,125)+DASH(150,62,300,125)+ST(300,78,'DC shunt generator')+ST(305,97,'Armature')+SA(305,125,0,'G')+SL('275,125 190,125 190,250')+SL('335,125 420,125 420,250')
+ +SL('190,160 281,160')+SC(305,160,0)+SL('329,160 420,160')+SD(190,160)+SD(420,160)+ST(305,181,'Shunt field')
+ +SL('190,225 294,225')+SMt(310,225,'V')+SL('326,225 420,225')+SD(190,225)+SD(420,225)
+ +`<circle class="sl sf" cx="190" cy="250" r="4"/><circle class="sl sf" cx="420" cy="250" r="4"/>`+ST(190,268,'a')+ST(420,268,'b')
+ +ST(200,119,'A1','start')+ST(410,119,'A2','end')+ST(272,154,'E1','end')+ST(338,154,'E2','start')+'</g>'+SUPL();
+const SCH={occ:OCCS,
+ dcm:()=>{const T=50,B=310;return SL(`40,${T} 400,${T}`)+SL(`40,${B} 400,${B}`)+SL(`40,${T} 40,168`)+SL(`40,178 40,${B}`)+SB(40,168)+ST(28,160,'+','end')+ST(28,196,'−','end')+ST(62,176,'DC supply','start')
+ +SD(150,T)+SD(150,B)+SL(`150,${T} 150,164`)+SMt(150,180,'V')+SL(`150,196 150,${B}`)
+ +SD(270,T)+SD(270,B)+SL(`270,${T} 270,88`)+SZ(270,110,90,'Rf',296,114)+SL('270,132 270,206')+SC(270,230,90)+SL(`270,254 270,${B}`)
+ +SL(`400,${T} 400,79`)+SMt(400,95,'A')+SL('400,111 400,138')+SZ(400,160,90,'Rs',426,164)+SL('400,182 400,200')+SA(400,230,90,'M')+SL(`400,260 400,${B}`)
+ +DASH(235,195,210,80)+ST(290,189,'DC shunt motor','start')+ST(392,292,'Armature','end')+ST(284,238,'Shunt field','start')+ST(412,203,'A1','start')+ST(412,266,'A2','start')+ST(282,204,'E1','start')+ST(282,268,'E2','start')+CPL(445,478,230)+SBX(478,205,66,50,'Load')},
+ dcg:()=>'<g transform="translate(90 0)">'+SBX(10,90,92,100,'','')+ST(56,66,'Prime mover')+ST(56,80,'3φ induction motor')+[112,140,168].map(y=>SL(`10,${y} 32,${y}`)+SC(56,y,0)+`<circle class="sl sf" cx="10" cy="${y}" r="3.5"/>`).join('')
+ +CPL(102,150,125)+DASH(150,62,300,130)+ST(300,78,'DC shunt generator')+SA(305,118,0,'G')+ST(232,138,'Armature')+SL('190,118 275,118')+SL('335,118 420,118')
+ +SL('190,160 281,160')+SC(305,160,0)+SL('329,160 420,160')+ST(305,180,'Shunt field')+SD(190,160)+SD(420,160)
+ +SL('190,118 190,284')+SL('420,118 420,196')+SMt(420,212,'A')+SL('420,228 420,284')
+ +SL('190,252 294,252')+SMt(310,252,'V')+SL('326,252 420,252')+SD(190,252)+SD(420,252)
+ +SL('190,284 270,284')+SBX(270,271,68,26,'Load')+SL('338,284 420,284')
+ +ST(200,112,'A2','start')+ST(410,112,'A1','end')+ST(200,154,'E2','start')+ST(410,154,'E1','end')+'</g>'+SUPL(),
+ sg:()=>acs(1),sm:()=>acs(0)};
+function acs(g){const L=g?'3φ load':'3φ supply 400 V',Y=[80,115,150],lb=g?['U','V','W']:['R','Y','B'];
+ return SBX(14,55,86,125,'')+ST(57,48,L)+Y.map((y,i)=>ST(108,y-5,lb[i],'start')).join('')
+ +`<rect class="sl sf" x="330" y="55" width="120" height="160" rx="5"/>`+ST(390,69,g?'Alternator':'Synchronous motor')+Y.map(y=>SL(`330,${y} 366,${y}`)+SC(390,y,0)+SL(`414,${y} 435,${y}`)).join('')+SL('435,80 435,150')+SD(435,115)
+ +SL('330,80 256,80')+SMt(240,80,'A')+SL('224,80 100,80')+SL('330,115 100,115')+SL('330,150 100,150')
+ +(g?SD(170,115)+SD(170,150)+SL('170,115 170,120.5')+SMt(170,132.5,'V',12)+SL('170,144.5 170,150'):'')
+ +SC(390,190,0)+ST(366,206,'F1','end')+ST(414,206,'F2','start')
+ +SL('50,240 50,268')+SB(50,268)+SL('50,278 50,310 470,310 470,190 414,190')+ST(70,276,'DC exciter','start')
+ +SL('50,240 110,240')+SMt(126,240,'A')+SL('142,240 176,240')+SZ(198,240,0,'Rf',198,222)+SL('220,240 300,240 300,190 366,190')
+ +CPL(450,490,115)+SBX(490,85,56,60,g?'Prime':'Mech.',g?'mover':'load')+(g?SUPR():'')}
+
+const D2=(k,l,b,t)=>({k,l,b,t}),PSf=(x,y,l)=>D2('PS',l||'DC supply 220 V',[x,y,86,110],[['+','R'],['-','R']]),AMf=(k,l,x,y,t)=>D2(k,l,[x,y,100,50],t||[['+','L'],['-','R']]),RHf=(k,l,x,y)=>D2(k,l,[x,y,90,50],[['1','L'],['2','R']]);
+const MT=(k,l,t)=>D2(k,l,[440,40,110,230],t);const A4=[['A1','L'],['A2','L'],['E1','L'],['E2','L'],['S1','L'],['S2','L']],S5=[['U','L'],['V','L'],['W','L'],['F1','L'],['F2','L']];
+const WS={
+ dcm:{d:[PSf(14,120),AMf('AM','Ammeter A',150,20),RHf('RS','Starter Rs',270,20),RHf('RF','Field Rf',245,150),AMf('VM','Voltmeter V',150,260),MT('M','DC shunt motor',A4)],
+  n:[['PS.+','AM.+','RF.1','VM.+'],['AM.-','RS.1'],['RS.2','M.A1'],['M.A2','PS.-','M.E2','VM.-'],['RF.2','M.E1']]},
+ dcg:{d:[D2('G','DC shunt generator',[440,40,110,230],A4),AMf('AM','Ammeter A',150,20),D2('LD','Load lamp bank',[270,20,90,50],[['1','L'],['2','R']]),AMf('VM','Voltmeter V',150,260)],
+  n:[['G.A1','AM.+','G.E1'],['AM.-','LD.1','VM.+'],['G.A2','LD.2','G.E2','VM.-']]},
+ sg:{d:[D2('LB','3-phase load',[14,30,100,120],[['U','R'],['V','R'],['W','R']]),AMf('AA','AC ammeter',150,6,[['-','L'],['+','R']]),D2('VM','AC voltmeter',[150,160,80,50],[['1','L'],['2','R']]),PSf(14,230,'DC exciter'),AMf('AF','Field ammeter',150,250),RHf('RF','Field Rf',270,250),MT('SG','Alternator',S5)],
+  n:[['SG.U','AA.+'],['AA.-','LB.U'],['SG.V','LB.V','VM.1'],['SG.W','LB.W','VM.2'],['PS.+','AF.+'],['AF.-','RF.1'],['RF.2','SG.F1'],['SG.F2','PS.-']]},
+ sm:{d:[D2('SUP','3-phase supply 400 V',[14,30,100,120],[['R','R'],['Y','R'],['B','R']]),AMf('AA','AC ammeter',150,6),PSf(14,230,'DC exciter'),RHf('RF','Field Rf',230,250),MT('SM','Synchronous motor',S5)],
+  n:[['SUP.R','AA.+'],['AA.-','SM.U'],['SUP.Y','SM.V'],['SUP.B','SM.W'],['PS.+','RF.1'],['RF.2','SM.F1'],['SM.F2','PS.-']]}};
+const ind=[D2('SUP','3-phase supply',[0,0,90,100],[['R','R'],['Y','R'],['B','R']]),AMf('PA','Motor ammeter',0,0),D2('PM','Induction motor',[0,0,90,100],[['U','L'],['V','L'],['W','L']])],indN=[['SUP.R','PA.+'],['PA.-','PM.U'],['SUP.Y','PM.V'],['SUP.B','PM.W']];
+WS.dcg.d.push(...ind);WS.dcg.n.push(...indN);WS.sg.d.push(...ind);WS.sg.n.push(...indN);
+WS.occ={d:[D2('G','DC shunt generator',[440,40,110,230],A4),AMf('VM','Voltmeter V',150,260),...ind],n:[['G.A1','G.E1','VM.+'],['G.A2','G.E2','VM.-'],...indN]};
+const PAL=['#e5484d','#3b82f6','#f2a93b','#2bb5a0','#a78bfa','#84cc16','#ec4899','#f97316'];
+function terms(W){const P={};W.d.forEach(d=>{const[x,y,w,h]=d.b;['L','R'].forEach(s=>{const a=d.t.filter(q=>q[1]==s);a.forEach((q,i)=>P[d.k+'.'+q[0]]=[x+(s=='R'?w:0),y+h*(i+1)/(a.length+1),s,d])})});return P}
+const bz=(a,b)=>{const o=s=>s=='R'?55:-55;return`M${a[0]} ${a[1]}C${a[0]+o(a[2])} ${a[1]} ${b[0]+o(b[2])} ${b[1]} ${b[0]} ${b[1]}`};
+const tdesc=(a,b)=>/^A\d$/.test(a)?' armature':/^E\d$/.test(a)?' shunt field':/^S\d$/.test(a)?' series (unused)':/^F\d$/.test(a)?' rotor field':/^[UVW]$/.test(a)&&/^S[GM]$/.test(b)?' stator':'';
+function board(W,wires,sel,live){const P=terms(W);let o='';
+ W.d.forEach(d=>{const[x,y,w,h]=d.b,ws=d.l.split(' '),ln=[];ws.forEach(t=>{const l=ln[ln.length-1];l&&(l+' '+t).length<=11?ln[ln.length-1]=l+' '+t:ln.push(t)});
+  o+=`<rect class="dv" x="${x}" y="${y}" width="${w}" height="${h}" rx="8"/><text class="dl" x="${x+w/2}" y="${y+h/2-(ln.length-1)*6+4}" text-anchor="middle">${ln.map((t,i)=>`<tspan x="${x+w/2}" dy="${i?13:0}">${t}</tspan>`).join('')}</text>`});
+ wires.forEach(([a,b,c,i])=>{const p=bz(P[a],P[b]);o+=`<path class="wr" stroke="${c}" d="${p}"/>`+(live?`<path class="wh" data-w="${i}" d="${p}"/>`:'')});
+ Object.entries(P).forEach(([id,p])=>{const L=p[2]=='L';o+=`<text class="tl" x="${p[0]+(L?-10:10)}" y="${p[1]+4}" text-anchor="${L?'end':'start'}">${id.split('.')[1]+tdesc(id.split('.')[1],p[3].k)}</text><circle class="tm${sel==id?' sel':''}" cx="${p[0]}" cy="${p[1]}" r="6"/>`+(live?`<circle class="th" data-t="${id}" cx="${p[0]}" cy="${p[1]}" r="15"/>`:'')});
+ return o+(live?'<path id="pv" class="wr" stroke="var(--hot)" stroke-dasharray="5 5" d=""/>':'')}
+let from=null,drag=0;
+function drawW(){const v=['dcg','sg','occ'].includes(ex.w)?'0 0 660 360':'0 0 560 360',h=SCH[ex.w]();['#wd','#wd2'].forEach(q=>{$(q).setAttribute('viewBox',v);$(q).innerHTML=h})}
+function wset(ok,m){ex.ok=ok;$('#wmsg').textContent=m;$('#wm2').textContent=m;$('#wmsg').style.color=ok?'var(--acc)':'var(--muted)';$('#wst').textContent=ok?'✓ Circuit verified':m.split('\n')[0];$('#wst').style.color=ok?'var(--acc)':'var(--hot)';cables()}
+function wadd(a,b){if(a==b||ex.wires.some(w=>(w[0]==a&&w[1]==b)||(w[0]==b&&w[1]==a)))return;ex.wires.push([a,b]);wset(0,'Wiring changed — press “Check connections”.')}
+$('#wu').addEventListener('pointerdown',e=>{const t=e.target.dataset.t,w=e.target.dataset.w;if(t){e.preventDefault();if(from&&from!=t){wadd(from,t);from=null}else{from=t;drag=1}drawW()}else if(w!=null&&!from){ex.wires.splice(+w,1);wset(0,'Wire removed — press “Check connections”.');drawW()}});
+document.addEventListener('pointermove',e=>{if(!from||!drag)return;const s=$('#wu'),m=s.getScreenCTM().inverse(),q=new DOMPoint(e.clientX,e.clientY).matrixTransform(m),p=terms(WS[ex.w])[from],pv=$('#pv');if(pv)pv.setAttribute('d',`M${p[0]} ${p[1]}L${q.x} ${q.y}`)});
+document.addEventListener('pointerup',e=>{if(!drag)return;drag=0;const el=document.elementFromPoint(e.clientX,e.clientY),t=el&&el.dataset&&el.dataset.t;if(t&&t!=from){wadd(from,t);from=null}drawW()});
+function verify(){const W=WS[ex.w],P=terms(W),nm=id=>{const[k,t]=id.split('.');return P[id][3].l+' '+t},pa={};const f=x=>(pa[x]=pa[x]||x)==x?x:(pa[x]=f(pa[x]));
+ ex.wires.forEach(([a,b])=>pa[f(a)]=f(b));const want={};W.n.forEach((n,k)=>n.forEach(t=>want[t]=k));const comp={};Object.keys(P).forEach(t=>(comp[f(t)]=comp[f(t)]||[]).push(t));const er=[];
+ Object.values(comp).forEach(g=>{if(g.length<2)return;const ks=new Set(g.map(t=>want[t]));if(ks.size>1||ks.has(undefined)){const bad=g.filter(t=>want[t]!==want[g[0]]||want[t]===undefined);er.push('Wrong connection involving: '+g.map(nm).join(' / '))}});
+ W.n.forEach(n=>n.slice(1).forEach(t=>{if(f(t)!=f(n[0]))er.push('Not connected: '+nm(n[0])+' ↔ '+nm(t))}));
+ if(!er.length&&!ex.wires.length)er.push('No wires yet.');
+ wset(!er.length,er.length?er.slice(0,5).join('\n'):'All connections match the circuit diagram. You can switch ON now.');if(!er.length)ex.wires=ex.wires.slice();}
+function wopen(){$('#wb').hidden=0;$('#wbt').textContent=ex.t;from=null;drawW();$('#wmsg').textContent=ex.ok?'Verified ✓':'Tap a terminal, then another terminal to join them with a wire. Tap a wire to remove it.'}
+$('#wopen').onclick=wopen;$('#wchk').onclick=verify;$('#wclr').onclick=()=>{ex.wires=[];from=null;wset(0,'All wires removed.');drawW()};$('#wx').onclick=()=>{$('#wb').hidden=1;swUp.forEach(f=>f())};
+addEventListener('keydown',e=>{if(e.key=='Escape'&&!$('#wb').hidden)$('#wx').click()});
+
+/* ---------- 3D bench: real instruments, terminals and cables ---------- */
+const BG=new THREE.Group();sc.add(BG);let bT=[],bC=[],bP={},bM=[],bL=[],TP={},bsel=null,tgz=0,bw=0;const tg=new THREE.Vector3(),PAL3=[0x2bb5a0,0xf97316,0xa78bfa,0xf2f2f2],DCOL={'+':0xd93a3a,'-':0x222222,R:0xd93a3a,Y:0xe3c23a,B:0x2f6fd6};
+const mt=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.55,metalness:.25},o));
+const lab=(t,s,w=256)=>{const k=document.createElement('canvas');k.width=w;k.height=64;const x=k.getContext('2d');x.font='bold '+(w>256?30:40)+'px sans-serif';x.fillStyle='#fff';x.strokeStyle='#000';x.lineWidth=6;x.textAlign='center';x.strokeText(t,w/2,46);x.fillText(t,w/2,46);const m=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(k),transparent:true,depthTest:false}));m.scale.set(s*w/64,s,1);m.renderOrder=9;return m};
+const face=(L,bg,w,h)=>{const k=document.createElement('canvas');k.width=256;k.height=128;const x=k.getContext('2d');x.fillStyle=bg;x.fillRect(0,0,256,128);x.fillStyle='#111';x.textAlign='center';x.font='bold 30px sans-serif';x.fillText(L[0],128,56);x.font='bold 26px sans-serif';x.fillText(L[1],128,96);return new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(k)}))};
+const SEG={'0':'abcdef','1':'bc','2':'abdeg','3':'abcdg','4':'bcfg','5':'acdfg','6':'acdefg','7':'abc','8':'abcdefg','9':'abcdfg','-':'g',' ':''},SP={a:[0,0,1,0],b:[1,0,1,.5],c:[1,.5,1,1],d:[0,1,1,1],e:[0,.5,0,1],f:[0,0,0,.5],g:[0,.5,1,.5]};
+function dial(m){const x=m.cx,on=m.ch=='V'?'#38ff72':'#ff3a2e',off=m.ch=='V'?'#0d2a15':'#2c0b09';x.shadowBlur=0;x.fillStyle='#070707';x.fillRect(0,0,256,128);x.strokeStyle='#2b2b2b';x.lineWidth=4;x.strokeRect(2,2,252,124);
+ const n=Math.abs(m.v),dp=n>=100?1:n>=10?2:3;let t=Math.min(n,9999).toFixed(dp).replace('.','');t=t.padStart(4,' ').slice(-4);const dpos=3-dp;
+ for(let i=0;i<4;i++){const px=24+i*52,py=28,w=34,h=62;x.lineCap='round';x.lineWidth=7;const s=SEG[t[i]]||'';for(const k in SP){const q=SP[k],on_=s.includes(k),sx=Math.sign(q[2]-q[0]),sy=Math.sign(q[3]-q[1]);x.strokeStyle=on_?on:off;x.shadowColor=on;x.shadowBlur=on_?12:0;x.beginPath();x.moveTo(px+q[0]*w+sx*5,py+q[1]*h+sy*5);x.lineTo(px+q[2]*w-sx*5,py+q[3]*h-sy*5);x.stroke()}
+  if(i==dpos&&dp){x.shadowBlur=12;x.fillStyle=on;x.beginPath();x.arc(px+w+9,py+h+2,4,0,7);x.fill()}}
+ x.shadowBlur=0;x.fillStyle='#9aa0a6';x.font='bold 13px sans-serif';x.textAlign='left';x.fillText(m.ch=='V'?'DIGITAL VOLTMETER':'DIGITAL AMMETER',12,18);x.textAlign='right';x.fillStyle=on;x.fillText((m.ac?'AC ':'DC ')+(m.ch=='V'?'VOLTS':'AMPS'),246,118);m.tex.needsUpdate=true}
+const RD={occ:(o,c)=>({VM:[o.m[0][1],300],PA:[c.on?6.5:0,15]}),dcm:(o,c)=>({AM:[o.m[1][1],30],VM:[c.on?c.Va:0,300]}),dcg:(o,c)=>({AM:[o.m[1][1],1.5],VM:[o.m[0][1],300],PA:[c.on?6.5:0,15],L:o.m[1][1]/.9}),sg:(o,c)=>({AA:[o.m[3][1],20],AF:[c.If,6],VM:[o.m[2][1],500],PA:[c.on?6.5:0,15],L:o.m[3][1]/8}),sm:(o,c)=>({AA:[o.m[0][1],30]})};
+const SPK=(()=>{const k=document.createElement('canvas');k.width=k.height=128;const x=k.getContext('2d');x.fillStyle='#16171a';x.fillRect(0,0,128,128);for(let i=0;i<420;i++){x.fillStyle=Math.random()<.5?'#3a3c40':'#5b5e63';x.fillRect(Math.random()*128,Math.random()*128,2+Math.random()*3,2+Math.random()*2)}return mt(0xffffff,{map:new THREE.CanvasTexture(k),roughness:.85,metalness:.3})})();
+function bench(){BG.children.slice().forEach(o=>BG.remove(o));bT=[];bC=[];bP={};bM=[];bL=[];TP={};bsel=null;if(!ex.w)return;
+ const W=WS[ex.w],gx=cur.g.position.x,MA=['M','G','SG','SM','PM'],dev=W.d.filter(d=>!MA.includes(d.k)),Z=4.8;
+ const post=(id,x,y,z,o={})=>{const nm=id.split('.')[1],hh=o.h||.16;TP[id]=new THREE.Vector3(x,y,z);const m=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,hh,16),mt(o.c!=null?o.c:(DCOL[nm]||0xd9b44a),{metalness:.5,roughness:.4}));m.position.set(x,y,z);if(o.f)m.rotation.x=PI/2;BG.add(m);bP[id]=m;
+  if(o.r!=null){const r=new THREE.Mesh(new THREE.CylinderGeometry(.105,.105,.03,16),mt(o.r,{metalness:.3}));r.position.set(x,y+(o.f?0:hh/2),z+(o.f?hh/2:0));if(o.f)r.rotation.x=PI/2;BG.add(r)}
+  const h=new THREE.Mesh(new THREE.SphereGeometry(o.hr||.24,8,6),new THREE.MeshBasicMaterial({visible:false}));h.position.copy(m.position);h.userData.t=id;BG.add(h);bT.push(h);const l=lab(nm,.26),lo=o.lo||[0,.3,0];l.position.set(x+lo[0],y+lo[1],z+lo[2]);BG.add(l)};
+ const wd=k=>k=='SUP'||k=='PS'?2.2:(k=='RS'||k=='RF')?1.8:1.65,ws=dev.map(d=>wd(d.k)),tot=ws.reduce((a,b)=>a+b,0)+.3*(dev.length-1),tw=tot+1;bw=tw;let cx=-tot/2;
+ const tb=new THREE.Mesh(new THREE.BoxGeometry(tw,.15,2.4),mt(0x8a6a45,{roughness:.8,metalness:.05}));tb.position.set(0,-.375,Z);tb.receiveShadow=true;BG.add(tb);
+ [-1,1].forEach(a=>[-1,1].forEach(b=>{const l=new THREE.Mesh(new THREE.BoxGeometry(.2,1.5,.2),mt(0x3b3f45));l.position.set(a*(tw/2-.2),-1.15,Z+b);BG.add(l)}));
+ dev.forEach((d,i)=>{const w=ws[i],x=cx+w/2,k=d.k,u=new THREE.Group(),nT=d.t.length;cx+=w+.3;u.position.set(x,-.3,Z);BG.add(u);const tx=j=>nT==1?0:(j-(nT-1)/2)*(nT>2?.42:.9);
+  const add=(geo,m,px,py,pz)=>{const o=new THREE.Mesh(geo,m);o.position.set(px,py,pz);o.castShadow=true;u.add(o);return o};let top=0,sup=0;
+  if(['AM','AA','AF','PA','VM'].includes(k)){add(new THREE.BoxGeometry(1.5,.8,.9),mt(0x1b1c1f,{roughness:.4}),0,.4,0);top=.8;
+   const cv=document.createElement('canvas');cv.width=256;cv.height=128;const tex=new THREE.CanvasTexture(cv),f=new THREE.Mesh(new THREE.PlaneGeometry(1.34,.67),new THREE.MeshBasicMaterial({map:tex}));f.position.set(0,.4,.452);u.add(f);
+   bM.push({k,cx:cv.getContext('2d'),tex,v:0,l:-1,fs:1,ch:k=='VM'?'V':'A',ac:k=='AA'||k=='PA'||(k=='VM'&&ex.w=='sg')})}
+  else if(k=='RS'||k=='RF'){add(new THREE.BoxGeometry(1.7,.14,.8),mt(0x2a2d31),0,.07,0);add(new THREE.CylinderGeometry(.3,.3,1.4,24),mt(0xd8c7a0,{roughness:.8,metalness:0}),0,.5,-.05).rotation.z=PI/2;
+   for(let c=0;c<16;c++)add(new THREE.CylinderGeometry(.315,.315,.04,24),mt(0xb8641f,{metalness:.8,roughness:.3}),-.65+c*.087,.5,-.05).rotation.z=PI/2;add(new THREE.BoxGeometry(1.5,.05,.06),mt(0xaaaaaa,{metalness:.9}),0,.95,-.05);add(new THREE.BoxGeometry(.12,.2,.12),mt(0x111111),.2,.88,-.05);top=.14}
+  else if(k=='LD'||k=='LB'){add(new THREE.BoxGeometry(1.6,.5,.9),mt(0x3a3f45),0,.25,0);const nb=k=='LD'?4:3;for(let b=0;b<nb;b++){const bu=add(new THREE.SphereGeometry(.17,16,12),mt(0xfff2b0,{emissive:0xffc233,emissiveIntensity:0,roughness:.2}),(b-(nb-1)/2)*.42,.65,-.1);bL.push(bu.material)}top=.5}
+  else{const hh=.95,dd=1.2;sup=1;add(new THREE.BoxGeometry(2.1,hh,dd),SPK,0,hh/2,0);add(new THREE.BoxGeometry(.14,.12,.9),mt(0x8a9098,{metalness:.8,roughness:.3}),0,hh+.06,0);[-.4,.4].forEach(z=>add(new THREE.BoxGeometry(.24,.14,.12),mt(0xb9c0c7,{metalness:.8}),0,hh+.05,z));
+   const fp=new THREE.Mesh(new THREE.PlaneGeometry(2.06,hh-.04),new THREE.MeshBasicMaterial({map:supTex(k,k=='SUP'?'SYSTEM TRANSFORMER  3-PHASE 400 V':(k=='PS'?'DC POWER SUPPLY  220 V':'DC EXCITER  220 V'))}));fp.position.set(0,hh/2,dd/2+.003);u.add(fp);top=hh+.12}
+  if(sup){const ys=k=='SUP'?[.72,.47,.22]:[.66,.3];d.t.forEach((q,j)=>post(k+'.'+q[0],x+.8,-.3+ys[j],Z+.66,{f:1,c:0x0a0a0a,h:.14,r:DCOL[q[0]]||0xd9b44a,lo:[-.3,0,.05]}))}
+  else d.t.forEach((q,j)=>post(k+'.'+q[0],x+tx(j),-.3+top+.09,Z+.28));
+  const nl=lab(d.l,.3,512);nl.position.set(x,-.3+top+.75,Z);BG.add(nl)});
+ W.d.filter(d=>MA.includes(d.k)).forEach(d=>{const isP=d.k=='PM',key=isP?'pm':(/^S/.test(d.k)?'sync':'dc'),P=PNL[key],top=isP?1.65:1.98,x0=isP?4.9+gx:gx,sy=key=='sync';
+  P.t.forEach(q=>{if(d.t.some(t=>t[0]==q[0]))post(d.k+'.'+q[0],x0+(q[1]-.5)*P.w,top+.07,(q[2]-.5)*P.d,{c:sy?0xf0c21a:0x111111,h:.14,r:sy?0xc99a0d:0x3a3a3a,lo:[0,.26,0],hr:.17})});
+  if(!isP){const e=new THREE.Mesh(new THREE.CylinderGeometry(.1,.1,.14,16),mt(0x2e9d4f,{metalness:.3}));e.position.set(x0+(.93-.5)*P.w,top+.07,(.55-.5)*P.d);BG.add(e);if(key=='dc')[[.52,.87],[.68,.84]].forEach(q=>{const y=new THREE.Mesh(new THREE.CylinderGeometry(.11,.11,.14,16),mt(0xf0c21a,{metalness:.3}));y.position.set(x0+(q[0]-.5)*P.w,top+.07,(q[1]-.5)*P.d);BG.add(y)})}});
+ const mm=W.d.find(d=>['M','G','SG','SM'].includes(d.k)),cp=lab(/^S/.test(mm.k)?'U V W : stator   |   F1 F2 : rotor field':'A1 A2 : armature   |   E1 E2 : shunt field   |   S1 S2 : series (not used)',.34,720);cp.position.set(gx,3.0,0);BG.add(cp);
+ if(W.d.find(d=>d.k=='PM')){const c2=lab('Induction motor (prime mover)',.3,512);c2.position.set(4.9+gx,2.55,0);BG.add(c2)}
+ cables()}
+function cables(){if(!ex||!ex.w)return;bC.forEach(m=>{BG.remove(m);m.geometry.dispose()});bC=[];
+ ex.wires.forEach(([a,b],i)=>{const pa=TP[a],pb=TP[b];if(!pa||!pb)return;const d=pa.distanceTo(pb),mid=pa.clone().add(pb).multiplyScalar(.5),up=y=>new THREE.Vector3(0,y,0);mid.y=Math.max(pa.y,pb.y)+.5+d*.07;mid.z+=(i%3-1)*.18;
+  const cv=new THREE.CatmullRomCurve3([pa.clone().add(up(.1)),pa.clone().add(up(.5)),mid,pb.clone().add(up(.5)),pb.clone().add(up(.1))]),nm=[a,b].map(t=>t.split('.')[1]);
+  const col=nm.includes('R')||nm.includes('+')?0xd93a3a:nm.includes('Y')?0xe3c23a:nm.includes('B')?0x2f6fd6:nm.includes('-')?0x1d1d1d:PAL3[i%4];
+  const m=new THREE.Mesh(new THREE.TubeGeometry(cv,48,.05,8),mt(col,{roughness:.6,metalness:.05}));m.userData.w=i;m.castShadow=true;BG.add(m);bC.push(m);[pa,pb].forEach(p=>{const pl=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,.22,12),mt(col,{roughness:.4}));pl.position.copy(p).add(up(.16));pl.userData.w=i;BG.add(pl);bC.push(pl)})})}
+function bclick(t){if(AUTO){$('#bh').textContent='Auto connection is ON — switch to Manual connection to wire it yourself.';return}if(bsel==null)bsel=t;else if(bsel==t)bsel=null;else{wadd(bsel,t);bsel=null}$('#bh').textContent=bsel?'Selected '+bsel.replace('.',' ')+' — now click the second terminal.':'Wiring: click one terminal, then another to connect a cable. Click a cable to remove it.'}
+
+/* ---------- auto / manual connection mode ---------- */
+let AUTO=0,atm=null;
+function modeUI(){$('#wm_man').classList.toggle('on',!AUTO);$('#wm_auto').classList.toggle('on',!!AUTO);$('#wchk').disabled=$('#wclr').disabled=!!AUTO;
+ if(ex&&ex.w)$('#bh').textContent=AUTO?'Auto connection: cables connect themselves. Switch to Manual to wire it yourself.':'Wiring: click one terminal, then another to connect a cable. Click a cable to remove it.'}
+function autoWire(){clearTimeout(atm);const E=ex,list=[];E.wires=[];WS[E.w].n.forEach(n=>n.slice(1).forEach(t=>list.push([n[0],t])));wset(0,'Auto connecting…');bsel=null;let i=0;
+ (function step(){if(!AUTO||ex!==E)return;if(i<list.length){E.wires.push(list[i++]);cables();atm=setTimeout(step,260)}else{verify();$('#wmsg').textContent=$('#wm2').textContent='Auto connected: circuit verified ✓. Switch ON to run.'}})()}
+function setMode(a){AUTO=a;clearTimeout(atm);modeUI();if(!ex||!ex.w)return;if(a)autoWire();else{ex.wires=[];bsel=null;wset(0,'Manual mode — connect the cables yourself, then press “Check connections”.')}}
+$('#wm_man').onclick=()=>setMode(0);$('#wm_auto').onclick=()=>setMode(1);
+
+size();mount(0);requestAnimationFrame(loop);
+</script></body></html>

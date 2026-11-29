@@ -40,3 +40,12 @@ Import the GitHub repo in Vercel (Framework: Other, no build command).
 - Files: `breadboard.html` (lab, includes the LFR guide, burn/replace, 2D mode), `breadboard-lab.html` (older page), `lab-gate.js` (on/off check).
 - Turn the lab off/on from `/admin` → **Lab** tab. It writes Firestore `settings/lab` (`enabled`, `message`); visitors see a "lab closed" screen while it is off. Publish the updated `firestore.rules` first.
 - If the document does not exist or the network fails, the lab stays on.
+
+
+## 3D Labs hub (`/lab`): MACHINE LAB (`/energy-lab`) and Robotics World (`/breadboard`)
+- `lab.html` is the hub page (cards for every lab); the home page has a matching "3D Labs" section and the nav link "3D Labs" points to `/lab`. Card styles are at the end of `style.css` (`.labgrid`, `.labcard`).
+- `energy-lab.html`: EEE 0713-2228 virtual lab, 8 experiments (machine familiarization, DC motor speed control / back EMF / torque-speed, DC generator OCC and regulation, alternator OCC + load, synchronous motor V-curve). Students wire the circuit by hand on a 3D bench (banana-socket panels, 3-phase supply, digital meters), press "Check connections", then run it. Each experiment has a circuit diagram and a Bangla guide. Physics: `/* physics */` block; experiments: `EX` array; guides: `GUIDE`.
+- It uses `lab-gate.js`, so the **Lab** on/off switch in `/admin` closes it too. To add another lab, copy a card in `lab.html` and `index.html`.
+- MACHINE LAB connection modes: **Manual connection** (default: student wires every cable) and **Auto connection** (cables connect themselves one by one and the circuit is verified, for viewing only). Switch at the top of the right panel.
+- Exp 6 (load / external characteristics of DC shunt generator) follows the handwritten report: circuit without a field rheostat (field coil across the armature), ammeter in the load line, voltmeter after the ammeter. Machine parameters (Ra = 26 Ω, field circuit 1450 Ω) are fitted to the report table: Vt 171 V at IL = 0 down to about 132 V at IL = 0.8 A.
+- Exp 5 (OCC) now follows the handwritten sketch exactly: only the voltmeter across a–b (field coil across the armature, no field ammeter/rheostat wires). The field regulator is a built-in slider. Model constants (`OC`) are fitted to the report table (If 0.02–0.12 A → Eo 56–170 V); the table points are drawn as hollow circles on graph 1 (`REF`).

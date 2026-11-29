@@ -507,3 +507,20 @@ img,svg,video{max-width:100%}
 .lr-out th,.lr-out td{border:1px solid var(--line);padding:6px 12px;text-align:left}.lr-out th{background:color-mix(in srgb,var(--acc) 14%,transparent)}
 /* level cards: keep numbers inside the card */
 .lvc b,.lvc em,.lvc span{transform:none!important}
+
+/* ---- 3D labs (home teaser + /lab hub) ---- */
+.labgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:26px}
+.labcard{display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:20px;overflow:hidden;text-decoration:none;transition:transform .3s,box-shadow .3s,border-color .3s}
+.labcard:hover{transform:translateY(-6px);border-color:var(--acc);box-shadow:0 26px 50px -26px rgba(7,21,34,.55)}
+.labprev{height:236px;display:grid;place-items:center;background:radial-gradient(60% 70% at 22% 12%,rgba(69,211,189,.3),transparent 70%),radial-gradient(50% 60% at 88% 98%,rgba(242,169,59,.22),transparent 70%),#08121d;overflow:hidden}
+.labprev svg{width:84%;max-width:400px;height:auto;transition:transform .5s}.labcard:hover .labprev svg{transform:scale(1.05)}
+.labbody{padding:26px 28px 30px;display:flex;flex-direction:column;gap:12px;flex:1}
+.labtag{font:600 12px "Instrument Sans",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--acc)}
+.labbody h3{font-size:36px;line-height:1.1}.labbody p{margin:0;color:var(--muted);font-size:16px;line-height:1.6}
+.labchips{display:flex;flex-wrap:wrap;gap:8px}.labchips span{font-size:13px;font-weight:600;padding:3px 12px;border:1px solid var(--line);border-radius:99px;color:var(--muted)}
+.labgo{margin-top:auto;padding-top:6px;font-weight:600;color:var(--acc)}.labgo i{display:inline-block;font-style:normal;transition:transform .25s}.labcard:hover .labgo i{transform:translateX(7px)}
+@keyframes labspin{to{transform:rotate(360deg)}}@keyframes labblink{50%{opacity:.35}}
+.labspin{animation:labspin 3s linear infinite}.labled{animation:labblink 1.6s ease-in-out infinite}
+.labhero{padding:78px 0 56px;border:0}.labhero h1{font-size:clamp(54px,9vw,120px);line-height:.92;letter-spacing:-.03em}.labhero h1 em{color:var(--acc)}.labhero .lead{margin-top:28px}
+.labs{padding-bottom:120px}.labnote{margin:26px 0 0;color:var(--muted);font-size:15px}
+@media (max-width:820px){.labgrid{grid-template-columns:1fr}.labbody h3{font-size:30px}}
