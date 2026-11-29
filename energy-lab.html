@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, viewport-fit=cover">
 <title>MACHINE LAB — Energy Conversion II · Ruhul Amin</title>
-<meta name="description" content="Energy Conversion II 3D virtual lab: wire DC and AC machines, read digital meters and plot characteristics."><meta name="theme-color" content="#08121d"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="description" content="Energy Conversion II 3D virtual lab: wire DC and AC machines, read digital meters and plot characteristics."><meta name="theme-color" content="#08121d"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Machine Lab"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Instrument+Sans:wght@400;500;600&family=Noto+Sans+Bengali:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -36,7 +36,8 @@ details summary{cursor:pointer;font-weight:600}details p,details ol{color:var(--
 canvas.pl{width:100%;height:170px;display:block;border:1px solid var(--line);border-radius:8px;margin-bottom:8px}
 table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}th,td{border-bottom:1px solid var(--line);padding:4px 6px;text-align:right}th{color:var(--muted);font-weight:500}
 .row{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}#info{font-size:14px;color:var(--muted);min-height:3em}#info b{color:var(--ink)}
-#m2{display:none}
+#m2{display:none}#fs{flex:none;min-width:42px;font-size:18px;line-height:1;padding:6px 10px}
+body.xp header,body.xp #side,body.xp #panel{display:none}body.xp main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}body.xp #stage{padding-bottom:env(safe-area-inset-bottom,0)}
 @media(max-width:900px){main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(220px,42dvh) minmax(0,1fr)}#side{display:none}#m2{display:block}#panel{border-left:0;border-top:1px solid var(--line);-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:12px 12px calc(24px + env(safe-area-inset-bottom,0px))}header{padding:8px 12px;gap:10px;min-width:0}header a{white-space:nowrap}header h1{display:none}header select{flex:1;min-width:0;font-size:16px;min-height:42px}
 button{min-height:42px;padding:8px 12px;touch-action:manipulation}#wmode button{min-height:44px}.row{gap:8px}#hud{left:10px;right:10px;font-size:12px}#hud b{font-size:18px}#cut{min-height:38px}.mt{grid-template-columns:repeat(2,1fr)}canvas.pl{height:150px}table{display:block;overflow-x:auto;white-space:nowrap}#wd{max-height:none}.wbh{padding:8px 12px;padding-top:max(8px,env(safe-area-inset-top,0px))}#wmsg{padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}.wbg{padding:10px;-webkit-overflow-scrolling:touch}}
 @media(max-width:380px){.mt{grid-template-columns:1fr 1fr}header a{font-size:14px}}
@@ -58,9 +59,9 @@ button{min-height:42px;padding:8px 12px;touch-action:manipulation}#wmode button{
 <div id="ld" role="status"><div><img src="/assets/logo.svg" width="72" height="72" alt=""><h1>MACHINE LAB</h1><p style="margin:0;color:#8da0b5">Energy Conversion II · loading 3D bench…</p></div></div>
 <script src="/lab-gate.js"></script>
 <script src="/lab-track.js"></script>
-<header><a href="/lab">← 3D Labs</a><h1>MACHINE LAB · Energy Conversion II</h1><select id="m2" aria-label="Experiment"></select></header>
+<header><a href="/lab">← 3D Labs</a><h1>MACHINE LAB · Energy Conversion II</h1><select id="m2" aria-label="Experiment"></select><button id="fs" type="button" aria-label="Full screen" title="Full screen">⛶</button></header>
 <main><nav id="side" aria-label="Experiments"></nav>
-<section id="stage"><canvas id="c" aria-label="3D machine view"></canvas><div id="hud"><b id="ht"></b>Drag to rotate · scroll / pinch to zoom · tap a part to identify it<div id="warn"></div><div id="bh" style="margin-top:6px"></div><button id="cut" style="pointer-events:auto;margin-top:8px"></button></div></section>
+<section id="stage"><canvas id="c" aria-label="3D machine view"></canvas><div id="hud"><b id="ht"></b>Drag to rotate · scroll / pinch to zoom · tap a part to identify it<div id="warn"></div><div id="bh" style="margin-top:6px"></div><button id="cut" style="pointer-events:auto;margin-top:8px"></button> <button id="xp" type="button" style="pointer-events:auto;margin-top:8px">⤢ Expand 3D</button></div></section>
 <aside id="panel">
 <div id="wmw"><div id="wmode"><button id="wm_man" class="on" type="button">Manual connection</button><button id="wm_auto" type="button">Auto connection</button></div><div id="wmn" style="font-size:12.5px;color:var(--muted);margin:2px 0 8px;font-family:'Noto Sans Bengali','Instrument Sans',sans-serif">Manual: নিজে তার লাগিয়ে শেখো। Auto: তার নিজে নিজেই লাগবে — শুধু connection দেখার জন্য।</div>
 </div>
@@ -100,6 +101,13 @@ const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 function size(){const s=$('#stage'),w=s.clientWidth,h=s.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w/h<.9?52:40;cam.updateProjectionMatrix()}addEventListener('resize',size);addEventListener('orientationchange',()=>setTimeout(size,250));if(window.ResizeObserver)new ResizeObserver(size).observe($('#stage'));
 /* stop browser pinch/zoom gestures and context menu from hijacking the 3D view */
 $('#c').addEventListener('touchmove',e=>e.preventDefault(),{passive:false});$('#c').addEventListener('contextmenu',e=>e.preventDefault());
+/* ---------- full screen ---------- */
+(function(){const de=document.documentElement,req=de.requestFullscreen||de.webkitRequestFullscreen,ex=document.exitFullscreen||document.webkitExitFullscreen,isFs=()=>document.fullscreenElement||document.webkitFullscreenElement,b=$('#fs');
+ if(!req){b.style.display='none'}else{b.onclick=()=>{try{isFs()?ex.call(document):req.call(de,{navigationUI:'hide'})}catch(e){}};
+  ['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,()=>{b.textContent=isFs()?'✕':'⛶';setTimeout(size,200)}))}
+ const x=$('#xp');x.onclick=()=>{const on=document.body.classList.toggle('xp');x.textContent=on?'⤡ Show panel':'⤢ Expand 3D';setTimeout(size,50)};
+ /* Android: when the phone is turned sideways, go full-screen 3D automatically feels natural, but we leave it manual so controls stay reachable */
+})();
 
 /* ---------- machine models ---------- */
 const D={'Stator frame':'Yoke / outer frame. Carries the poles and closes the magnetic circuit (drawn transparent so you can see inside).','End shield':'Holds the bearings and keeps the rotor centred inside the stator.','Main poles':'Pole body + shoe. Produce the main field flux φ in the air-gap.','Field winding':'Shunt field coil. Field current If = V/(Rsh+Rf) makes the flux φ; the coil glows with current.','Armature core':'Laminated steel core (reduces eddy-current loss) carrying the armature conductors.','Armature winding':'Conductors in the slots. EMF Ea = kφω is induced here; torque T = kφIa.','Commutator':'Copper segments that rectify the AC induced in the coils into DC at the brushes (generator) or reverse Ia at the right instant (motor).','Brushes':'Carbon brushes that carry current between the rotating part and the external circuit.','Shaft':'Transfers mechanical power between the machine and the prime mover / load.','Cooling fan':'Mounted on the shaft; blows air through the machine.','Base plate':'Bed-plate the machine is bolted to.','Stator (armature) winding':'Three-phase winding (R, Y, B coils, 120° apart). The rotating field induces the generator EMF here.','Rotor poles':'Salient-pole rotor. DC excitation makes alternate N and S poles that rotate at synchronous speed Ns = 120f/P.','Slip rings':'Two rings that bring DC field current to the rotating field winding through the brushes.'};
