@@ -17,11 +17,14 @@ button.d{color:var(--dn)}button.on{border-color:var(--ac);color:var(--ac)}
 .m.un{border-left:4px solid var(--ac)}.top{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .top b{font-size:17px}.top span,.mail{color:var(--mu);font-size:14px}.msg{white-space:pre-wrap;word-break:break-word;margin:10px 0}
 .tabs{display:flex;gap:8px;margin-bottom:16px}.tabs button{padding:8px 16px}table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--bd);border-radius:12px;overflow:hidden;font-size:14px}th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--bd);vertical-align:top}th{color:var(--mu);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.06em}.tw{overflow-x:auto}.tag{display:inline-block;padding:1px 8px;border-radius:99px;border:1px solid var(--bd);font-size:12px;color:var(--mu)}.act{display:flex;gap:8px;flex-wrap:wrap}.act a{text-decoration:none;color:inherit}#err{color:var(--dn)}
+.vgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:12px}.vgrid .m{margin:0;text-align:center}.vgrid b{display:block;font-size:28px;line-height:1.2}.vgrid span{color:var(--mu);font-size:13px}
+.hours{display:flex;align-items:flex-end;gap:3px;height:130px;margin-top:14px}.hours i{flex:1;background:var(--ac);border-radius:3px 3px 0 0;min-height:2px;opacity:.85;position:relative}.hours i:hover{opacity:1}.hl{display:flex;gap:3px;color:var(--mu);font-size:10px;margin-top:4px}.hl span{flex:1;text-align:center}
+.on-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#2ecc71;margin-right:6px}
 </style></head><body><div class="w">
 <header><h1>Admin</h1><div><a href="/" style="color:var(--mu);margin-right:12px">← Back to site</a><span id="who"></span></div></header>
 <div id="login" hidden><p>Sign in with the admin Google account.</p><button class="p" id="in">Sign in with Google</button><p id="err"></p></div>
 <div id="app" hidden>
-<div class="tabs"><button id="tm" class="on">Messages</button><button id="tc">Covers</button><button id="tl">Lab</button></div>
+<div class="tabs"><button id="tm" class="on">Messages</button><button id="tc">Covers</button><button id="tl">Lab</button><button id="tv">Visits</button></div>
 <div id="pc" hidden>
 <div class="bar"><input id="cq" placeholder="Search name, reg no, template, course…"><button id="ccsv">Export CSV</button></div>
 <div class="st" id="cstat"></div><div class="tw" id="clist"></div></div>
@@ -38,6 +41,13 @@ button.d{color:var(--dn)}button.on{border-color:var(--ac);color:var(--ac)}
 <p class="mail" id="rstat" style="margin:8px 0">লোড হচ্ছে…</p>
 <div class="act"><button id="rtog" class="p">…</button></div>
 </div></div>
+<div id="pv" hidden>
+<div id="vstat" class="vgrid"></div>
+<div class="m"><div class="top"><b>কোন সময়ে বেশি আসছে (ঘণ্টা অনুযায়ী, বাংলাদেশ সময়)</b></div><div id="vhour" class="hours"></div></div>
+<div class="m"><div class="top"><b>গত ৭ দিন</b></div><div id="vday" class="tw"></div></div>
+<div class="m"><div class="top"><b>সাম্প্রতিক ভিজিট</b><span id="vnote"></span></div><div id="vlist" class="tw"></div>
+<div class="act" style="margin-top:10px"><button id="vcsv">Export CSV</button></div></div>
+</div>
 <div id="pm">
 <div class="bar"><input id="q" placeholder="Search name, email, message…"><button id="fa" class="on">All</button><button id="fu">Unread</button><button id="csv">Export CSV</button></div>
 <div class="st" id="stat"></div><div id="list"></div></div></div></div>
@@ -46,20 +56,22 @@ import cfg from './firebase-config.js';
 const V='10.14.1',ADMIN='ruhulamineasy@gmail.com',B=`https://www.gstatic.com/firebasejs/${V}/`;
 const {initializeApp}=await import(B+'firebase-app.js');
 const {getAuth,onAuthStateChanged,signInWithPopup,GoogleAuthProvider,signOut}=await import(B+'firebase-auth.js');
-const {getFirestore,collection,query,orderBy,onSnapshot,doc,updateDoc,deleteDoc,setDoc,serverTimestamp}=await import(B+'firebase-firestore.js');
+const {getFirestore,collection,query,orderBy,onSnapshot,doc,updateDoc,deleteDoc,setDoc,serverTimestamp,limit}=await import(B+'firebase-firestore.js');
 const app=initializeApp(cfg),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
-let all=[],cov=[],only=false,unsub,unsub2,unsub3,labOn=true,robOn=true;
+let all=[],cov=[],only=false,unsub,unsub2,unsub3,unsub4,vis=[],labOn=true,robOn=true;
 $('in').onclick=()=>signInWithPopup(auth,new GoogleAuthProvider()).catch(e=>$('err').textContent=e.message);
 onAuthStateChanged(auth,u=>{
-  if(unsub){unsub();unsub=null}if(unsub2){unsub2();unsub2=null}if(unsub3){unsub3();unsub3=null}
+  if(unsub){unsub();unsub=null}if(unsub2){unsub2();unsub2=null}if(unsub3){unsub3();unsub3=null}if(unsub4){unsub4();unsub4=null}
   const ok=u&&u.email===ADMIN;
   $('login').hidden=!!ok;$('app').hidden=!ok;$('err').textContent='';
   $('who').innerHTML='';
   if(u&&!ok){$('err').textContent='This account does not have access: '+u.email;signOut(auth);return}
   if(!ok)return;
+  try{localStorage.setItem('nocount','1')}catch(e){}
   const o=document.createElement('button');o.textContent='Sign out ('+u.email+')';o.onclick=()=>signOut(auth);$('who').append(o);
   unsub=onSnapshot(query(collection(db,'messages'),orderBy('createdAt','desc')),s=>{all=s.docs.map(d=>({id:d.id,...d.data()}));draw()},e=>$('stat').textContent='Error: '+e.message);
   unsub3=onSnapshot(doc(db,'settings','lab'),s=>{const d=s.exists()?s.data():{};labOn=d.enabled!==false;robOn=d.robotics!==false;if(document.activeElement!==$('lmsg'))$('lmsg').value=d.message||'';drawL()},e=>$('lstat').textContent='Error: '+e.message);
+  unsub4=onSnapshot(query(collection(db,'labVisits'),orderBy('createdAt','desc'),limit(1000)),s=>{vis=s.docs.map(d=>({id:d.id,...d.data()}));drawV()},e=>$('vnote').textContent='Error: '+e.message);
   unsub2=onSnapshot(query(collection(db,'covers'),orderBy('createdAt','desc')),s=>{cov=s.docs.map(d=>({id:d.id,...d.data()}));drawC()},e=>$('cstat').textContent='Error: '+e.message);
 });
 const fmt=t=>t&&t.toDate?t.toDate().toLocaleString():'…';
@@ -104,8 +116,40 @@ function drawC(){
   L.append(t);
 }
 $('cq').oninput=drawC;
-const TABS={tm:'pm',tc:'pc',tl:'pl'};
+const TABS={tm:'pm',tc:'pc',tl:'pl',tv:'pv'};
 Object.keys(TABS).forEach(b=>$(b).onclick=()=>Object.keys(TABS).forEach(b2=>{$(TABS[b2]).hidden=b2!==b;$(b2).className=b2===b?'on':''}));
+const TZ='Asia/Dhaka',dkey=t=>t.toDate().toLocaleDateString('en-CA',{timeZone:TZ}),dhour=t=>+new Intl.DateTimeFormat('en-GB',{timeZone:TZ,hour:'2-digit',hour12:false}).format(t.toDate())%24;
+const fdur=s=>!s?'—':s<60?s+' সেকেন্ড':Math.floor(s/60)+' মি '+(s%60?s%60+' সে':'');
+function drawV(){
+  const v=vis.filter(x=>x.createdAt&&x.createdAt.toDate),today=new Date().toLocaleDateString('en-CA',{timeZone:TZ});
+  const td=v.filter(x=>dkey(x.createdAt)===today),uniq=a=>new Set(a.map(x=>x.vid)).size;
+  const timed=v.filter(x=>x.dur>=5),avg=timed.length?Math.round(timed.reduce((s,x)=>s+x.dur,0)/timed.length):0;
+  const online=v.filter(x=>x.lastAt&&x.lastAt.toDate&&Date.now()-x.lastAt.toDate().getTime()<75000);
+  const card=(n,l)=>`<div class="m"><b>${n}</b><span>${l}</span></div>`;
+  $('vstat').innerHTML=card('<i class="on-dot"></i>'+uniq(online),'এখন অনলাইন')+card(td.length,'আজকের ভিজিট')+card(uniq(td),'আজ আলাদা ভিজিটর')+card(v.length,'মোট ভিজিট')+card(uniq(v),'মোট আলাদা ভিজিটর')+card(fdur(avg),'গড় সময় (৫ সে+)');
+  const h=Array(24).fill(0);v.forEach(x=>h[dhour(x.createdAt)]++);const mx=Math.max(1,...h);
+  $('vhour').innerHTML=h.map((n,i)=>`<i style="height:${n/mx*100}%" title="${i}:00 — ${n} ভিজিট"></i>`).join('')+'';
+  $('vhour').insertAdjacentHTML('afterend','');
+  const old=$('vhour').nextElementSibling;if(old&&old.className==='hl')old.remove();
+  $('vhour').insertAdjacentHTML('afterend','<div class="hl">'+h.map((n,i)=>`<span>${i%3?'':i}</span>`).join('')+'</div>');
+  const days=[...Array(7)].map((_,i)=>new Date(Date.now()-i*864e5).toLocaleDateString('en-CA',{timeZone:TZ}));
+  let t='<table><thead><tr><th>তারিখ</th><th>ভিজিট</th><th>আলাদা ভিজিটর</th><th>মোট সময়</th></tr></thead><tbody>';
+  for(const d of days){const a=v.filter(x=>dkey(x.createdAt)===d);t+=`<tr><td>${d}</td><td>${a.length}</td><td>${uniq(a)}</td><td>${fdur(a.reduce((s,x)=>s+(x.dur||0),0))}</td></tr>`}
+  $('vday').innerHTML=t+'</tbody></table>';
+  const seen={};v.slice().reverse().forEach(x=>{seen[x.vid]=(seen[x.vid]||0)+1;x._n=seen[x.vid]});
+  $('vnote').textContent=v.length>=1000?'সর্বশেষ ১০০০ ভিজিট':'';
+  if(!v.length){$('vlist').textContent='এখনো কোনো ভিজিট নেই।';return}
+  let r='<table><thead><tr><th>সময়</th><th>কতক্ষণ ছিল</th><th>ডিভাইস</th><th>ভিজিটর</th><th></th></tr></thead><tbody>';
+  for(const x of v.slice(0,100))r+=`<tr><td>${x.createdAt.toDate().toLocaleString('en-GB',{timeZone:TZ,hour12:true})}</td><td>${fdur(x.dur)}</td><td>${x.device==='mobile'?'📱 মোবাইল':'💻 ডেস্কটপ'}</td><td>${esc(String(x.vid).slice(0,6))}${x._n>1?' <span class="tag">ফিরে এসেছে</span>':' <span class="tag">নতুন</span>'}</td><td><button class="d" data-id="${x.id}">Delete</button></td></tr>`;
+  $('vlist').innerHTML=r+'</tbody></table>';
+  $('vlist').querySelectorAll('button[data-id]').forEach(b=>b.onclick=()=>{if(confirm('এই ভিজিট ডিলিট করবেন?'))deleteDoc(doc(db,'labVisits',b.dataset.id))});
+}
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+$('vcsv').onclick=()=>{
+  const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const rows=[['date_time_bd','seconds','device','visitor'],...vis.filter(x=>x.createdAt&&x.createdAt.toDate).map(x=>[x.createdAt.toDate().toLocaleString('en-GB',{timeZone:TZ}),x.dur,x.device,x.vid])];
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv'}));a.download='machine-lab-visits.csv';a.click();
+};
 function drawL(){
   $('lbadge').textContent=labOn?'🟢 চালু':'🔴 বন্ধ';
   $('lstat').textContent=labOn?'ল্যাব এখন সবার জন্য চালু আছে।':'ল্যাব বন্ধ আছে — ভিজিটররা "ল্যাব এখন বন্ধ আছে" স্ক্রিন দেখছে।';

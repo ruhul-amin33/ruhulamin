@@ -38,6 +38,21 @@ service cloud.firestore {
         && request.resource.data.totalKeys is int && request.resource.data.totalKeys >= 0;
       allow delete: if false;
     }
+    // MACHINE LAB visit log: anyone can add a visit and grow its time-on-page; only admin can read/delete.
+    match /labVisits/{id} {
+      allow read, delete: if isAdmin();
+      allow create: if request.resource.data.keys().hasOnly(['vid','device','dur','createdAt','lastAt'])
+        && request.resource.data.vid is string && request.resource.data.vid.size() >= 8 && request.resource.data.vid.size() <= 40
+        && request.resource.data.device in ['mobile','desktop']
+        && request.resource.data.dur == 0
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.lastAt == request.time;
+      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['dur','lastAt'])
+        && request.resource.data.dur is int
+        && request.resource.data.dur >= resource.data.dur
+        && request.resource.data.dur <= 21600
+        && request.resource.data.lastAt == request.time;
+    }
     // 3D Lab on/off switch: anyone can read it, only admin can change it (Admin panel -> Lab tab).
     match /settings/{id} {
       allow read: if id == 'lab';

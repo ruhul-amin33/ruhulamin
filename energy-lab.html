@@ -52,12 +52,11 @@ table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:ta
 #gd{font-family:"Noto Sans Bengali","Instrument Sans",sans-serif;font-size:14px;line-height:1.75;color:var(--ink)}#gd h4{margin:10px 0 2px;color:var(--acc);font-size:14px}#gd ul,#gd ol{margin:2px 0;padding-left:22px;color:var(--muted)}#gdw summary{font-family:"Noto Sans Bengali","Instrument Sans",sans-serif}
 #ld{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:radial-gradient(60% 60% at 25% 15%,rgba(69,211,189,.2),transparent 70%),radial-gradient(50% 50% at 85% 90%,rgba(242,169,59,.14),transparent 70%),#08121d;color:#e8eef5;transition:opacity .7s,visibility .7s}#ld.done{opacity:0;visibility:hidden;pointer-events:none}#ld div{display:grid;gap:14px;justify-items:center;text-align:center}#ld img{animation:ldp 1.8s ease-in-out infinite}@keyframes ldp{50%{transform:scale(1.1);opacity:.7}}#ld h1{font:400 28px "Instrument Serif",serif;margin:0}
 #wmode{display:flex;margin-bottom:6px}#wmode button{flex:1;border-radius:0;padding:8px 6px;font-weight:600}#wmode button:first-child{border-radius:8px 0 0 8px}#wmode button:last-child{border-radius:0 8px 8px 0}#wrow button[disabled]{opacity:.45;cursor:not-allowed}
-.fs main{grid-template-columns:1fr;grid-template-rows:1fr}.fs #side,.fs #panel{display:none}
-#fsinfo{display:none}.fs #fsinfo.on{display:block;position:absolute;left:12px;bottom:12px;max-width:min(520px,calc(100% - 24px));background:rgba(8,18,29,.88);color:#cfe3f3;border:1px solid #1c2d40;border-radius:10px;padding:10px 14px;font-size:14px;line-height:1.45;pointer-events:none;backdrop-filter:blur(6px)}#fsinfo b{display:block;font:400 20px "Instrument Serif",serif;color:#fff}
 </style></head><body>
 <div id="ld" role="status"><div><img src="/assets/logo.svg" width="72" height="72" alt=""><h1>MACHINE LAB</h1><p style="margin:0;color:#8da0b5">Energy Conversion II · loading 3D bench…</p></div></div>
 <script src="/lab-gate.js"></script>
-<header><a href="/lab">← 3D Labs</a><h1>MACHINE LAB · Energy Conversion II</h1><select id="m2" aria-label="Experiment"></select><button id="fsb" type="button" hidden>⛶ Fullscreen</button></header>
+<script src="/lab-track.js"></script>
+<header><a href="/lab">← 3D Labs</a><h1>MACHINE LAB · Energy Conversion II</h1><select id="m2" aria-label="Experiment"></select></header>
 <main><nav id="side" aria-label="Experiments"></nav>
 <section id="stage"><canvas id="c" aria-label="3D machine view"></canvas><div id="hud"><b id="ht"></b>Drag to rotate · scroll / pinch to zoom · tap a part to identify it<div id="warn"></div><div id="bh" style="margin-top:6px"></div><button id="cut" style="pointer-events:auto;margin-top:8px"></button></div></section>
 <aside id="panel">
@@ -499,12 +498,4 @@ function setMode(a){AUTO=a;clearTimeout(atm);modeUI();if(!ex||!ex.w)return;if(a)
 $('#wm_man').onclick=()=>setMode(0);$('#wm_auto').onclick=()=>setMode(1);
 
 size();mount(0);requestAnimationFrame(loop);
-/* part name card shown in fullscreen (side panel is hidden there) */
-{const fi=document.createElement('div');fi.id='fsinfo';$('#stage').appendChild(fi);const o=hl;hl=function(n){o(n);fi.innerHTML='<b>'+n+'</b>'+(D[n]||'');fi.classList.add('on')}}
-/* ---------- fullscreen toggle (layout unchanged; browser fullscreen only) ---------- */
-{const de=document.documentElement,rq=de.requestFullscreen||de.webkitRequestFullscreen,ex2=document.exitFullscreen||document.webkitExitFullscreen,fb=$('#fsb'),isFs=()=>document.fullscreenElement||document.webkitFullscreenElement;
-if(rq&&ex2){fb.hidden=false;
- fb.onclick=()=>{try{isFs()?ex2.call(document):rq.call(de)}catch(e){}};
- const upd=()=>{de.classList.toggle('fs',!!isFs());fb.textContent=isFs()?'⮌ Exit fullscreen':'⛶ Fullscreen';size();setTimeout(size,60)};
- document.addEventListener('fullscreenchange',upd);document.addEventListener('webkitfullscreenchange',upd)}}
 </script></body></html>
