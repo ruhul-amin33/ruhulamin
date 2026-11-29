@@ -21,10 +21,18 @@ button.d{color:var(--dn)}button.on{border-color:var(--ac);color:var(--ac)}
 <header><h1>Admin</h1><div><a href="/" style="color:var(--mu);margin-right:12px">← Back to site</a><span id="who"></span></div></header>
 <div id="login" hidden><p>Sign in with the admin Google account.</p><button class="p" id="in">Sign in with Google</button><p id="err"></p></div>
 <div id="app" hidden>
-<div class="tabs"><button id="tm" class="on">Messages</button><button id="tc">Covers</button></div>
+<div class="tabs"><button id="tm" class="on">Messages</button><button id="tc">Covers</button><button id="tl">Lab</button></div>
 <div id="pc" hidden>
 <div class="bar"><input id="cq" placeholder="Search name, reg no, template, course…"><button id="ccsv">Export CSV</button></div>
 <div class="st" id="cstat"></div><div class="tw" id="clist"></div></div>
+<div id="pl" hidden>
+<div class="m" style="max-width:560px">
+<div class="top"><b>3D Breadboard Lab</b><span id="lbadge"></span></div>
+<p class="mail" id="lstat" style="margin:8px 0">লোড হচ্ছে…</p>
+<label class="mail" for="lmsg">বন্ধ থাকলে ভিজিটরকে যে বার্তা দেখাবেন (ঐচ্ছিক)</label>
+<input id="lmsg" maxlength="300" placeholder="যেমন: রক্ষণাবেক্ষণের কাজ চলছে, কিছুক্ষণ পরে আসুন।" style="width:100%;margin:6px 0 12px;padding:8px 12px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--tx)">
+<div class="act"><button id="ltog" class="p">…</button> <button id="lsave">বার্তা সেভ করুন</button></div>
+</div></div>
 <div id="pm">
 <div class="bar"><input id="q" placeholder="Search name, email, message…"><button id="fa" class="on">All</button><button id="fu">Unread</button><button id="csv">Export CSV</button></div>
 <div class="st" id="stat"></div><div id="list"></div></div></div></div>
@@ -33,12 +41,12 @@ import cfg from './firebase-config.js';
 const V='10.14.1',ADMIN='ruhulamineasy@gmail.com',B=`https://www.gstatic.com/firebasejs/${V}/`;
 const {initializeApp}=await import(B+'firebase-app.js');
 const {getAuth,onAuthStateChanged,signInWithPopup,GoogleAuthProvider,signOut}=await import(B+'firebase-auth.js');
-const {getFirestore,collection,query,orderBy,onSnapshot,doc,updateDoc,deleteDoc}=await import(B+'firebase-firestore.js');
+const {getFirestore,collection,query,orderBy,onSnapshot,doc,updateDoc,deleteDoc,setDoc,serverTimestamp}=await import(B+'firebase-firestore.js');
 const app=initializeApp(cfg),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
-let all=[],cov=[],only=false,unsub,unsub2;
+let all=[],cov=[],only=false,unsub,unsub2,unsub3,labOn=true;
 $('in').onclick=()=>signInWithPopup(auth,new GoogleAuthProvider()).catch(e=>$('err').textContent=e.message);
 onAuthStateChanged(auth,u=>{
-  if(unsub){unsub();unsub=null}if(unsub2){unsub2();unsub2=null}
+  if(unsub){unsub();unsub=null}if(unsub2){unsub2();unsub2=null}if(unsub3){unsub3();unsub3=null}
   const ok=u&&u.email===ADMIN;
   $('login').hidden=!!ok;$('app').hidden=!ok;$('err').textContent='';
   $('who').innerHTML='';
@@ -46,6 +54,7 @@ onAuthStateChanged(auth,u=>{
   if(!ok)return;
   const o=document.createElement('button');o.textContent='Sign out ('+u.email+')';o.onclick=()=>signOut(auth);$('who').append(o);
   unsub=onSnapshot(query(collection(db,'messages'),orderBy('createdAt','desc')),s=>{all=s.docs.map(d=>({id:d.id,...d.data()}));draw()},e=>$('stat').textContent='Error: '+e.message);
+  unsub3=onSnapshot(doc(db,'settings','lab'),s=>{const d=s.exists()?s.data():{};labOn=d.enabled!==false;if(document.activeElement!==$('lmsg'))$('lmsg').value=d.message||'';drawL()},e=>$('lstat').textContent='Error: '+e.message);
   unsub2=onSnapshot(query(collection(db,'covers'),orderBy('createdAt','desc')),s=>{cov=s.docs.map(d=>({id:d.id,...d.data()}));drawC()},e=>$('cstat').textContent='Error: '+e.message);
 });
 const fmt=t=>t&&t.toDate?t.toDate().toLocaleString():'…';
@@ -90,8 +99,16 @@ function drawC(){
   L.append(t);
 }
 $('cq').oninput=drawC;
-$('tm').onclick=()=>{$('pm').hidden=false;$('pc').hidden=true;$('tm').className='on';$('tc').className=''};
-$('tc').onclick=()=>{$('pm').hidden=true;$('pc').hidden=false;$('tc').className='on';$('tm').className=''};
+const TABS={tm:'pm',tc:'pc',tl:'pl'};
+Object.keys(TABS).forEach(b=>$(b).onclick=()=>Object.keys(TABS).forEach(b2=>{$(TABS[b2]).hidden=b2!==b;$(b2).className=b2===b?'on':''}));
+function drawL(){
+  $('lbadge').textContent=labOn?'🟢 চালু':'🔴 বন্ধ';
+  $('lstat').textContent=labOn?'ল্যাব এখন সবার জন্য চালু আছে।':'ল্যাব বন্ধ আছে — ভিজিটররা "ল্যাব এখন বন্ধ আছে" স্ক্রিন দেখছে।';
+  $('ltog').textContent=labOn?'ল্যাব বন্ধ করুন':'ল্যাব চালু করুন';$('ltog').className=labOn?'d':'p';
+}
+const saveL=on=>setDoc(doc(db,'settings','lab'),{enabled:on,message:$('lmsg').value.trim().slice(0,300),updatedAt:serverTimestamp()}).catch(e=>alert('সেভ হয়নি: '+e.message));
+$('ltog').onclick=()=>saveL(!labOn);
+$('lsave').onclick=()=>saveL(labOn);
 $('ccsv').onclick=()=>{
   const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
   const rows=[['date_time','name','reg_no','template','type','course_code','format'],...cov.map(c=>[fmt(c.createdAt),c.name,c.reg,'#'+c.tpl+' '+(c.tplName||''),c.type,c.code,c.format])];

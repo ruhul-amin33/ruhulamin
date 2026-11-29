@@ -38,5 +38,14 @@ service cloud.firestore {
         && request.resource.data.totalKeys is int && request.resource.data.totalKeys >= 0;
       allow delete: if false;
     }
+    // 3D Lab on/off switch: anyone can read it, only admin can change it (Admin panel -> Lab tab).
+    match /settings/{id} {
+      allow read: if id == 'lab';
+      allow create, update: if isAdmin() && id == 'lab'
+        && request.resource.data.keys().hasOnly(['enabled','message','updatedAt'])
+        && request.resource.data.enabled is bool
+        && request.resource.data.message is string && request.resource.data.message.size() <= 300;
+      allow delete: if false;
+    }
   }
 }

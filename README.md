@@ -34,3 +34,9 @@ Import the GitHub repo in Vercel (Framework: Other, no build command).
 - Every PDF/PNG/Print from the cover page saves one entry to Firestore `covers` (name, reg no, template, type, course code, format, server time).
 - View it at `/admin` → **Covers** tab (search, delete, CSV export). Publish the updated `firestore.rules` in Firebase Console first.
 - Templates: 18 total (`TPL` in `cover.js`, styles `.t1`–`.t18` in `cover.css`).
+
+
+## 3D Breadboard Lab (`/breadboard`) + on/off switch
+- Files: `breadboard.html` (lab, includes the LFR guide, burn/replace, 2D mode), `breadboard-lab.html` (older page), `lab-gate.js` (on/off check).
+- Turn the lab off/on from `/admin` → **Lab** tab. It writes Firestore `settings/lab` (`enabled`, `message`); visitors see a "lab closed" screen while it is off. Publish the updated `firestore.rules` first.
+- If the document does not exist or the network fails, the lab stays on.
