@@ -529,3 +529,8 @@ img,svg,video{max-width:100%}
 .labprev.photo img{width:100%;height:100%;max-width:none;object-fit:cover;object-position:50% 56%;display:block;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
 .labcard:hover .labprev.photo img{transform:scale(1.06)}
 .labgrid.one{grid-template-columns:minmax(0,760px);justify-content:center}
+
+/* machine-lab preview: always fills the card (mobile fix) */
+.labprev.photo{position:relative;height:auto;aspect-ratio:860/400;contain:paint;background:#08121d}
+.labprev.photo img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:50% 50%;transform:translateZ(0)}
+@media (hover:none){.labcard:hover .labprev.photo img{transform:translateZ(0)}}
