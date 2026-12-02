@@ -2832,6 +2832,26 @@ window.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.t
 const tb=document.getElementById('tb'),rb=[['\u21BA',-.26,'Rotate car left (Q)'],['\u21BB',.26,'Rotate car right (E)']].map(([t,d,h])=>{const b=document.createElement('button');b.textContent=t;b.title=h;b.style.order=7;b.hidden=true;b.onclick=()=>turn(d);tb&&tb.appendChild(b);return b});
 const mb=document.createElement('button');mb.id='mvl';mb.textContent='\u2725 Move LFR';mb.title='ON: drag anywhere on the track to move only the LFR car';mb.style.order=7;mb.hidden=true;mb.onclick=()=>{mvOn=!mvOn;if(mvOn)setF(false)};tb&&tb.appendChild(mb);
 setInterval(()=>{const k=kit();mb.hidden=!k;mb.style.background=mvOn?'#1f9d55':'';mb.style.color=mvOn?'#fff':'';mb.textContent=mvOn?'\u2725 Move LFR: ON':'\u2725 Move LFR';rb.forEach(b=>b.hidden=!(k&&(mvOn||(sel&&sel.type=='lfr'))))},250);
+
+/* friendlier wiring: screen-space pin snapping, hover ring, tap-to-cancel, hints */
+let lx=0,ly=0,lt=0,lpt='mouse',ds=null;const pv3=new THREE.Vector3(),RG=()=>R.domElement;
+const snapR=e=>(e.pointerType||'mouse')=='mouse'?20:34;
+function snapAt(px,py,R2){const rc=RG().getBoundingClientRect();cam.updateMatrixWorld();let b=null,bd=R2;
+const t=(x,y,z,w,o)=>{pv3.set(x,y,z).project(cam);if(pv3.z>1)return;const d=Math.hypot(rc.left+(pv3.x*.5+.5)*rc.width-px,rc.top+(-pv3.y*.5+.5)*rc.height-py)*w;if(d<bd){bd=d;b=o}};
+holes.forEach(h=>t(h[0],.15,h[1],1,{h:1,x:h[0],z:h[1],y:0}));
+comps.forEach(k=>bports(k).forEach(q=>t(q.x,q.y,q.z,.7,{x:q.x,z:q.z,y:q.y,key:q.key})));
+if(b&&b.h)b={x:b.x,z:b.z,y:0,key:hk(b.x,b.z)};return b}
+['pointerdown','pointermove','pointerup'].forEach(n=>window.addEventListener(n,e=>{lx=e.clientX;ly=e.clientY;lt=performance.now();lpt=e.pointerType||'mouse'},true));
+const _nh=nearHole;nearHole=function(v,v2){return performance.now()-lt>120?_nh(v,v2):snapAt(lx,ly,lpt=='mouse'?20:34)};
+const hov=new THREE.Mesh(new THREE.RingGeometry(.55,.85,28),new THREE.MeshBasicMaterial({color:0x35e0c0,side:THREE.DoubleSide,depthTest:false,transparent:true,opacity:.95}));hov.rotation.x=-Math.PI/2;hov.renderOrder=7;hov.visible=false;S.add(hov);
+window.addEventListener('pointermove',e=>{if(!wmode||rdrag){if(hov.visible){hov.visible=false;inv()}return}
+const s=snapAt(e.clientX,e.clientY,snapR(e));if(s){hov.position.set(s.x,(s.y||0)+.2,s.z);hov.material.color.setHex(wst?0x7dff7d:0x35e0c0);hov.visible=true}else hov.visible=false;inv()},true);
+function wCancel(msg){wst=null;wdrag=0;wHide();hov.visible=false;if(msg)toast(msg,'#8da0b5',1000)}
+window.addEventListener('pointerdown',e=>{if(!wmode||mvOn||e.target!==RG()||e.button>0)return;const s=snapAt(e.clientX,e.clientY,snapR(e));ds={x:e.clientX,y:e.clientY,s};
+if(s&&wst&&s.x==wst.x&&s.z==wst.z){e.stopImmediatePropagation();wCancel('Wire cancelled');ds=null}},true);
+window.addEventListener('pointerup',e=>{if(!wmode||!ds)return;if(!ds.s&&Math.hypot(e.clientX-ds.x,e.clientY-ds.y)<6)toast('No pin there \u2014 tap right on a hole or pin','#f2a93b',1500);ds=null;if(e.pointerType!='mouse'){hov.visible=false;inv()}},true);
+window.addEventListener('keydown',e=>{if(e.key=='Escape'&&wmode&&wst){wCancel('Wire cancelled')}},true);
+const wb0=document.getElementById('wb');if(wb0)wb0.addEventListener('click',()=>setTimeout(()=>{hov.visible=false;if(wmode)toast('Wire mode: tap a pin, then a second pin (or drag between them). Esc cancels.','#45ffd0',3200);inv()},0));
 /* follow camera */
 let follow=false,rot=false,held=false,sa=0;const vp=new THREE.Vector3(),vq=new THREE.Vector3(),fb=document.getElementById('fb'),cvs=R.domElement;
 function setF(on){follow=on;rot=on;if(on)sa=NaN;if(fb){fb.textContent=on?'Following \u2713':'Focus';fb.style.background=on?'#2f6fd6':'';fb.style.color=on?'#fff':''}}
