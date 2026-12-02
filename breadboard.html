@@ -36,7 +36,7 @@ button{font:inherit;border:0;border-radius:9px;padding:7px 10px;background:var(-
 button:focus-visible{outline:3px solid var(--ac);outline-offset:1px}
 #ch button:first-child~button{}
 #del{background:#c9352a;color:#fff}#run{background:#1f9d55;color:#fff;font-weight:700}#vr{margin-left:auto;order:4}[hidden]{display:none!important}#run{order:0}#wb{order:1}#ub{order:2}#del{order:3}#vr select{font:inherit;padding:5px 8px;border-radius:8px;border:0;background:var(--chip);color:var(--fg)}
-:root{color-scheme:light dark}#tb{overflow-x:auto;scrollbar-width:none}#tb>*{flex:none}#cb{order:1}
+:root{color-scheme:light dark}#tb{flex-wrap:wrap;overflow:visible}#tb>*{flex:none}#cb{order:1}
 #mm{position:absolute;bottom:8px;left:8px;right:150px;z-index:2;pointer-events:none;font:12px/1.35 ui-monospace,Menlo,Consolas,monospace;background:rgba(0,0,0,.6);color:#8f8;padding:4px 8px;border-radius:8px;white-space:pre-wrap}
 #cs{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;background:Canvas;color:CanvasText;padding:8px;gap:6px}
 #cs .h{display:flex;gap:6px;flex-wrap:wrap;align-items:center}#cs select{font:inherit;padding:6px;border-radius:8px}#cs .b{background:var(--chip);color:var(--fg);padding:7px 10px;border-radius:9px;cursor:pointer}
@@ -72,10 +72,11 @@ button:not(:disabled):active{transform:scale(.95)}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" onerror="ldFail()"></script>
 <script>
 const T=THREE,c=document.getElementById('c');
-const R=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});R.setPixelRatio(Math.min(devicePixelRatio,1.25));
+const R=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});R.setPixelRatio(Math.min(devicePixelRatio,1.5));
 R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.shadowMap.autoUpdate=false;R.outputEncoding=T.sRGBEncoding;
 R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.05;c.appendChild(R.domElement);
-const S=new T.Scene();S.background=new T.Color(0x1b1a1e);
+const S=new T.Scene();{const bg=document.createElement('canvas');bg.width=4;bg.height=512;const bq=bg.getContext('2d'),gr=bq.createLinearGradient(0,0,0,512);gr.addColorStop(0,'#090e15');gr.addColorStop(.5,'#16222f');gr.addColorStop(1,'#0b1119');bq.fillStyle=gr;bq.fillRect(0,0,4,512);const bt=new T.CanvasTexture(bg);bt.encoding=T.sRGBEncoding;S.background=bt} // upor theke niche gaadho-halka-gaadho gradient akash
+
 const cam=new T.PerspectiveCamera(40,1,.1,500);
 {const pm=new T.PMREMGenerator(R),es=new T.Scene();
 es.add(new T.Mesh(new T.SphereGeometry(40,16,12),new T.MeshBasicMaterial({color:0x6c7078,side:T.BackSide})));
@@ -92,7 +93,16 @@ const A=(m,p,par=G)=>{m.castShadow=m.receiveShadow=true;if(p)m.position.set(...p
 const box=(w,h,d,mt,p,par)=>A(new T.Mesh(new T.BoxGeometry(w,h,d),mt),p,par);
 const cyl=(r,h,mt,p,x,par)=>{const m=new T.Mesh(new T.CylinderGeometry(r,r,h,20),mt);if(x)m.rotation.z=Math.PI/2;return A(m,p,par)};
 // desk + empty breadboard
-const desk=new T.Mesh(new T.PlaneGeometry(400,400),new T.MeshLambertMaterial({color:0x3a3941}));desk.rotation.x=-Math.PI/2;desk.position.y=-1.6;desk.receiveShadow=true;S.add(desk);
+const desk=new T.Mesh(new T.PlaneGeometry(1600,1600),new T.MeshStandardMaterial({map:(()=>{ // workbench mat: slate-blue felt + sukkho grid (professional dekhte)
+const N=1024,cv=document.createElement('canvas');cv.width=cv.height=N;const q=cv.getContext('2d'),u=N/20; // ekta tile = 20 unit
+q.fillStyle='#0f1a26';q.fillRect(0,0,N,N); // base: gaadho slate blue
+for(let i=0;i<9000;i++){q.fillStyle=i%2?'rgba(255,255,255,.035)':'rgba(0,0,0,.05)';q.fillRect(Math.random()*N,Math.random()*N,2,2)} // felt er moto halka dana
+q.lineWidth=1;q.strokeStyle='rgba(120,185,230,.11)';q.beginPath();for(let i=0;i<=20;i++){q.moveTo(i*u,0);q.lineTo(i*u,N);q.moveTo(0,i*u);q.lineTo(N,i*u)}q.stroke(); // 1 unit er mishti grid
+q.lineWidth=2;q.strokeStyle='rgba(110,200,245,.26)';q.beginPath();for(let i=0;i<=20;i+=5){q.moveTo(i*u,0);q.lineTo(i*u,N);q.moveTo(0,i*u);q.lineTo(N,i*u)}q.stroke(); // 5 unit por por mota grid
+const t=new T.CanvasTexture(cv);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(80,80);t.encoding=T.sRGBEncoding;t.anisotropy=R.capabilities.getMaxAnisotropy();return t})(),roughness:.93,metalness:0}));
+desk.rotation.x=-Math.PI/2;desk.position.y=-1.6;desk.receiveShadow=true;S.add(desk);
+{const gc=document.createElement('canvas');gc.width=gc.height=256;const gq=gc.getContext('2d'),gg=gq.createRadialGradient(128,128,0,128,128,128);gg.addColorStop(0,'rgba(120,200,255,.20)');gg.addColorStop(.6,'rgba(80,150,220,.07)');gg.addColorStop(1,'rgba(60,120,200,0)');gq.fillStyle=gg;gq.fillRect(0,0,256,256);const gl=new T.Mesh(new T.PlaneGeometry(260,260),new T.MeshBasicMaterial({map:new T.CanvasTexture(gc),transparent:true,depthWrite:false,blending:T.AdditiveBlending}));gl.rotation.x=-Math.PI/2;gl.position.y=-1.58;S.add(gl);window.__glow=gl} // kaaj er jaygay halka nil alo (spotlight)
+
 const holes=[];
 // wires
 function killG(g){g.children.slice().forEach(c=>{c.traverse(o=>{if(o.geometry)o.geometry.dispose()});g.remove(c)})}
@@ -170,41 +180,84 @@ box(2.2,1,2.8,M(0xb9bec4,.3,1),[-9.6,top+.5,0],g);box(1.6,.4,1.6,M(0x151515,.5),
 [-4,4].forEach(z=>{box(1.4,.8,1.4,M(0x1a1a1a,.5),[-7.2,top+.4,z],g);cyl(.4,.4,M(0xdddddd,.4),[-7.2,top+.95,z],0,g)});
 const lm=new T.MeshStandardMaterial({color:0x1a2a55,emissive:0x2a60ff,emissiveIntensity:0});box(.9,.4,.6,lm,[-2.6,top+.2,3.8],g);
 box(.9,.4,.6,new T.MeshStandardMaterial({color:0x551a1a,emissive:0xff2a2a,emissiveIntensity:.8}),[-2.6,top+.2,-3.8],g);cp.ap=a=>lm.emissiveIntensity=a*2},
-uno(g,cp){cp.vo=5;const y0=-1.6,pt=y0+.6,Pb=(w,h,d,c,x,z,r,m)=>box(w,h,d,M(c,r||.6,m||0),[x,pt+h/2,z],g);
-box(27,.6,21,M(0x0b7f86,.35),[0,y0+.3,0],g);
-{const cv=document.createElement('canvas');cv.width=1080;cv.height=840;const q=cv.getContext('2d'),X=x=>(x+13.5)*40,Z=z=>(z+10.5)*40;
-q.fillStyle='#0b7f86';q.fillRect(0,0,1080,840);q.strokeStyle=q.fillStyle='#e9f4f4';q.lineWidth=3;q.strokeRect(6,6,1068,828);
-[[-2,-9.2,10],[8.1,-9.2,8],[.5,9.2,8],[8.1,9.2,6]].forEach(([cx,z,n])=>q.strokeRect(X(cx-n/2)-3,Z(z-.5)-3,n*40+6,46));
-q.font='bold 17px system-ui,sans-serif';q.textAlign='center';const row=(a,x0,z)=>a.forEach((t,i)=>q.fillText(t,X(x0+i),Z(z)));
-row(['SCL','SDA','AREF','GND','13','12','~11','~10','~9','8'],-6.5,-7.9);row(['7','~6','~5','4','~3','2','TX1','RX0'],4.6,-7.9);
-row(['IOREF','RESET','3V3','5V','GND','GND','VIN'],-2,7.9);row(['A0','A1','A2','A3','A4','A5'],5.6,7.9);
-q.font='bold 21px system-ui,sans-serif';q.fillText('DIGITAL (PWM= ~)',X(3.5),Z(-7.1));q.fillText('POWER',X(.5),Z(7.1));q.fillText('ANALOG IN',X(8.1),Z(7.1));
-q.font='bold 16px system-ui,sans-serif';[['L',4],['TX',5.4],['RX',6.8],['ON',8.2]].forEach(([t,x])=>q.fillText(t,X(x),Z(-4.7)));
-q.lineWidth=7;[-1.15,1.15].forEach(d=>{q.beginPath();q.arc(X(-5.5+d),Z(1),38,0,7);q.stroke()});
-q.font='bold 44px system-ui,sans-serif';q.fillText('−',X(-6.65),Z(1)+15);q.fillText('+',X(-4.35),Z(1)+15);q.font='bold 34px system-ui,sans-serif';q.fillText('ARDUINO',X(-5.5),Z(3.5));
-[[-8,9.5],[-7.5,-9.5],[12.5,7.5],[12.5,-3.5]].forEach(([x,z])=>{q.fillStyle='#d4a63a';q.beginPath();q.arc(X(x),Z(z),36,0,7);q.fill();q.fillStyle='#161616';q.beginPath();q.arc(X(x),Z(z),22,0,7);q.fill()});
-const tx=new T.CanvasTexture(cv);tx.encoding=T.sRGBEncoding;tx.anisotropy=4;const pl=new T.Mesh(new T.PlaneGeometry(27,21),new T.MeshStandardMaterial({map:tx,roughness:.35}));pl.rotation.x=-Math.PI/2;pl.position.y=pt+.004;g.add(pl)}
-// USB-B, DC jack, reset
-Pb(6.3,4.3,4.7,0xc7ccd2,-11.2,-4.5,.25,1);box(.08,2.6,3.5,M(0x0c0c0c),[-14.36,pt+2.2,-4.5],g);box(.1,.4,2.6,M(0xd8d8d8,.3,1),[-14.34,pt+2.2,-4.5],g);
-Pb(6.5,4.4,5.3,0x141414,-11,5.5,.5);cyl(1.5,.12,M(0x050505),[-14.25,pt+2.3,5.5],1,g);cyl(.3,.14,gold,[-14.27,pt+2.3,5.5],1,g);
-Pb(1.9,.9,1.9,0xb8bcc2,-11.4,-8.2,.3,1);cyl(.65,.6,M(0xd9342a,.35),[-11.4,pt+1.2,-8.2],0,g);
-// small ICs, crystal, regulator, caps
-Pb(2.3,.45,2.3,0x151515,-5.5,-3.5,.4);Pb(3.1,.9,1.2,0xc9ccd1,-2.4,-4.5,.25,1);Pb(1.9,.5,.9,0xb08a3a,-7.8,-1.2,.5);
-Pb(2.6,.75,1.4,0x161616,-5.8,5.5,.5);[[-3.2,6.4],[-1.2,6.4]].forEach(([x,z])=>{cyl(.9,.9,M(0x1b1b1b,.5),[x,pt+.45,z],0,g);cyl(.88,.12,M(0xc6cbd1,.3,1),[x,pt+.96,z],0,g)});
-// ATmega328P in socket
-Pb(14.4,1,3.8,0x141414,4.5,2.6);box(13.7,1.1,3,M(0x0c0c0e,.25),[4.5,pt+1.55,2.6],g);cyl(.18,.03,M(0x444444),[-1.8,pt+2.12,3.7],0,g);
-const cl=lbl(9,2.2,'#0c0c0e','#bdbdbd','ATMEGA328P','PU 1245',34);cl.position.set(5.3,pt+2.11,2.6);g.add(cl);
-{const lg=new T.InstancedMesh(new T.BoxGeometry(.2,.35,.55),metal,28),d=new T.Object3D();for(let i=0;i<14;i++)[-1,1].forEach((s,j)=>{d.position.set(-2+i,pt+1.2,2.6+s*1.75);d.updateMatrix();lg.setMatrixAt(i*2+j,d.matrix)});g.add(lg);
-const sm=new T.InstancedMesh(new T.BoxGeometry(.6,.28,.35),M(0xa89572,.6),18),sp=[[-1,-3],[.2,-3.2],[1.4,-2.7],[2.6,-3.4],[3.8,-2.5],[5,-3.1],[6.2,-2.6],[7.4,-3.3],[8.6,-2.8],[9.8,-3.2],[0,5.8],[1.2,6.3],[2.6,5.9],[4,6.4],[5.4,5.8],[6.8,6.2],[8.2,6],[9.6,6.5]];sp.forEach((p,i)=>{d.position.set(p[0],pt+.14,p[1]);d.updateMatrix();sm.setMatrixAt(i,d.matrix)});g.add(sm);
-// headers with socket holes
-const hd=[[-2,-9.2,10],[8.1,-9.2,8],[.5,9.2,8],[8.1,9.2,6]],hp=[];hd.forEach(([cx,z,n])=>{Pb(n,2.4,1,0x141414,cx,z);for(let i=0;i<n;i++)hp.push([cx-(n-1)/2+i,z])});
-const hm=new T.InstancedMesh(new T.BoxGeometry(.5,.03,.5),M(0x030303,.9),hp.length);hp.forEach((p,i)=>{d.position.set(p[0],pt+2.41,p[1]);d.updateMatrix();hm.setMatrixAt(i,d.matrix)});g.add(hm)}
-// ICSP header
-Pb(2.2,.9,3.2,0x141414,12,0);for(let i=0;i<6;i++)box(.3,.6,.3,gold,[11.5+(i%2),pt+1.2,-1+Math.floor(i/2)],g);
-// status LEDs: L (animated), TX, RX, ON
-const lm=new T.MeshStandardMaterial({color:0x5a3a10,emissive:0xff9a1a,emissiveIntensity:0});box(.9,.4,.6,lm,[4,pt+.2,-5.6],g);
-box(.9,.4,.6,new T.MeshStandardMaterial({color:0x5a3a10,emissive:0xff9a1a,emissiveIntensity:.4}),[5.4,pt+.2,-5.6],g);box(.9,.4,.6,new T.MeshStandardMaterial({color:0x5a3a10,emissive:0xff9a1a,emissiveIntensity:.4}),[6.8,pt+.2,-5.6],g);
-box(.9,.4,.6,new T.MeshStandardMaterial({color:0x1a5a2a,emissive:0x22ff55,emissiveIntensity:1}),[8.2,pt+.2,-5.6],g);cp.ap=a=>lm.emissiveIntensity=a*2},
+
+uno(g,cp){cp.vo=5;let hd; // Arduino Uno R3: bhoy-sathe real clone board er moto dekhte (blue PCB)
+const y0=-1.6,pt=y0+.6; // y0 = board er tola, pt = PCB er upor-er tal (component gulo ekhane boshe)
+const Pb=(w,h,d,c,x,z,r,m)=>box(w,h,d,M(c,r||.6,m||0),[x,pt+h/2,z],g); // Pb(): PCB er upor ekta box component boshay
+const pcbM=new T.MeshPhysicalMaterial({color:0x082a63,roughness:.45,metalness:0,clearcoat:.2,clearcoatRoughness:.4}); // glossy solder-mask (chokchoke blue)
+box(27,.6,21,pcbM,[0,y0+.3,0],g); // 27x21 PCB plate
+{ // ---- PCB er upor er texture (trace, via, silkscreen likhon) ----
+const U=60,cv=document.createElement('canvas');cv.width=27*U;cv.height=21*U;const q=cv.getContext('2d'),X=x=>(x+13.5)*U,Z=z=>(z+10.5)*U; // U = 1 unit = 60 pixel (sharp text er jonno), X/Z = world → pixel
+q.fillStyle='#082a63';q.fillRect(0,0,cv.width,cv.height); // PCB er basic blue rong (gaadho royal blue)
+let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647; // seed deya random: protibar ek-i pattern (jhilmil na kore)
+q.strokeStyle='rgba(40,100,190,.5)';q.lineCap='round'; // trace er rong: halka blue
+for(let i=0;i<160;i++){let x=rnd()*cv.width,y=rnd()*cv.height;q.lineWidth=2+rnd()*4;q.beginPath();q.moveTo(x,y);for(let j=0;j<3;j++){if(rnd()<.5)x+=(rnd()-.5)*260;else y+=(rnd()-.5)*260;q.lineTo(x,y)}q.stroke()} // 160 ta copper trace (sidhe/koner line)
+q.fillStyle='rgba(215,175,75,.85)';for(let i=0;i<140;i++){q.beginPath();q.arc(rnd()*cv.width,rnd()*cv.height,4.5,0,7);q.fill()} // sonali via/pad dot
+q.strokeStyle=q.fillStyle='#f3f7fc';q.lineWidth=4;q.strokeRect(8,8,cv.width-16,cv.height-16); // silkscreen: board er shada border
+hd=[[-2,-9.2,10],[8.1,-9.2,8],[.5,9.2,8],[8.1,9.2,6]]; // 4 ta header: [x-kendro, z, pin sonkha]
+hd.forEach(([cx,z,n])=>q.strokeRect(X(cx-n/2)-5,Z(z-.5)-5,n*U+10,U+10)); // header er chardike shada box
+q.font='bold 24px system-ui,sans-serif';q.textAlign='center'; // pin naam er font
+const row=(a,x0,z)=>a.forEach((t,i)=>q.fillText(t,X(x0+i),Z(z))); // row(): ek line pin naam likhe
+row(['SCL','SDA','AREF','GND','13','12','~11','~10','~9','8'],-6.5,-7.7);row(['7','~6','~5','4','~3','2','TX1','RX0'],4.6,-7.7); // upor er digital header er naam
+row(['IOREF','RESET','3V3','5V','GND','GND','VIN'],-2,7.7);row(['A0','A1','A2','A3','A4','A5'],5.6,7.7); // niche power + analog header er naam
+q.font='bold 30px system-ui,sans-serif';q.fillText('DIGITAL (PWM= ~)',X(3.5),Z(-6.8));q.fillText('POWER',X(.5),Z(6.8));q.fillText('ANALOG IN',X(8.1),Z(6.8)); // section title
+q.font='bold 22px system-ui,sans-serif';[['L',4],['TX',5.4],['RX',6.8],['ON',8.2]].forEach(([t,x])=>q.fillText(t,X(x),Z(-4.5))); // 4 LED er label
+q.lineWidth=11;[-1.15,1.15].forEach(d=>{q.beginPath();q.arc(X(-5.5+d),Z(1),58,0,7);q.stroke()}); // Arduino infinity logo: dui ta bolloy
+q.font='bold 66px system-ui,sans-serif';q.fillText('−',X(-6.65),Z(1)+22);q.fillText('+',X(-4.35),Z(1)+22); // logo er bhitore − ar +
+q.font='bold 50px system-ui,sans-serif';q.fillText('ARDUINO',X(-5.5),Z(3.4)); // brand naam
+q.lineWidth=6;q.beginPath();q.roundRect?q.roundRect(X(-3.2),Z(-2.2),U*3.6,U*1.7,26):q.rect(X(-3.2),Z(-2.2),U*3.6,U*1.7);q.stroke();q.font='bold 64px system-ui,sans-serif';q.fillText('UNO',X(-1.4),Z(-.9)); // "UNO" likha rounded box
+q.lineWidth=4;q.strokeRect(X(10.85),Z(-1.9),U*2.3,U*3.8);q.font='bold 20px system-ui,sans-serif';q.fillText('ICSP',X(12),Z(2.6)); // dan er ICSP header er box + naam
+q.strokeRect(X(-8.4),Z(.1),U*1.8,U*3.4);q.fillText('ICSP',X(-7.5),Z(4.2)); // USB er pashe 2nd ICSP (16U2 er)
+q.fillText('RESET',X(-11.4),Z(-9.5)); // reset button er label
+[[-8,9.5],[-7.5,-9.5],[12.5,7.5],[12.5,-3.5]].forEach(([x,z])=>{q.fillStyle='#d9ae45';q.beginPath();q.arc(X(x),Z(z),52,0,7);q.fill();q.fillStyle='#0c1730';q.beginPath();q.arc(X(x),Z(z),32,0,7);q.fill()}); // 4 ta mounting hole: sonali ring + bhitore gaadho
+const tx=new T.CanvasTexture(cv);tx.encoding=T.sRGBEncoding;tx.anisotropy=R.capabilities.getMaxAnisotropy();
+const pl=new T.Mesh(new T.PlaneGeometry(27,21),new T.MeshPhysicalMaterial({map:tx,roughness:.5,clearcoat:.2,clearcoatRoughness:.4}));pl.rotation.x=-Math.PI/2;pl.position.y=pt+.004;g.add(pl)} // texture ke PCB er upor boshai
+// ---- USB-B (rupali metal) ----
+Pb(6.3,4.3,4.7,0xc9ced4,-11.2,-4.5,.22,1); // USB er rupali shield
+box(.08,2.6,3.5,M(0x0a0a0a),[-14.36,pt+2.2,-4.5],g); // USB er bhitore kalo gartho
+box(.1,.4,2.6,M(0xd8d8d8,.3,1),[-14.34,pt+2.2,-4.5],g); // bhitore metal jibh (tongue)
+[-1.5,0,1.5].forEach(z=>box(6.4,.06,.12,M(0x8f959d,.3,1),[-11.2,pt+4.34,-4.5+z],g)); // shield er upor-er seam line
+// ---- DC barrel jack (kalo) ----
+Pb(6.5,4.4,5.3,0x151515,-11,5.5,.45); // kalo plastic body
+cyl(1.5,.12,M(0x030303),[-14.25,pt+2.3,5.5],1,g); // gol gartho
+cyl(.32,.5,metal,[-14.1,pt+2.3,5.5],1,g); // bhitore er dhatur pin
+// ---- reset button ----
+Pb(1.9,.9,1.9,0xb9bec5,-11.4,-8.2,.25,1); // rupali base
+cyl(.65,.6,M(0xd9342a,.3),[-11.4,pt+1.2,-8.2],0,g); // lal tip
+// ---- ATmega16U2 (USB chip) + pin ----
+Pb(2.3,.45,2.3,0x141414,-5.5,-3.5,.35); // ceramic/black IC body
+for(let i=0;i<4;i++){const a=i*Math.PI/2,s=Math.sin(a),c=Math.cos(a);box(Math.abs(c)?.12:2.4,.12,Math.abs(c)?2.4:.12,metal,[-5.5+c*1.25,pt+.1,-3.5+s*1.25],g)} // IC er chardike pin
+// ---- 16MHz crystal (rupali oval) ----
+{const cr=new T.Mesh(new T.CylinderGeometry(.6,.6,.95,28),M(0xcfd3d9,.2,1));cr.scale.x=2.6;cr.position.set(-2.3,pt+.48,-4.5);g.add(cr);const ct=new T.Mesh(new T.CylinderGeometry(.5,.5,.06,28),M(0x9aa0a8,.3,1));ct.scale.x=2.6;ct.position.set(-2.3,pt+.97,-4.5);g.add(ct)} // oval crystal + upor er plate
+Pb(1.9,.5,.9,0xb08a3a,-7.8,-1.2,.5); // ceramic resonator/cap (tan)
+// ---- voltage regulator + 2 electrolytic cap ----
+Pb(2.6,.75,1.4,0x161616,-5.8,5.5,.5);box(1.4,.18,.6,metal,[-5.8,pt+.55,5.0],g); // SOT-223 regulator + tab
+[[-3.2,6.4],[-1.2,6.4]].forEach(([x,z])=>{cyl(.9,.9,M(0x1d1d20,.45),[x,pt+.45,z],0,g);cyl(.88,.12,M(0xc6cbd1,.25,1),[x,pt+.96,z],0,g);box(.16,.85,.5,M(0xe8e8e8,.5),[x-.78,pt+.45,z],g)}) // electrolytic cap: kalo can + rupali dhakkon + shada stripe
+// ---- ATmega328P (DIP-28 socket e) ----
+Pb(14.4,1,3.8,0x141414,4.5,2.6); // socket
+box(13.7,1.1,3,M(0x0c0c0e,.22),[4.5,pt+1.55,2.6],g); // chip body
+cyl(.2,.03,M(0x555555),[-1.8,pt+2.12,3.7],0,g); // pin-1 er bindu
+const cl=lbl(9,2.2,'#0c0c0e','#bdbdbd','ATMEGA328P','PU 1245',34);cl.position.set(5.3,pt+2.11,2.6);g.add(cl); // chip er lekha
+{const lg=new T.InstancedMesh(new T.BoxGeometry(.2,.35,.55),metal,28),d=new T.Object3D();for(let i=0;i<14;i++)[-1,1].forEach((s,j)=>{d.position.set(-2+i,pt+1.2,2.6+s*1.75);d.updateMatrix();lg.setMatrixAt(i*2+j,d.matrix)});g.add(lg); // 28 ta chip leg (dui pashe 14+14)
+// ---- chhoto SMD resistor/capacitor (random jaygay, boro component er upor porbe na) ----
+const bigs=[[-14.5,-7.8,-7.2,-1.8],[-14.5,-7.5,2.6,8.4],[-2.8,11.6,.7,4.5],[-3.2,-.2,-5.6,-3.4],[-7,-4,-4.8,-2.2],[-7,-4.4,4.6,6.4],[-4.2,-.1,5.4,7.4],[-1.5,13.5,-10,-8.2],[-3.5,12.5,8.2,10],[-9,-6.5,-9.5,-6.8],[-9.2,-6,.1,3.7],[10.6,13.4,-2,2],[3.2,9.6,-6.2,-5],[-9,-6,-2,-.3]]; // jegulo-te chhoto jinis boshbe na emon jayga
+const rs=new T.InstancedMesh(new T.BoxGeometry(.7,.3,.4),M(0x222224,.5),44),cs=new T.InstancedMesh(new T.BoxGeometry(.7,.3,.4),M(0xb08d52,.5),30);let ri=0,ci=0,sd=11;const rn=()=>(sd=(sd*16807)%2147483647)/2147483647; // resistor (kalo) + capacitor (tan)
+for(let t=0;t<400&&(ri<44||ci<30);t++){const x=-13+rn()*26,z=-8.2+rn()*16.4;if(bigs.some(b=>x>b[0]&&x<b[1]&&z>b[2]&&z<b[3]))continue;d.position.set(x,pt+.15,z);d.rotation.y=rn()<.5?0:Math.PI/2;d.updateMatrix();if(rn()<.6&&ri<44)rs.setMatrixAt(ri++,d.matrix);else if(ci<30)cs.setMatrixAt(ci++,d.matrix);else if(ri<44)rs.setMatrixAt(ri++,d.matrix)} // random jayga bachhai kore boshai
+rs.count=ri;cs.count=ci;g.add(rs);g.add(cs);
+d.rotation.y=0;
+// ---- header: kalo plastic + socket gartho ----
+const hp=[];hd.forEach(([cx,z,n])=>{Pb(n,2.4,1,0x141414,cx,z);for(let i=0;i<n;i++)hp.push([cx-(n-1)/2+i,z])}); // 4 ta header body + proti pin er jayga
+const hm=new T.InstancedMesh(new T.BoxGeometry(.5,.03,.5),M(0x020202,.9),hp.length);hp.forEach((p,i)=>{d.position.set(p[0],pt+2.41,p[1]);d.updateMatrix();hm.setMatrixAt(i,d.matrix)});g.add(hm)} // proti pin e kalo gartho
+// ---- ICSP header gulo (2x3 sonali pin) ----
+Pb(2.2,.9,3.2,0x141414,12,0);for(let i=0;i<6;i++)box(.3,.6,.3,gold,[11.5+(i%2),pt+1.2,-1+Math.floor(i/2)],g); // dan er ICSP (328P er)
+Pb(1.6,.9,2.4,0x141414,-7.5,1.8);for(let i=0;i<6;i++)box(.3,.6,.3,gold,[-7.95+(i%2)*.9,pt+1.2,.8+Math.floor(i/2)],g); // USB er pashe ICSP (16U2 er)
+// ---- status LED: L (jolbe-nibbe), TX, RX, ON ----
+const lm=new T.MeshStandardMaterial({color:0x5a3a10,emissive:0xff9a1a,emissiveIntensity:0}); // L LED (pin 13 er sathe ghole)
+box(.9,.4,.6,lm,[4,pt+.2,-5.6],g);
+box(.9,.4,.6,new T.MeshStandardMaterial({color:0x5a3a10,emissive:0xff9a1a,emissiveIntensity:.4}),[5.4,pt+.2,-5.6],g); // TX (halka komola)
+box(.9,.4,.6,new T.MeshStandardMaterial({color:0x5a3a10,emissive:0xff9a1a,emissiveIntensity:.4}),[6.8,pt+.2,-5.6],g); // RX (halka komola)
+box(.9,.4,.6,new T.MeshStandardMaterial({color:0x1a5a2a,emissive:0x22ff55,emissiveIntensity:1}),[8.2,pt+.2,-5.6],g); // ON (sobuj, sob somoy jole)
+cp.ap=a=>lm.emissiveIntensity=a*2}, // L LED er ujjolota circuit theke asha value (a) onujayi
 esp(g,cp){cp.vo=3.3;const yp=2.1,top=yp+.18,gm=M(0xd4a63a,.3,1);
 box(20,.35,11,M(0x16161c,.4),[0,yp,0],g);[-5,5].forEach(z=>box(19,.9,.9,M(0x161616,.6),[0,1.45,z],g));
 {const cv=document.createElement('canvas');cv.width=1000;cv.height=550;const q=cv.getContext('2d'),X=x=>(x+10)*50,Z=z=>(z+5.5)*50;
@@ -247,7 +300,7 @@ function select(cp){const pv=sel;if(pv&&pv!==cp&&pv.type=='jmp')hiW(pv,0);sel=cp
 function _sim(){const bs=comps.filter(k=>k.type=='uno'||k.type=='esp'),bats=comps.filter(k=>k.type=='bat'),bat=bats.length+bs.length,rs=comps.filter(k=>k.type=='res'),res=rs.length,leds=comps.filter(k=>k.type=='led'),ctl=comps.filter(k=>k.type=='btn'||k.type=='sw'),cs=comps.filter(k=>k.type=='cap');
 const V=Math.max(0,...bats.map(k=>k.v),...bs.filter(k=>bout(k)).map(k=>k.vo)),Rt=rs.reduce((s,k)=>s+k.v,0),C=Math.max(0,...cs.map(k=>k.v)),live=bat&&res&&ctl.every(k=>k.on);tau=Rt*C;
 leds.forEach(k=>{k.I=live?(V-k.vf)/Rt:0;k.t=k.I>.0002?clamp(k.I/.015,.06,1.3):0});ctl.forEach(k=>k.t=k.on?1:0);bs.forEach(k=>k.t=bout(k)?1:0);
-stEl.textContent=mode==1?'Jumper: tap the first hole':mode==2?'Jumper: now tap the end hole':!comps.length?'Empty workspace. Tap + Add, then pick a Breadboard to start.':!bat?'Add a battery, Arduino or ESP32. The circuit needs a power source.':!leds.length?'Add an LED.':!res?'Without a resistor the LED will burn out. Add a resistor.':!ctl.every(k=>k.on)?'Turn the button or switch on.':(leds[0].I<=.0002?'Voltage too low, the LED will not light':'Current ≈ '+(leds[0].I*1000).toFixed(1)+' mA'+(leds[0].I>.03?'. Too high, use a larger resistor':'')+(tau?', RC = '+(tau*1000).toPrecision(2)+' ms':''));inv()}
+stEl.textContent=mode==1?'Jumper: tap the first hole':mode==2?'Jumper: now tap the end hole':!comps.length?'Empty workspace. Tap + Add to place parts. A breadboard is optional — wires can connect part pins directly.':!bat?'Add a battery, Arduino or ESP32. The circuit needs a power source.':!leds.length?'Add an LED.':!res?'Without a resistor the LED will burn out. Add a resistor.':!ctl.every(k=>k.on)?'Turn the button or switch on.':(leds[0].I<=.0002?'Voltage too low, the LED will not light':'Current ≈ '+(leds[0].I*1000).toFixed(1)+' mA'+(leds[0].I>.03?'. Too high, use a larger resistor':'')+(tau?', RC = '+(tau*1000).toPrecision(2)+' ms':''));inv()}
 function add(key){if(key=='jmp'){mode=1;hole1=null;select(null);return sim()}
 const[type,v]=key.split(':'),s=SP[type],n=comps.filter(k=>k.type==type).length,g=new T.Group(),cp={type,g,id:++ids,vin:{},out:{},pm:{},t:0,a:0,on:false,ap:null};
 cp.v=type=='led'?v:v==null?DV[type]:type=='cap'?+v*1e-6:+v;g.userData.c=cp;B[type](g,cp,v);if(cp.setV)cp.setV(cp.v);let x=s.def[0]+(s.free||s.z0?0:(n%5)*2),z=s.def[1]+(type=='mini'?n*19:type=='bbf'?n*26:0);g.position.set(type=='mini'?x:Math.min(x,13.5),0,z);G.add(g);comps.push(cp);placeHoles(cp);rewireAll();select(cp);sh();sim();ensureVis(cp);commit()}
@@ -257,7 +310,7 @@ const ch=document.getElementById('ch');parts.forEach(([k,l])=>{const b=document.
 let run=false,ids=0;
 const hk=(x,z)=>{for(const h of holes)if(Math.abs(h[0]-x)<.3&&Math.abs(h[1]-z)<.3)return h[2]||(Math.abs(z)>8?'r'+z:(z<0?'t':'b')+x);return null};
 const EP=[[['5V','CMD','SD3','SD2','D13','GND','D12','D14','D27','D26','D25','D33','D32','D35','D34','VN','VP','EN','3V3'],-5],[['CLK','SD0','SD1','D15','D2','D0','D4','D16','D17','D5','D18','D19','GND','D21','RX0','TX0','D22','D23','GND'],5]];
-function bports(cp){const p=cp.g.position,o=[];if(cp.type=='bat'&&cp.id>=0){o.push({n:'+',x:p.x+9.9,y:1.2,z:p.z-2.6,key:'bt'+cp.id+'p'},{n:'−',x:p.x+9.9,y:1.2,z:p.z+2.6,key:'bt'+cp.id+'n'});return o}if(cp.type!='uno')return o;
+function bports(cp){const p=cp.g.position,o=[];if(cp.type=='bat'&&cp.id>=0){o.push({n:'+',x:p.x+9.9,y:1.2,z:p.z-2.6,key:'bt'+cp.id+'p'},{n:'−',x:p.x+9.9,y:1.2,z:p.z+2.6,key:'bt'+cp.id+'n'});return o}if(cp.type!='uno'){if(cp.id>=0&&!cp.dead&&TO[cp.type])TO[cp.type].forEach(([dx,dz],i)=>{const q=tp(cp,dx,dz);o.push({n:'p'+i,x:q[0],y:1.6,z:q[1],key:pkKey(cp,dx,dz)})});return o} // Uno/battery chhara onno part er proti pin ekta wire-port (breadboard chhara-o wire lagano jay)
 const L=(a,x0,z)=>a.forEach((t,i)=>{if(t)o.push({n:t,x:p.x+x0+i,y:1.4,z:p.z+z,key:'u'+cp.id+'_'+o.length})});
 L(['SCL','SDA','AREF','GND','13','12','11','10','9','8'],-6.5,-9.2);L(['7','6','5','4','3','2','TX1','RX0'],4.6,-9.2);L(['','IOREF','RESET','3V3','5V','GND','GND','VIN'],-3,9.2);L(['A0','A1','A2','A3','A4','A5'],5.6,9.2);return o}
 function pins(k){const p=k.g.position;if(k.type=='uno')return bports(k);return EP.flatMap(([a,z])=>a.map((n,i)=>({n,key:H(k,i-9,z)})))}
@@ -267,6 +320,7 @@ for(let r=c+1;r<N;r++){const f=A[r][c]/A[c][c];if(f)for(let k=c;k<=N;k++)A[r][k]
 const x=new Array(N);for(let r=N-1;r>=0;r--){let s=A[r][N];for(let k=r+1;k<N;k++)s-=A[r][k]*x[k];x[r]=s/A[r][r]}return x}
 function solve(){const U=new Map(),F=k=>{if(!U.has(k))U.set(k,k);let r=k;while(U.get(r)!==r)r=U.get(r);U.set(k,r);return r},J=(a,b)=>{if(a&&b)U.set(F(a),F(b))};
 const R=[],D=[];let V=[];
+comps.forEach(k=>{if(k.id>=0&&TO[k.type])TO[k.type].forEach(([dx,dz])=>{const ok=pkKey(k,dx,dz),hh=hk(...tp(k,dx,dz));if(hh&&wiredKey(ok))J(ok,hh)})}); // pin hole e boshe gele nijer key + hole key ek line e jora
 comps.forEach(k=>{const x=k.g.position.x,z=k.g.position.z,t=k.type;
 if(k.dead){k.pkeys=null;k.pk=null;return}if(t=='jmp')J(k.a,k.b);else if(SENS[t])modStamp(k,R,D,V,J);else if(t=='res')R.push({a:H(k,-3,0),b:H(k,3,0),r:k.v,k});else if(t=='led')D.push({a:H(k,-.5,0),c:H(k,.5,0),vf:k.vf,g:.05,k});else if(t=='dio')D.push({a:H(k,-2,0),c:H(k,2,0),vf:.7,g:1,k});else if(t=='buz')D.push({a:H(k,-1.5,0),c:H(k,1.5,0),vf:0,g:1/150,k});
 else if(t=='btn'){const a=H(k,-1,-2),b=H(k,1,-2),c=H(k,-1,2),d=H(k,1,2);J(a,b);J(c,d);if(k.on)J(a,c)}
@@ -295,7 +349,7 @@ let C=0;comps.forEach(k=>{if(k.type=='cap'){const a=H(k,-.5,0),b=H(k,.5,0);if(a&
 return short?'Short circuit! Both battery terminals are connected directly.':capBad?'Capacitor is reversed! A real one could burst. Fix the + / − polarity.':buzz&&!lit?'🔔 Buzzer is sounding!':rev&&!lit?'Buzzer is reversed. Connect the + (long leg) to positive.':lit?'LED is on, current ≈ '+(fi*1000).toFixed(1)+' mA'+(burn?'. Too high, add a resistor!':'')+(tau?', RC = '+(tau*1000).toPrecision(2)+' ms':''):Vs.length?'The LED is off: the circuit is not complete. Check the polarity (long leg = +) and the resistor connection.':'No power source (battery, Arduino or ESP32) is connected to the circuit.'}
 function sim(){const bs=comps.filter(k=>k.type=='uno'||k.type=='esp'),leds=comps.filter(k=>k.type=='led'),ctl=comps.filter(k=>k.type=='btn'||k.type=='sw');
 if(prog&&(!run||!comps.includes(prog.k)))stopSketch();ctl.forEach(k=>k.t=k.on?1:0);bs.forEach(k=>k.t=run?(k.prog?(k.out[k.type=='uno'?13:2]||0):(bout(k)?1:0)):0);leds.forEach(k=>{k.t=0;k.I=0});comps.forEach(k=>{if(k.type=='buz')k.t=0});tau=0;if(!run)beep(0);
-let m=wmode?(wst?'Wire: now tap the end hole/pin (or drag to it)':'Wire: tap the first hole/pin'):!comps.length?'Empty workspace. Tap + Add, then pick a Breadboard to start.':!run?'Connect the parts with wires, then press Run ▶.':solve();
+let m=wmode?(wst?'Wire: now tap the end hole/pin (or drag to it)':'Wire: tap the first hole/pin'):!comps.length?'Empty workspace. Tap + Add to place parts. A breadboard is optional — wires can connect part pins directly.':!run?'Connect the parts with wires, then press Run ▶.':solve();
 const fl=run?comps.filter(k=>(TO[k.type]||[]).some(([dx,dz])=>!H(k,dx,dz))).length:0;if(fl)m='⚠ '+fl+' component(s) have pins that are not in a hole (red ring). '+m;stEl.textContent=m;inv()}
 const rb=document.createElement('button');rb.id='run';rb.textContent='Run ▶';rb.onclick=()=>{run=!run;rb.textContent=run?'Stop ■':'Run ▶';rb.style.background=run?'#c9352a':'';sim()};const tb=document.getElementById('tb'),WC=[RED,BLK,0xe8a21a,0x2b8de0,0x3bb54a,0x8a4fd0];tb.prepend(rb);
 let wmode=false,wst=null,wdrag=0,pv=null,wr=null,ac=null,osc=null;
@@ -324,12 +378,12 @@ const segd=(px,py,ax,ay,bx,by)=>{const dx=bx-ax,dy=by-ay,l=dx*dx+dy*dy;let t=l?(
 function pickWire(e){const r=el.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top,v=new T.Vector3();let best=null,bd=16;
 comps.forEach(k=>{if(k.type!='jmp'||!k.g.userData.pts)return;let pr=null;k.g.userData.pts.forEach(p=>{v.copy(p).project(cam);if(v.z>1){pr=null;return}const sx=(v.x+1)/2*r.width,sy=(1-v.y)/2*r.height;if(pr){const d=segd(px,py,pr[0],pr[1],sx,sy);if(d<bd){bd=d;best=k}}pr=[sx,sy]})});return best}
 function pickHandle(e){if(!sel||sel.type!='jmp')return 0;const r=el.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top,v=new T.Vector3();let bi=0,bd=28;hh.forEach((m,i)=>{if(!m.visible)return;v.copy(m.position).project(cam);const d=Math.hypot((v.x+1)/2*r.width-px,(1-v.y)/2*r.height-py);if(d<bd){bd=d;bi=i+1}});return bi}
-function pick(e){const w=pickWire(e);if(w)return w;ndc(e);const h=ray.intersectObjects(comps.map(k=>k.g),true)[0];if(!h)return null;let o=h.object;while(o&&!o.userData.c)o=o.parent;return o?o.userData.c:null}
+function pick(e){const w=pickWire(e);if(w)return w;ndc(e);const h=ray.intersectObjects(comps.map(k=>k.g),true)[0];if(!h)return null;window.__pt=0;let o=h.object;while(o&&!o.userData.c){if(o.userData.trk)window.__pt=1;o=o.parent}return o?o.userData.c:null}
 function snapPos(cp,v){const s=SP[cp.type];const d=s.p0?rot(cp,s.p0[0],s.p0[1]):[0,0];let x=s.mini?Math.floor(v.x)+.5:s.free?Math.round(v.x):Math.floor(v.x+d[0])+.5-d[0],z=s.z0?GZ(v.z):s.free?Math.round(v.z):Math.round(v.z+d[1])-d[1];
 if(!s.free){const L=s.cl||60;x=clamp(x,-L,L);z=clamp(z,-40,40)}else{x=clamp(x,-60,60);z=clamp(z,-45,45)}return[x,z]}
 function snap(cp,v){const q=snapPos(cp,v);cp.g.position.set(q[0],0,q[1]);placeHoles(cp)}
 // --- things that travel with a dragged part (wires on a board, parts on a board)
-const owns=(c,k)=>{if(!k)return false;if(c.type=='bat')return k=='bt'+c.id+'p'||k=='bt'+c.id+'n';if(c.type=='uno')return k.startsWith('u'+c.id+'_');if(c.type=='mini')return new RegExp('^m'+c.id+'[tb]').test(k);if(c.type=='bbf')return new RegExp('^f'+c.id+'[tbr]').test(k);return false};
+const owns=(c,k)=>{if(!k)return false;if(c.type=='bat')return k=='bt'+c.id+'p'||k=='bt'+c.id+'n';if(c.type=='uno')return k.startsWith('u'+c.id+'_');if(c.type=='mini')return new RegExp('^m'+c.id+'[tb]').test(k);if(c.type=='bbf')return new RegExp('^f'+c.id+'[tbr]').test(k);return k.startsWith('pk'+c.id+'_')};
 function shiftWire(w,c,dx,dz){let ch=0;['p1','p2'].forEach(n=>{const p=w[n];if(owns(c,p.key)){w[n]={x:p.x+dx,y:p.y,z:p.z+dz,key:p.key};ch=1}});if(ch)wBuild(w,1)}
 let dtgt=null,wbody=null,wd=null,dcar=null,fN=0,dm=null;
 function dragSetup(c){dcar={parts:[],wires:comps.filter(w=>w.type=='jmp')};if(c.type=='bbf'||c.type=='mini'){const hw=c.type=='bbf'?17.5:10.5,hz=c.type=='bbf'?11.5:8,bx0=c.g.position.x,bz0=c.g.position.z;comps.forEach(k=>{if(k===c||k.type=='jmp'||k.type=='bbf'||k.type=='mini'||k.type=='bat'||k.type=='uno'||k.type=='lfr')return;const s=SP[k.type];if(!s||s.free)return;const p=k.g.position;if(Math.abs(p.x-bx0)<=hw&&Math.abs(p.z-bz0)<=hz)dcar.parts.push(k)})}}
@@ -347,7 +401,7 @@ wd=null;hd=0;wBuild(w);if(ch)commit()}
 function wireBodyMove(e){const v=floor(e);if(!v||!wbody.v)return;const w=wbody.k;if(!wd)wd={cp:w,fresh:1,ends:[0,1].map(i=>{const o=w['p'+(i+1)];return{i,o,c:[o.x,o.z],t:[o.x,o.z],h:o}})};
 const dx=v.x-wbody.v.x,dz=v.z-wbody.v.z;wd.ends.forEach(n=>{const h=nearHole({x:n.o.x+dx,z:n.o.z+dz});n.h=h;n.t=h?[h.x,h.z]:[n.o.x+dx,n.o.z+dz]});inv()}
 const _od=e=>{el.setPointerCapture(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);down=[e.clientX,e.clientY];vt=vp=0;moved=0;fly=0;
-if(P.size==2){pd=pdist();drag=null;dtgt=null;wbody=null;endWd(1)}else if(!mode){const k=pick(e);if(k&&k.type=='jmp'){select(k);wbody={k,v:floor(e)}}else if(k&&(k.type=='bbf'||k.type=='mini')&&sel!==k)select(k);else if(k){drag=k;dtgt=null;select(k);dragSetup(k)}}};
+if(P.size==2){pd=pdist();drag=null;dtgt=null;wbody=null;endWd(1)}else if(!mode){const k=pick(e);if(k&&k.type=='jmp'){select(k);wbody={k,v:floor(e)}}else if(k&&(k.type=='bbf'||k.type=='mini')&&sel!==k)select(k);else if(k){if(window.__pt){select(k)}else{drag=k;dtgt=null;select(k);dragSetup(k)}}}};
 const _om=e=>{if(!P.has(e.pointerId))return;const o=P.get(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);
 if(Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)moved=1;
 if(drag){if(moved){const v=floor(e);if(v)dtgt=snapPos(drag,v);inv()}return}
@@ -463,7 +517,9 @@ const ab=document.createElement('button');ab.id='ab';ab.textContent='+ Add';ab.o
 const TO={res:[[-3,0],[3,0]],led:[[-.5,0],[.5,0]],dio:[[-2,0],[2,0]],buz:[[-1.5,0],[1.5,0]],cap:[[-.5,0],[.5,0]],sw:[[-1,0],[0,0],[1,0]],btn:[[-1,-2],[1,-2],[-1,2],[1,2]]};
 const rot=(k,dx,dz)=>{const r=k.rot||0,c=[1,0,-1,0][r],s=[0,1,0,-1][r];return[dx*c+dz*s,-dx*s+dz*c]};
 const tp=(k,dx,dz)=>{const o=rot(k,dx,dz);return[k.g.position.x+o[0],k.g.position.z+o[1]]};
-const H=(k,dx,dz)=>hk(...tp(k,dx,dz));
+const pkKey=(k,dx,dz)=>'pk'+k.id+'_'+dx+'_'+dz; // breadboard chhara pin er nijosso key
+const wiredKey=key=>{for(const c of comps)if(c.type=='jmp'&&(c.a===key||c.b===key))return key;return null}; // kono wire ei key te lagano ache?
+const H=(k,dx,dz)=>hk(...tp(k,dx,dz))||(k.id>=0?wiredKey(pkKey(k,dx,dz)):null); // pin hole e thakle hole er key; nahole wire lagano thakle nijer key
 [['res',-3,0],['led',-.5,0],['dio',-2,0],['buz',-1.5,0],['cap',-.5,0],['sw',-1,0],['btn',-1,-2],['ic',-1.5,-2],['esp',-9,-5]].forEach(([t,a,b])=>SP[t].p0=[a,b]);
 const rtb=document.createElement('button');rtb.id='rt';rtb.textContent='↻ Rotate';rtb.disabled=true;
 rtb.onclick=()=>{const s=sel&&SP[sel.type];if(!s||s.free)return;sel.rot=((sel.rot||0)+(s.z0?2:1))%4;sel.g.rotation.y=sel.rot*Math.PI/2;snap(sel,sel.g.position);select(sel);sh();sim();commit()};tb.appendChild(rtb);
@@ -685,7 +741,7 @@ const hg=new T.Group();hg.position.set(cx+.6+1.5,.2+9.2,bz);g.add(hg);cy(.95,.4,
 B.sw=(g,cp)=>{box(4.2,1.4,1.9,M(0xc9ccd1,.28,1),[0,.75,0],g);box(3.4,.05,.8,M(0x0e0e10,.6),[0,1.46,0],g);const kn=new T.Group();kn.position.set(.6,1.46,0);g.add(kn);box(1.3,1.1,1.3,M(0x1b1b1e,.5),[0,.55,0],kn);for(let i=-2;i<=2;i++)box(.08,.06,1.32,M(0x08080a,.5),[i*.22,1.12,0],kn);[-1,0,1].forEach(s=>box(.12,.9,.12,metal,[s,.1,0],g));cp.ap=a=>kn.position.x=.6-1.2*a};
 // ================= LINE FOLLOWER (LFR) KIT =================
 VALS.bat=[3,5,6,7.4,9,12].map(v=>[v,v+'V']);
-const TW=64,TH=44,PXU=16,MAXV=12,WB=8.6,SENS_FWD=8,SENS_SP=1.9,SENS_R=7,WR=2.3;
+const TW=64,TH=44,PXU=16,MAXV=12,WB=8.6,SENS_FWD=15.5,SENS_SP=1.9,SENS_R=7,WR=2.3;
 function resample(p,step){const o=[p[0]];let acc=0;for(let i=1;i<p.length;i++){let a=o[o.length-1],b=p[i],d=Math.hypot(b[0]-a[0],b[1]-a[1]);while(d>=step){const t=step/d;a=[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];o.push(a);d=Math.hypot(b[0]-a[0],b[1]-a[1])}}return o}
 function trackPts(id){if(id==4)return circuitPts();if(id==5)return startPts5();if(id==6)return[[0,0],[0,0],[0,0],[0,0]];const p=[],N=1200;
 if(id==0)for(let i=0;i<=N;i++){const t=i/N*Math.PI*2;p.push([22*Math.sin(t),11*Math.cos(t)])}
@@ -694,7 +750,7 @@ else if(id==2)for(let i=0;i<=N;i++){const x=-27+54*i/N;p.push([x,8*Math.sin(x/5)
 else for(let i=0;i<=N;i++){const t=Math.PI/2+i/N*Math.PI*2,c=Math.cos(t),s=Math.sin(t);p.push([24*Math.sign(s)*Math.pow(Math.abs(s),.5),12*Math.sign(c)*Math.pow(Math.abs(c),.5)])}
 return resample(p,.3)}
 const TRACKS=[[0,'Oval track'],[1,'Figure-8 track'],[2,'S-curve (open)'],[3,'Rounded rectangle'],[4,'Circuit (complex)'],[5,'Competition track (gap + sharp turns)'],[6,'Custom (draw it yourself)']];
-function tdim(id){return id==4||id==6?[96,68,10]:id==5?[124.2,120.9,8]:[TW,TH,PXU]}
+function tdim(id){return id==4||id==6?[96,68,24]:id==5?[124.2,120.9,14]:[TW,TH,28]}
 const CIR=[[-33.6, -26.1], [-6.2, -28.3], [12.5, -24.5], [24.0, -27.5], [41.6, -21.6], [43.5, -9.1], [32.0, -2.4], [18.2, -4.8], [12.2, -5.8], [5.6, -10.6], [-5.0, -10.9], [-10.1, -0.5], [-4.5, 7.4], [7.0, 7.5], [29.1, 14.7], [30.6, 22.4], [24.8, 27.0], [0.2, 25.1], [-7.4, 25.4], [-14.1, 23.4], [-21.8, 24.8], [-37.3, 23.0], [-42.7, 16.3], [-38.4, 6.1], [-27.2, -2.4], [-26.9, -8.6], [-35.7, -17.6]];
 function crSpline(P){const n=P.length,o=[],d=(a,b)=>Math.sqrt(Math.hypot(a[0]-b[0],a[1]-b[1]));for(let i=0;i<n;i++){const p0=P[(i+n-1)%n],p1=P[i],p2=P[(i+1)%n],p3=P[(i+2)%n],t0=0,t1=d(p1,p0),t2=t1+d(p2,p1),t3=t2+d(p3,p2);
 for(let k=0;k<60;k++){const t=t1+(t2-t1)*k/60,L=(a,b,ta,tb)=>[(tb-t)/(tb-ta)*a[0]+(t-ta)/(tb-ta)*b[0],(tb-t)/(tb-ta)*a[1]+(t-ta)/(tb-ta)*b[1]],A1=L(p0,p1,t0,t1),A2=L(p1,p2,t1,t2),A3=L(p2,p3,t2,t3);o.push(L(L(A1,A2,t0,t2),L(A2,A3,t1,t3),t1,t2))}}o.push(o[0]);return o}
@@ -706,41 +762,58 @@ function drawTrack(cp){const id=cp.v==null?4:cp.v,d=tdim(id),w=d[0],h=d[1],u=d[2
 const cw=Math.round(w*u),ch=Math.round(h*u);let cv=cp.tc;if(!cv)cv=cp.tc=document.createElement('canvas');if(cv.width!=cw||cv.height!=ch){cv.width=cw;cv.height=ch}cp.tcw=cw;cp.tch=ch;
 if(id==6){const S6=cusGet(cp);cp.cstart=S6.cstart;cp.tdk=darkMap(S6.ink);composeCustom(cp);return}
 const q=cv.getContext('2d',{willReadFrequently:true});q.setTransform(1,0,0,1,0,0);q.fillStyle='#efeee8';q.fillRect(0,0,cw,ch);
-if(id==5){q.imageSmoothingEnabled=false;if(RTI.ok)q.drawImage(RTI,0,0,cw,ch)}
+if(id==5){q.imageSmoothingEnabled=true;q.imageSmoothingQuality='high';if(RTI.ok)q.drawImage(RTI,0,0,cw,ch)}
 else{q.strokeStyle='#0d0d10';q.lineWidth=1.8*u;q.lineJoin='round';q.lineCap='round';q.beginPath();cp.tpts.forEach(([x,z],i)=>{const px=(x+w/2)*u,py=(z+h/2)*u;i?q.lineTo(px,py):q.moveTo(px,py)});q.stroke()}
 cp.tdk=darkMap(cv);
-q.strokeStyle='#c9c7be';q.lineWidth=6;q.strokeRect(3,3,cw-6,ch-6);q.fillStyle='#2a9d5a';q.font='bold '+(id==5?30:22)+'px system-ui,sans-serif';
+q.strokeStyle='#c9c7be';q.lineWidth=6;q.strokeRect(3,3,cw-6,ch-6);q.fillStyle='#2a9d5a';q.font='bold '+Math.round((id==5?30:22)*u/10)+'px system-ui,sans-serif';
 if(id==5){q.textAlign='center';q.fillText('START',380*cw/414,338*ch/403);q.fillText('END',380*cw/414,236*ch/403)}
 else{q.textAlign='left';q.fillText('START',(cp.tpts[0][0]+w/2)*u-30,(cp.tpts[0][1]+h/2)*u+44)}
 if(cp.tt)cp.tt.needsUpdate=true;cp.trq=q}
 function trkDark(cp,x,z){if(!cp.tdk)return false;const u=cp.pxu,px=Math.round((x+cp.tw/2)*u),py=Math.round((z+cp.th/2)*u);if(px<0||py<0||px>=cp.tcw||py>=cp.tch)return false;return cp.tdk[py*cp.tcw+px]===1}
-function robSensors(cp){const r=cp.rob,b=[];for(let i=0;i<5;i++){const l=(i-2)*SENS_SP,f=SENS_FWD-(SENS_R-Math.sqrt(SENS_R*SENS_R-l*l));b.push(trkDark(cp,r.x+Math.sin(r.th)*f+Math.cos(r.th)*l,r.z-Math.cos(r.th)*f+Math.sin(r.th)*l)?1:0)}return b}
+function robSensors(cp){const r=cp.rob,b=[];for(let i=0;i<15;i++){const l=(i-7)*.8,f=SENS_FWD-(SENS_R-Math.sqrt(SENS_R*SENS_R-l*l));b.push(trkDark(cp,r.x+Math.sin(r.th)*f+Math.cos(r.th)*l,r.z-Math.cos(r.th)*f+Math.sin(r.th)*l)?1:0)}return b}
 function robReset(cp){const c=cp.v==6&&cp.cstart,p=cp.tpts,a=p[0],b=p[3];cp.svl=cp.svr=0;cp.rob=c?{x:c.x,z:c.z,th:c.th}:{x:a[0],z:a[1],th:Math.atan2(b[0]-a[0],-(b[1]-a[1]))};robPose(cp);cp.bits=robSensors(cp);robLeds(cp)}
 function robPose(cp){if(!cp.rg)return;cp.rg.position.set(cp.rob.x,0,cp.rob.z);cp.rg.rotation.y=-cp.rob.th;inv()}
 function robLeds(cp){if(cp.leds)cp.leds.forEach((f,i)=>f(cp.bits&&cp.bits[i]))}
 function buildRobot(cp){const rg=new T.Group(),Y=WR,R=SENS_R,zf=-SENS_FWD,drop=l=>R-Math.sqrt(R*R-l*l);
-const pb=pcbMesh(6.4,9.8,0x1e8f55);pb.material=new T.MeshStandardMaterial({color:0x1e8f55,roughness:.42,metalness:.08});A(pb,[0,3.5,.3],rg);
-const wheels=[];[-1,1].forEach(s=>{cy(1,2.4,0x17171a,s*2.1,Y,.2,rg,.45).rotation.z=Math.PI/2;cy(.62,.5,0xb9bdc4,s*3.45,Y,.2,rg,.3,1).rotation.z=Math.PI/2;
-const wg=new T.Group();wg.position.set(s*4.3,Y,.2);rg.add(wg);
+const RP={},grab=(nm,from,par)=>{const q=new T.Group();par.children.slice(from).forEach(c=>q.add(c));par.add(q);RP[nm]=q;return q};
+const c0=rg.children.length;const pb=pcbMesh(7.2,17,0x1e8f55);pb.material=new T.MeshStandardMaterial({color:0x1e8f55,roughness:.42,metalness:.08});A(pb,[0,3.5,-5.9],rg);grab('chassis',c0,rg);
+const wheels=[];[-1,1].forEach(s=>{const m0=rg.children.length;cy(1,2.4,0x17171a,s*(WB/2-2.2),Y,.2,rg,.45).rotation.z=Math.PI/2;cy(.62,.5,0xb9bdc4,s*(WB/2-.85),Y,.2,rg,.3,1).rotation.z=Math.PI/2;grab(s<0?'motorL':'motorR',m0,rg);
+const wg=new T.Group();wg.position.set(s*WB/2,Y,.2);rg.add(wg);RP[s<0?'wheelL':'wheelR']=wg;
 cy(2.05,1.5,0xe8731a,0,0,0,wg,.75).rotation.z=Math.PI/2;cy(1.25,1.62,0x1a1a1d,0,0,0,wg,.5).rotation.z=Math.PI/2;cy(.5,1.7,0xd7dadf,0,0,0,wg,.25,1).rotation.z=Math.PI/2;
 for(let i=0;i<28;i++){const pv=new T.Group();pv.rotation.x=i*Math.PI/14;wg.add(pv);bx(1.5,.36,.34,0xc95a0d,0,2.07,0,pv,.8)}
 for(let i=0;i<3;i++){const sp=bx(.1,2.2,.3,0x2b2b30,s*.8,0,0,wg,.5);sp.rotation.x=i*Math.PI/3}
 wheels.push(wg)});
-cy(.7,.4,0x888888,0,1.2,4.4,rg,.4,1);A(new T.Mesh(new T.SphereGeometry(.7,16,12),M(0xcfd2d6,.2,1)),[0,.7,4.4],rg);bx(.6,1.9,.6,0x888888,0,2.35,4.4,rg,.4,1);
-const dk=new T.Group();dk.position.y=1;rg.add(dk);
-bx(4.6,1.6,2.8,0x1c1c20,0,3.6,2.9,dk,.5);bx(4.2,.06,2.4,0xe8731a,0,4.43,2.9,dk,.5);
-bx(3.2,.2,4.4,0x1f5aa8,-1.6,2.75,-.6,dk,.4);ic(dk,-1.6,-.6,2.95,1.8,.9,4);
-bx(2.6,.2,2.6,0xb3282d,2.2,2.75,-1.4,dk,.4);bx(1.6,.9,1.6,0x1c1c20,2.2,3.25,-1.4,dk,.5);
+const k0=rg.children.length;cy(.7,.4,0x888888,0,1.2,-13.2,rg,.4,1);A(new T.Mesh(new T.SphereGeometry(.7,16,12),M(0xcfd2d6,.2,1)),[0,.7,-13.2],rg);bx(.6,1.9,.6,0x888888,0,2.35,-13.2,rg,.4,1);grab('caster',k0,rg);
+
+const mini=(type,v)=>{const g2=new T.Group(),c2={type,id:-1,vin:{},out:{},pm:{}};c2.v=v==null?(DV[type]||0):v;B[type](g2,c2,v);if(c2.setV)c2.setV(c2.v);if(c2.wg){killG(c2.wg);G.remove(c2.wg)}g2.scale.setScalar(.3);return g2}; // bench er asol model-i .3 gun chhoto kore robot e boshai
+const topY=3.65; // chassis er upor-er tal
+let d0=rg.children.length; // --- battery (pichone, chassis er upor) ---
+const mb=mini('bat',7.4);mb.position.set(.15,topY+.48,1);rg.add(mb); // 7.4V battery pack
+wire([[2.8,topY+1.5,.2],[3.5,topY+2.2,-2],[3.5,topY+2.2,-9],[1.5,topY+1,-10.4]],RED,.13,rg); // battery (+) lal tar → L298N VS
+wire([[2.8,topY+1.5,1.8],[3.9,topY+1.9,-2],[3.9,topY+1.9,-9],[1.0,topY+.9,-10.4]],BLK,.13,rg); // battery (−) kalo tar → L298N GND
+grab('battery',d0,rg);
+d0=rg.children.length; // --- Arduino Uno (majhkhane, lomba-lombi) ---
+const mu=mini('uno');mu.rotation.y=Math.PI/2;mu.position.set(0,topY+.48,-5.6);rg.add(mu); // USB pichone
+[-1.2,-.6,0,.6,1.2,1.8].forEach((x,i)=>wire([[x,topY+1.1,-10.4],[x*.6-1,topY+2.3,-9.8],[-2.7,topY+1.7,-8.2-i*.2]],0x2b8de0,.1,rg)); // L298N control pin → Arduino digital header (nil tar)
+grab('arduino',d0,rg);
+d0=rg.children.length; // --- L298N driver (samne) ---
+const md=mini('l298n');md.position.set(0,topY+.05,-10.55);rg.add(md); // L298N er pin-row pichone, body samne
+[[-1.7,-3.5],[-1.1,-3.9],[1.7,3.5],[2.3,3.9]].forEach(([x,xe])=>wire([[x,topY+.9,-10.5],[xe*.9,topY+1.6,-9],[xe,topY+.6,-3],[xe*.75,topY-.2,.2]],0xe8a21a,.11,rg)); // L298N OUT → duto motor (komola tar)
+grab('driver',d0,rg);
 // neck + curved sensor bar (crescent, tips swept back)
-bx(1.2,2.3,.7,0x16161a,0,2.35,-4.5,rg,.5);const nl=SENS_FWD-4.2;bx(1.6,.22,nl,0x16161a,0,1.25,-4.4-nl/2,rg,.45);
-const N=16,pm=Math.asin(5.8/R);for(let i=0;i<N;i++){const f=-pm+(i+.5)*2*pm/N,sg=bx(.98,.22,1.7,0x15151a,R*Math.sin(f),1.25,zf+R*(1-Math.cos(f)),rg,.45);sg.rotation.y=-f}
-[-5.5,5.5].forEach(l=>bx(.95,.5,.95,0x111114,l,1.0,zf+drop(l)+.4,rg,.5));
-cp.leds=[];for(let i=0;i<5;i++){const l=(i-2)*SENS_SP,z=zf+drop(l);bx(.95,.5,.95,0x111114,l,1.0,z+.4,rg,.5);const m=new T.MeshStandardMaterial({color:0x1a5a2a,emissive:0x22ff66,emissiveIntensity:0,roughness:.4}),e=new T.Mesh(new T.BoxGeometry(.4,.2,.3),m);e.position.set(l,1.45,z+.2);e.rotation.y=-Math.asin(l/R);rg.add(e);cp.leds.push(on=>{m.emissiveIntensity=on?2.4:0;inv()})}
-cp.wl=wheels[0];cp.wr=wheels[1];return rg}
+const s0=rg.children.length;bx(1.2,2.3,.7,0x16161a,0,2.35,-14.8,rg,.5);bx(1.6,.22,1,0x16161a,0,1.25,-15,rg,.45);
+const N=18,pm=Math.asin(6.4/R);for(let i=0;i<N;i++){const f=-pm+(i+.5)*2*pm/N,sg=bx(.98,.22,1.7,0x15151a,R*Math.sin(f),1.25,zf+R*(1-Math.cos(f)),rg,.45);sg.rotation.y=-f}
+[-6.3,6.3].forEach(l=>bx(.95,.5,.95,0x111114,l,1.0,zf+drop(l)+.4,rg,.5));
+cp.leds=[];for(let i=0;i<15;i++){const l=(i-7)*.8,z=zf+drop(l);bx(.6,.5,.7,0x111114,l,1.0,z+.4,rg,.5);const m=new T.MeshStandardMaterial({color:0x1a5a2a,emissive:0x44ff88,emissiveIntensity:0,roughness:.3}),e=new T.Mesh(new T.BoxGeometry(.45,.3,.4),m);e.position.set(l,1.5,z+.2);e.rotation.y=-Math.asin(l/R);rg.add(e);
+if(!window.__glowT){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),gr=x.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.25,'rgba(120,255,160,.75)');gr.addColorStop(1,'rgba(40,255,100,0)');x.fillStyle=gr;x.fillRect(0,0,64,64);window.__glowT=new T.CanvasTexture(c)}
+const sp=new T.Sprite(new T.SpriteMaterial({map:window.__glowT,blending:T.AdditiveBlending,transparent:true,depthWrite:false}));sp.scale.set(1.7,1.7,1);sp.position.set(l,2.1,z+.2);sp.visible=false;rg.add(sp);
+cp.leds.push(on=>{m.emissiveIntensity=on?7:0;sp.visible=!!on;inv()})}
+[[-.7,0x16161a],[-.35,RED],[0,0x3bb54a],[.35,0x3bb54a],[.7,0x3bb54a]].forEach(([x,k])=>wire([[x*.8,2.6,-14.8],[x*1.5+1.2,topY+2.8,-12.5],[2.8,topY+1.3,-9.5]],k,.1,rg)); // sensor bar → Arduino (VCC/GND/signal tar)
+grab('sensor',s0,rg);cp.rp=RP;cp.wl=wheels[0];cp.wr=wheels[1];if(window.__lfrBuilt)setTimeout(()=>window.__lfrBuilt(cp),0);return rg}
 function lfrTick(dt){comps.forEach(k=>{
 if(k.type=='dcm'&&k.wh){const w=(run?(k.mv||0):0)/6*10*dt;if(Math.abs(w)>1e-4){k.wh.rotation.x-=w;dirty=1}}
 if(k.type!='lfr'||!k.rob||!k.tpts||!k.tdk)return;
-const on=run&&(k.vs||0)>=2.7,tl=on?clamp((k.mvL||0)/6,-1.5,1.5)*MAXV:0,tr=on?clamp((k.mvR||0)/6,-1.5,1.5)*MAXV:0,r=k.rob;
+const on=run&&!k.__held&&(k.vs||0)>=2.7&&(!k.gate||k.gate=='released'),dz=v=>Math.sign(v)*Math.max(0,Math.abs(v)-1)*1.2,tl=on?clamp(dz(k.mvL||0)/6,-1.5,1.5)*MAXV*(window.__spd||1):0,tr=on?clamp(dz(k.mvR||0)/6,-1.5,1.5)*MAXV*(window.__spd||1):0,r=k.rob;
 let mvd=0;const n=Math.max(1,Math.ceil(dt/.009)),h=dt/n,f=1-Math.exp(-h*11);
 for(let s=0;s<n;s++){k.svl=(k.svl||0)+(tl-(k.svl||0))*f;k.svr=(k.svr||0)+(tr-(k.svr||0))*f;const vl=k.svl,vr=k.svr;
 if(Math.abs(vl)>.002||Math.abs(vr)>.002){const v=(vl+vr)/2;r.th+=(vl-vr)/WB*h;r.x=clamp(r.x+Math.sin(r.th)*v*h,-k.tw/2+3,k.tw/2-3);r.z=clamp(r.z-Math.cos(r.th)*v*h,-k.th/2+3,k.th/2-3);k.wl.rotation.x-=vl/WR*h;k.wr.rotation.x-=vr/WR*h;mvd=1}}
@@ -758,7 +831,7 @@ function composeCustom(cp){const S6=cusGet(cp),q=cp.tc.getContext('2d'),w=cp.tw,
 if(dm&&dm.cp===cp){q.strokeStyle='rgba(120,118,108,.18)';q.lineWidth=1;q.beginPath();for(let x=-w/2+4;x<w/2;x+=4){q.moveTo((x+w/2)*u,0);q.lineTo((x+w/2)*u,ch)}for(let z=-h/2+4;z<h/2;z+=4){q.moveTo(0,(z+h/2)*u);q.lineTo(cw,(z+h/2)*u)}q.stroke()}
 q.strokeStyle='#c9c7be';q.lineWidth=6;q.strokeRect(3,3,cw-6,ch-6);
 const c=S6.cstart,px=(c.x+w/2)*u,py=(c.z+h/2)*u;q.fillStyle='#2a9d5a';q.strokeStyle='#2a9d5a';q.lineWidth=.45*u;q.lineCap='round';q.beginPath();q.arc(px,py,1.3*u,0,7);q.fill();q.beginPath();q.moveTo(px,py);q.lineTo(px+Math.sin(c.th)*4.2*u,py-Math.cos(c.th)*4.2*u);q.stroke();
-q.font='bold 22px system-ui,sans-serif';q.textAlign='left';q.fillText('START',px-30,py+2.6*u+14);
+q.font='bold '+Math.round(22*u/10)+'px system-ui,sans-serif';q.textAlign='left';q.fillText('START',px-30*u/10,py+2.6*u+14*u/10);
 if(!S6.drawn){q.fillStyle='#8a877c';q.font='600 26px system-ui,sans-serif';q.textAlign='center';q.fillText('Press \u270F Draw track and draw your own line',cw/2,ch/2)}
 if(cp.tt)cp.tt.needsUpdate=true;inv()}
 function dmShow(){const b=document.getElementById('db');if(b)b.hidden=!(sel&&sel.type=='lfr')}
@@ -792,7 +865,11 @@ function dmStart(){const cp=sel;if(!cp||cp.type!='lfr'||dm)return;if(wmode)wb.cl
 cp.g.updateWorldMatrix(true,true);const v=new T.Vector3();cp.tmat.getWorldPosition(v);dm={cp,tool:'pen',lw:1.8,pid:null,lp:[0,0],und:[],y:v.y};
 const c=new T.Vector3();cp.tg.getWorldPosition(c);gt.set(c.x,0,c.z);const ft=Math.tan(cam.fov*Math.PI/360);gr=clamp(Math.max(cp.th*.58/ft,cp.tw*.56/(ft*cam.aspect))+6,30,260);gth=Math.round(th/(Math.PI*2))*Math.PI*2;gph=.15;fly=1;
 dp.querySelectorAll('[data-t]').forEach(x=>x.classList.toggle('on',x.dataset.t=='pen'));$('dw').value=1.8;dmPanel(1);composeCustom(cp);inv()}
-function dmStop(){if(!dm)return;if(dm.pid!=null)dmUp(null);const cp=dm.cp;dm=null;dmPanel(0);composeCustom(cp);inv()}
+function cusAutoStart(cp){try{const S6=cusGet(cp),c=S6.cstart;if(!S6.drawn||!cp.tdk)return;if(trkDark(cp,c.x,c.z)||trkDark(cp,c.x+Math.sin(c.th)*SENS_FWD,c.z-Math.cos(c.th)*SENS_FWD))return;
+const u=cp.pxu,W=cp.tcw,Hh=cp.tch,d=cp.tdk;let bx=-1,by=-1;for(let x=4;x<W-4&&bx<0;x+=2)for(let y=4;y<Hh-4;y+=2)if(d[y*W+x]===1){bx=x;by=y;break}
+if(bx<0)return;const px=bx/u-cp.tw/2,pz=by/u-cp.th/2;let sx=0,sz=0,n=0;for(let y=Math.max(0,by-Math.round(10*u));y<Math.min(Hh,by+Math.round(10*u));y+=2)for(let x=bx;x<Math.min(W,bx+Math.round(10*u));x+=2)if(d[y*W+x]===1){const dx=x/u-cp.tw/2-px,dz=y/u-cp.th/2-pz;if(Math.hypot(dx,dz)>3){sx+=dx;sz+=dz;n++}}
+c.x=px;c.z=pz;c.th=n?Math.atan2(sx,-sz):Math.PI/2;robReset(cp);dmSave(S6)}catch(e){}}
+function dmStop(){if(!dm)return;if(dm.pid!=null)dmUp(null);const cp=dm.cp;dm=null;dmPanel(0);cusAutoStart(cp);composeCustom(cp);inv()}
 dp.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{if(!dm)return;dm.tool=b.dataset.t;dp.querySelectorAll('[data-t]').forEach(x=>x.classList.toggle('on',x===b))});
 $('dun').onclick=dmUndo;$('dcl').onclick=dmClear;$('dok').onclick=dmStop;$('dw').oninput=e=>{if(dm)dm.lw=+e.target.value};
 {const b=document.createElement('button');b.id='db';b.textContent='\u270F Draw track';b.hidden=true;b.onclick=()=>dm?dmStop():dmStart();tb.appendChild(b)}
@@ -829,25 +906,66 @@ for(let i=0;i<8;i++)bx(.5,.3,.9,0x151515,2+i*.8,y+.15,-.2,b,.5);smd(b,6,-2.2,y);
 // --- LFR robot + track (11-pin cable plug)
 addSens({k:'lfr',kind:'lfr',short:'LFR robot',title:'LFR ROBOT',pins:[{n:'ML+',r:'m'},{n:'ML−',r:'m'},{n:'MR+',r:'m'},{n:'MR−',r:'m'},{n:'VCC',r:'vcc'},{n:'GND',r:'gnd'},...[1,2,3,4,5].map(i=>({n:'S'+i,r:'o'}))],w:13.4,d:3,c:0x1d5aa8,fs:15,tx:0,tz:-.5,fr:64,nol:1,
 vals:TRACKS,def:4,motors:[['mvL',0,1],['mvR',2,3]],msg:k=>'LFR  left '+(k.mvL||0).toFixed(1)+' V   right '+(k.mvR||0).toFixed(1)+' V',
-out:(v,vs,k)=>{const o={};for(let i=0;i<5;i++)o['S'+(i+1)]=k.bits&&k.bits[i]?vs:0;return o},
+out:(v,vs,k)=>{const o={};for(let i=0;i<5;i++)o['S'+(i+1)]=k.bits&&k.bits.slice(i*3,i*3+3).some(x=>x)?vs:0;return o},
 stamp:(k,ks,R,V,on,g)=>{R.push({a:ks[0],b:ks[1],r:8});R.push({a:ks[2],b:ks[3],r:8})},
-deco:(b,cp,y)=>{const g=b.parent,tg=new T.Group();tg.position.set(6.5,-1.5,-39);g.add(tg);
+deco:(b,cp,y)=>{const g=b.parent,tg=new T.Group();tg.userData.trk=1;tg.position.set(6.5,-1.5,-39);g.add(tg);
 const tex=mkTex(8,8,()=>{});cp.tt=tex;
 const mat=new T.Mesh(new T.PlaneGeometry(TW,TH),new T.MeshStandardMaterial({roughness:.85}));mat.rotation.x=-Math.PI/2;mat.position.y=.02;mat.receiveShadow=true;tg.add(mat);cp.tmat=mat;
 const bord=bx(TW+1.2,.3,TH+1.2,0x2a2a30,0,-.17,0,tg,.6);
 cp.rg=buildRobot(cp);tg.add(cp.rg);cp.tg=tg;
-cp.setV=v=>{cp.v=v;drawTrack(cp);const t=new T.CanvasTexture(cp.tc);t.encoding=T.sRGBEncoding;t.anisotropy=4;if(cp.tt&&cp.tt.dispose)cp.tt.dispose();cp.tt=t;mat.material.map=t;mat.material.needsUpdate=true;mat.geometry.dispose();mat.geometry=new T.PlaneGeometry(cp.tw,cp.th);bord.scale.set((cp.tw+1.2)/(TW+1.2),1,(cp.th+1.2)/(TH+1.2));tg.position.set(6.5,-1.5,-(17+cp.th/2));robReset(cp);inv()};}});
+cp.setV=v=>{cp.v=v;drawTrack(cp);const t=new T.CanvasTexture(cp.tc);t.encoding=T.sRGBEncoding;t.anisotropy=R.capabilities.getMaxAnisotropy();if(cp.tt&&cp.tt.dispose)cp.tt.dispose();cp.tt=t;mat.material.map=t;mat.material.needsUpdate=true;mat.geometry.dispose();mat.geometry=new T.PlaneGeometry(cp.tw,cp.th);bord.scale.set((cp.tw+1.2)/(TW+1.2),1,(cp.th+1.2)/(TH+1.2));tg.position.set(6.5,-1.5,-(17+cp.th/2));robReset(cp);inv()};}});
 // motor readouts, robot resets
 // ----- library + sketches for the kit -----
 {const LB2={ir1:['TCRT5000 Line Sensor','Reflective IR sensor. Black line = DO HIGH, white = LOW.','line follower ir infrared tcrt5000 lfr reflective'],ir5:['5-Channel Line Sensor','Five IR sensors in a row. Black line = HIGH. Pick a preset in Value.','line follower array ir 5 channel lfr'],l298n:['L298N Motor Driver','Dual H-bridge. Drives two DC motors. Set the direction with IN1-IN4, speed with ENA/ENB.','motor driver l298n h-bridge lfr robot'],dcm:['DC Gear Motor + Wheel','TT yellow gear motor. Spins with the voltage across it.','motor dc gear tt wheel lfr robot'],lfr:['LFR Robot + Track','A 2WD line follower on a track. Wire the motors and sensors, then Run. Value = track: oval, circuit, competition or draw your own.','lfr line follower robot track car chassis 2wd'],'bat:7.4':['Battery 7.4V (2×18650)','Typical LFR battery pack.','battery 18650 lipo 7.4v lfr'],'bat:6':['Battery 6V (4×AA)','Four AA cells.','battery aa 6v lfr']};
 Object.keys(LB2).forEach(k=>{const[n,d,t]=LB2[k],b=document.createElement('button');b.className='cd';b.innerHTML='<canvas></canvas><b></b><span></span>';b.children[1].textContent=n;b.children[2].textContent=d;b.onclick=()=>{$('lib').hidden=true;add(k)};lg.appendChild(b);cards.push({b,key:k,hay:(n+' '+d+' sensor '+t).toLowerCase()})})}
 Object.assign(TPL,{
+'LFR 15-sensor PID (fast)':`// 15-sensor line follower, PID, smooth. Black line = 1.
+// readLine() = line position 0..14000 (7000 = centre), readSensors() = 15 bits, sensor(i) = 0/1
+// L298N: ENA->9, IN1->7, IN2->8, IN3->12, IN4->13, ENB->10
+// Motors: OUT1/OUT2 = left, OUT3/OUT4 = right
+int baseSpeed = 170;  // straight-line speed 0..255 (increase for more speed)
+float Kp = 0.030;     // P gain
+float Kd = 0.050;     // D gain
+int lastErr = 0;
+
+void setup() {
+  pinMode(7, OUTPUT);
+  pinMode(8, OUTPUT);
+  pinMode(9, OUTPUT);
+  pinMode(10, OUTPUT);
+  pinMode(12, OUTPUT);
+  pinMode(13, OUTPUT);
+  Serial.begin(9600);
+}
+
+void drive(int l, int r) {
+  l = constrain(l, -255, 255);
+  r = constrain(r, -255, 255);
+  digitalWrite(7, l > 0);
+  digitalWrite(8, l < 0);
+  analogWrite(9, abs(l));
+  digitalWrite(12, r > 0);
+  digitalWrite(13, r < 0);
+  analogWrite(10, abs(r));
+}
+
+void loop() {
+  int pos = readLine();
+  int err = pos - 7000;
+  int turn = Kp * err + Kd * (err - lastErr);
+  lastErr = err;
+  int sp = baseSpeed - abs(turn) / 3;  // slow down in sharp turns
+  drive(sp + turn, sp - turn);
+  delay(2);
+}
+`,
 'LFR line follower (5 sensors)':`// LFR with 5-channel sensor + L298N. Black line = HIGH.
 // Sensors S1..S5 -> pins 2..6
 // L298N: ENA->9, IN1->7, IN2->8, IN3->12, IN4->13, ENB->10
 // Motors: OUT1/OUT2 = left, OUT3/OUT4 = right
 int base = 130;
 int lastError = 0;
+int prevErr = 0;
 
 void setup() {
   for (int p = 2; p <= 6; p++) {
@@ -884,7 +1002,8 @@ void loop() {
     error = (-2 * s1 - s2 + s4 + 2 * s5) * 10 / sum;
     lastError = error;
   }
-  int turn = error * 5;
+  int turn = error * 5 + (error - prevErr) * 6;  // P + D: boro robot e overshoot kombe
+  prevErr = error;
   drive(base + turn, base - turn);
   delay(5);
 }
@@ -925,7 +1044,7 @@ void loop() {
   delay(1000);
 }
 `});
-['LFR line follower (5 sensors)','Motor test (L298N)'].forEach(n=>{const o=document.createElement('option');o.textContent=n;$('tp').appendChild(o)});
+['LFR 15-sensor PID (fast)','LFR line follower (5 sensors)','Motor test (L298N)'].forEach(n=>{const o=document.createElement('option');o.textContent=n;$('tp').appendChild(o)});
 
 // ----- solver hooks -----
 function modStamp(k,R,D,V,J){const S=SENS[k.type],ks=S.pins.map((p,i)=>H(k,S.o+i,0));k.pkeys=ks;
@@ -1176,7 +1295,7 @@ function smoke(k,dur,flash){const p=k.g.position,grp=new THREE.Group();grp.posit
  const puffs=[];for(let i=0;i<7;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(.7,8,6),new THREE.MeshBasicMaterial({color:0x8a8a8a,transparent:true,opacity:.5,depthWrite:false}));grp.add(m);puffs.push({m,ph:i/7})}
  let fl=null;if(flash){fl=new THREE.Mesh(new THREE.SphereGeometry(1.8,12,8),new THREE.MeshBasicMaterial({color:0xffa030,transparent:true,opacity:.95,depthWrite:false}));grp.add(fl)}
  fx.push({grp,puffs,fl,t:0,dur});k.sm=grp}
-function burn(k){if(k.dead)return;k.dead=1;k.heat=1;k.warned=1;k.vs=0;k.mv=0;k.mvL=0;k.mvR=0;k.I=0;k.t=0;k.bits=[0,0,0,0,0];
+function burn(k){if(k.dead)return;k.dead=1;k.heat=1;k.warned=1;k.vs=0;k.mv=0;k.mvL=0;k.mvR=0;k.I=0;k.t=0;k.bits=new Array(15).fill(0);
  k.g.traverse(o=>{if(o.isMesh&&o.material){if(!o.userData._m)o.userData._m=o.material;o.material=CHAR}});
  if(k.sm){G.remove(k.sm);k.sm=null}smoke(k,14,1);pop();try{R.shadowMap.needsUpdate=true}catch(e){}
  select(k);sim()}
@@ -1219,7 +1338,7 @@ const net=key=>key&&window.__F?window.__F(key):null;
 const eq=(a,an,b,bn)=>{const x=net(pk(a,an)),y=net(pk(b,bn));return x!=null&&x===y};
 const one=t=>comps.find(k=>k.type==t&&!k.dead),all=t=>comps.filter(k=>k.type==t&&!k.dead);
 const bn=n=>String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]);
-const STEPS=()=>{const bt=one('bat'),u=one('uno'),L=one('l298n'),I=one('ir5'),M=all('dcm');
+const STEPS=()=>{const bt=one('bat'),u=one('uno'),L=one('l298n'),KT=one('lfr'),I=KT||one('ir5'),M=KT?[KT,KT]:all('dcm'),mp=KT?[['ML+','ML−'],['MR+','MR−']]:[['M+','M−'],['M+','M−']];
  const P=a=>({n:a.length,ok:a.filter(Boolean).length,a});
  return[
  ['১. যন্ত্রাংশ যোগ করুন','ব্যাটারি ৭.৪V, আরডুইনো Uno, L298N মোটর ড্রাইভার, ৫-চ্যানেল লাইন সেন্সর, ২টি ডিসি মোটর ও একটি ব্রেডবোর্ড লাগবে। না থাকলে ＋ Add থেকে যোগ করুন।',
@@ -1229,8 +1348,8 @@ const STEPS=()=>{const bt=one('bat'),u=one('uno'),L=one('l298n'),I=one('ir5'),M=
  ['৪. সেন্সরের পাওয়ার','আরডুইনো 5V → সেন্সর VCC এবং আরডুইনো GND → সেন্সর GND। সেন্সরে ৬V-এর বেশি দিলে পুড়ে যাবে!',P([eq(u,'5V',I,'VCC'),eq(u,'GND',I,'GND')])],
  ['৫. সেন্সরের সিগন্যাল','S1→D2, S2→D3, S3→D4, S4→D5, S5→D6।',P([1,2,3,4,5].map(i=>eq(I,'S'+i,u,String(i+1))))],
  ['৬. L298N কন্ট্রোল','ENA→D9, IN1→D7, IN2→D8, IN3→D12, IN4→D13, ENB→D10।',P([['ENA',9],['IN1',7],['IN2',8],['IN3',12],['IN4',13],['ENB',10]].map(([a,b])=>eq(L,a,u,String(b))))],
- ['৭. মোটর সংযোগ','OUT1→বাম মোটর M+, OUT2→বাম মোটর M−, OUT3→ডান মোটর M+, OUT4→ডান মোটর M−। উল্টো লাগালে মোটর উল্টো দিকে ঘুরবে।',P([eq(L,'OUT1',M[0],'M+'),eq(L,'OUT2',M[0],'M−'),eq(L,'OUT3',M[1],'M+'),eq(L,'OUT4',M[1],'M−')])],
- ['৮. কোড ও রান','Code থেকে "LFR line follower (5 sensors)" টেমপ্লেট নিন, তারপর Run ▶ চাপুন। রোবট কালো লাইন ধরে চলবে।',P([typeof prog!='undefined'&&!!prog&&run])]]};
+ ['৭. মোটর সংযোগ','OUT1→বাম মোটর M+, OUT2→বাম মোটর M−, OUT3→ডান মোটর M+, OUT4→ডান মোটর M−। উল্টো লাগালে মোটর উল্টো দিকে ঘুরবে।',P([eq(L,'OUT1',M[0],mp[0][0]),eq(L,'OUT2',M[0],mp[0][1]),eq(L,'OUT3',M[1],mp[1][0]),eq(L,'OUT4',M[1],mp[1][1])])],
+ ['৮. কোড ও রান','Code থেকে "LFR 15-sensor PID (fast)" টেমপ্লেট নিন, তারপর Run ▶ চাপুন। রোবট কালো লাইন ধরে চলবে।',P([typeof prog!='undefined'&&!!prog&&run])]]};
 const FF="'Noto Sans Bengali','Nirmala UI','Hind Siliguri',system-ui,sans-serif";
 const dot=(x,y,c)=>`<circle cx="${x}" cy="${y}" r="3.6" fill="${c}" stroke="#0b1119" stroke-width="1"/>`;
 const CTL=[['ENA','D9'],['IN1','D7'],['IN2','D8'],['IN3','D12'],['IN4','D13'],['ENB','D10']];
@@ -1282,10 +1401,10 @@ const _sim2=sim;sim=function(){_sim2();if(gd&&!gd.hidden&&!sim.busy){sim.busy=1;
 </script><script>(function(){let was=0,t0=performance.now();(function l(){requestAnimationFrame(l);const n=performance.now(),dt=Math.min(.05,(n-t0)/1000);t0=n;window.__k=1-Math.exp(-dt*25);
 const d=!!(drag||wd);if(was&&!d){R.shadowMap.needsUpdate=true;inv()}was=d})()})();</script><script>(function(){
 /* adaptive quality: sharp when still, light while moving */
-const dpr=Math.max(window.devicePixelRatio||1,1),LO=Math.min(dpr,1),MID=Math.min(dpr*1.2,1.6),HI=Math.min(dpr*1.5,2.5);
+const dpr=Math.max(window.devicePixelRatio||1,1),LO=Math.min(dpr*1.15,1.6),MID=Math.min(dpr*1.5,2.25),HI=Math.min(dpr*1.75,2.5);
 let q=-1,last=0;const act=()=>{last=performance.now()};
 function setQ(v){if(Math.abs(v-q)<.01)return;q=v;R.setPixelRatio(v);rs()}
-setQ(HI);setInterval(()=>{const a=performance.now()-last<450||fly||drag||wd;setQ(a?LO:(run?MID:HI))},200);
+setQ(HI);setInterval(()=>{const a=performance.now()-last<450||fly||drag||wd;setQ(a?LO:HI)},200);
 /* pan: right/middle mouse, Shift+drag, two-finger drag, WASD/arrows (Q/E rotate) */
 const e2=R.domElement;let pan=null,lm=null;
 const doPan=(dx,dy)=>{const s=rad*.0016/(window.__F2||1),rx=Math.cos(th),rz=-Math.sin(th),fx=-Math.sin(th),fz=-Math.cos(th);
@@ -1341,4 +1460,1391 @@ const nv=document.getElementById('nv');if(!nv)return;
 nv.style.flexWrap='wrap';nv.style.justifyContent='flex-end';nv.style.maxWidth='calc(100vw - 16px)';
 ['rpl','v2d','gdb'].forEach(id=>{const b=document.getElementById(id);if(!b)return;b.style.order='';b.style.cursor='pointer';nv.prepend(b)});
 const g=document.getElementById('gdb');if(g)g.style.border='1.5px solid #45d3bd';
-})();</script></body></html>
+})();</script><script>/* ===== LFR BUILDER: auto connection (learn) + manual build (A-Z) + Check Connection + release to track ===== */  // ei file ta LFR builder: auto connection + manual build + check + track e chhara — sob ekhane
+(function () {  // poro code ke ekta function e mure rakhchi, jate bairer variable er sathe gondogol na hoy (IIFE)
+  const FF = "'Noto Sans Bengali','Nirmala UI','Hind Siliguri',system-ui,sans-serif";  // panel er font: Bangla font age, na thakle system font
+  const bn = (n) => String(n).replace(/\d/g, (d) => "০১২৩৪৫৬৭৮৯"[d]);  // bn(): ইংরেজি সংখ্যা (123) ke Bangla সংখ্যা (১২৩) e convert kore
+  const TPLN = "LFR 15-sensor PID (fast)";  // Arduino code template er naam — TPL object e ei naam diye LFR code khuje pabo
+  const BLUE = 0x2b8de0,  // wire er rong: BLUE = control wire (nil)
+    GREEN = 0x3bb54a,  // GREEN = sensor signal wire (sobuj)
+    ORANGE = 0xe8a21a;  // ORANGE = motor output wire (komola)
+  const LB = { mode: null, open: false, min: false, view: "home", st: {}, rep: null, repSig: "", auto: { n: -1, cnt: [], play: 0, timer: 0 }, note: "", sig: "" };  // LB = builder er shob state ek jaygay: mode, panel khola/bondho, ekhon kon view, kit-wise state (st), check report (rep) ar auto step counter
+  window.__LB = LB;  // console theke debug korar jonno LB ke window e rakhlam
+  window.__spd = window.__spd || 2;  // robot er speed multiplier (default 2x); panel slider eta bodlay
+
+  /* ---------- small helpers ---------- */  // ---- chhoto helper function ----
+  const live = (t) => comps.filter((k) => k.type == t && !k.dead);  // live(t): type = t emon sob part, jegulo pure jay ni (dead noy)
+  const one = (t) => live(t)[0] || null;  // one(t): oi type er prothom ta part, na thakle null
+  const kit = () => {  // kit(): ekhon kon LFR kit niye kaj korbo — eta decide kore
+    const a = live("lfr");  // shob jinda LFR kit er list
+    return a.length > 1 && sel && sel.type == "lfr" && !sel.dead ? sel : a[0] || null;  // jodi 1 er beshi kit thake ar user ekta select kore thake tahole seta, nahole prothom ta
+  };
+  const stOf = (k) => (k ? LB.st[k.id] || (LB.st[k.id] = { gate: "building", asm: null }) : null);  // stOf(k): kit er builder state (gate = lock obostha, asm = kon kon part lagano); na thakle notun banay
+  function setGate(k, g) {  // setGate(): kit er lock obostha set kore ('building' / 'checked' / 'released')
+    if (!k) return;  // kit na thakle kichu korbo na
+    stOf(k).gate = g;  // builder er state e rakhi
+    k.gate = g;  // comp object e-o rakhi, jate robot er physics (lfrTick) eta dekhte pay
+  }
+  const world = (k) => {  // world(k): robot ta 3D duniyay kothay — camera focus er jonno lage
+    const v = new T.Vector3();  // ekta khali 3D point (vector)
+    if (k && k.rg) {  // robot group (rg) thakle
+      k.g.updateMatrixWorld(true);  // matrix update kori jate position thik hoy
+      k.rg.getWorldPosition(v);  // robot er world position vector e boshai
+    }
+    return v;  // position ferot dei
+  };
+  function camTo(x, z, r) {  // camTo(x,z,r): camera ke (x,z) er dike niye jay, r = koto dure theke dekhbe
+    gt.set(x, 1, z);  // camera er lakshya (target) bosai
+    gr = r * (window.__F2 || 1);  // dure thaka (radius); 2D mode e F2 diye gun kori
+    gth = th;  // camera er ghurano angle ager moto-i rakhi
+    gph = (window.__F2 || 1) > 1 ? 0.02 : Math.min(ph, 0.95);  // 2D mode e ekdom upor theke, 3D te sundor ekta tilt
+    fly = 1;  // fly=1 mane camera smooth vabe uriye jabe
+    inv();  // inv(): screen abar ankar request
+  }
+  function snd(f, d) {  // snd(f,d): chhoto beep sound — f = frequency, d = somoy
+    try {  // sound fail korle jate page na bhange (try)
+      const c = new (window.AudioContext || window.webkitAudioContext)(),  // notun AudioContext
+        o = c.createOscillator(),  // oscillator = sur toiri kore
+        g = c.createGain(),  // gain = volume
+        t = c.currentTime;  // ekhon er somoy
+      o.type = "triangle";  // triangle wave = narom beep
+      o.frequency.setValueAtTime(f || 520, t);  // shurur sur
+      o.frequency.exponentialRampToValueAtTime((f || 520) * 1.6, t + (d || 0.08));  // sur ta dhire dhire 1.6 gun uthe jay
+      g.gain.setValueAtTime(0.12, t);  // shurute volume 0.12
+      g.gain.exponentialRampToValueAtTime(0.001, t + (d || 0.08) + 0.04);  // volume dhire dhire shesh hoye jay (click na hoy)
+      o.connect(g);  // oscillator ke volume er sathe jukti
+      g.connect(c.destination);  // volume ke speaker e pathai
+      o.start();  // sur shuru
+      o.stop(t + (d || 0.08) + 0.06);  // ektu pore sur bondho
+      setTimeout(() => c.close(), 400);  // 0.4 sec pore AudioContext bondho (browser limit er jonno)
+    } catch (e) {}  // sound na challe chup thaki
+  }
+  function removeComp(k) {  // removeComp(k): ekta part ke workspace theke sompurno muche fele
+    const i = comps.indexOf(k);  // part ta comps list e koto number e
+    if (i < 0) return;  // list e na thakle kichu korbo na
+    if (sel === k) select(null);  // selected thakle selection bad dei
+    killG(k.g);  // 3D object er memory chhere dei (geometry/material)
+    G.remove(k.g);  // scene theke soriye dei
+    if (k.wg) {  // jodi tar er moto alada wire-group thake
+      killG(k.wg);  // oi group-o memory theke chhere dei
+      G.remove(k.wg);  // scene theke soriye dei
+    }
+    comps.splice(i, 1);  // comps list theke bad dei
+    dropHoles(k);  // breadboard er hole registry theke oi part er hole muche dei
+  }
+
+  /* ---------- robot assembly (A-Z pieces) ---------- */
+  const ASM = [  // ASM = robot er 10 ta ongsho: [naam, Bangla label, kon kon age lagate hobe]
+    ["chassis", "চ্যাসিস (বেস প্লেট)", []],  // chassis — sobar age
+    ["motorL", "বাম গিয়ার মোটর", ["chassis"]],  // bam motor — chassis lagbe
+    ["motorR", "ডান গিয়ার মোটর", ["chassis"]],  // dan motor — chassis lagbe
+    ["wheelL", "বাম চাকা", ["motorL"]],  // bam chaka — bam motor lagbe
+    ["wheelR", "ডান চাকা", ["motorR"]],  // dan chaka — dan motor lagbe
+    ["caster", "ক্যাস্টর বল (সাপোর্ট)", ["chassis"]],  // caster ball (samner/pichoner support)
+    ["battery", "ব্যাটারি প্যাক", ["chassis"]],  // battery pack
+    ["arduino", "Arduino বোর্ড", ["chassis"]],  // Arduino board (robot er upor chhoto ta)
+    ["driver", "L298N ড্রাইভার", ["chassis"]],  // L298N driver (robot er upor chhoto ta)
+    ["sensor", "৫-চ্যানেল IR সেন্সর বার", ["chassis"]],  // 5-channel IR sensor bar
+  ];
+  const asmOf = (k) => {  // asmOf(k): kon ongsho lagano hoyeche tar map (true/false)
+    const s = stOf(k);  // kit er state anlam
+    return s.asm || (s.asm = Object.fromEntries(ASM.map((a) => [a[0], true])));  // map na thakle sob true kore banai (mane purno assembled)
+  };
+  const asmDone = (k) => !!k && ASM.every((a) => asmOf(k)[a[0]]);  // asmDone(k): 10 tai lagano hoyeche kina
+  function applyAsm(k) {  // applyAsm(k): map onujayi 3D robot er ongsho dekhay/lukay
+    if (!k || !k.rp) return;  // kit ba robot model na thakle kichu korbo na
+    const a = asmOf(k);  // ekhon er map
+    ASM.forEach(([n]) => {  // prottek ongsho er jonno
+      if (k.rp[n]) k.rp[n].visible = !!a[n];  // lagano thakle dekhai (visible), nahole lukai
+    });
+    try {  // chhayar (shadow) cache refresh kori
+      R.shadowMap.needsUpdate = true;
+    } catch (e) {}  // error hole chup
+    inv();  // screen abar ankar
+  }
+  const anims = [];  // anims: ekhon cholche emon "drop" animation er list
+  function install(k, name, quiet) {  // install(k,name,quiet): ekta ongsho robot e lagay
+    const g = k && k.rp && k.rp[name],  // oi ongsho er 3D group
+      a = ASM.find((x) => x[0] == name);  // ASM list e oi ongsho er info
+    if (!g || !a) return false;  // ongsho nai hole false
+    const as = asmOf(k);  // lagano obosthar map
+    if (as[name]) return false;  // age thekei lagano thakle kichu korbo na
+    if (!a[2].every((d) => as[d])) return false;  // nirbhorshil ongsho (jemon motor) age na lagale lagano jabe na
+    as[name] = true;  // lagano hoyeche bole chinhito
+    g.visible = true;  // ongsho ke dekhai
+    const y0 = g.position.y;  // ongsho er original uchchota (y)
+    g.position.y = y0 + 16;  // 16 unit upore tule dei — ekhan theke niche porbe
+    anims.push({ g, y0, t: 0 });  // animation list e dhukai
+    if (!quiet) {  // quiet na hole (user nije click korle)
+      snd(420 + Math.random() * 200);  // "khat" sound, ektu alada pitch e
+      const w = world(k);  // robot er position
+      camTo(w.x, w.z, 24);  // camera robot er dike niye jai
+    }
+    inv();
+    return true;  // shesh
+  }
+  function uninstallAll(k) {  // uninstallAll: shob ongsho khule fele
+    const as = asmOf(k);  // map
+    ASM.forEach(([n]) => (as[n] = false));  // sob false
+    applyAsm(k);  // 3D te lukai
+  }
+  (function animLoop() {  // animLoop: proti frame e drop animation chalay
+    requestAnimationFrame(animLoop);  // porer frame er jonno abar nijeke dake
+    const n = performance.now(),  // ekhon er somoy
+      dt = Math.min(0.05, (n - (animLoop.l || n)) / 1000);  // ager frame theke koto somoy gelo (max 0.05 sec)
+    animLoop.l = n;  // somoy mone rakhi
+    for (let i = anims.length - 1; i >= 0; i--) {  // shob chalu animation er upor ghuri
+      const a = anims[i];  // ekta animation
+      a.t += dt;  // somoy jog kori
+      const u = Math.min(1, a.t / 0.5),  // u = 0 theke 1 — animation er kotota hoyeche (0.5 sec e shesh)
+        c1 = 1.70158,  // c1 = bounce er constant
+        e = 1 + (c1 + 1) * Math.pow(u - 1, 3) + c1 * Math.pow(u - 1, 2);  // easeOutBack formula — nambar por ektu overshoot kore sundor thamay
+      a.g.position.y = a.y0 + 16 * (1 - e);  // ongsho ke niche namai
+      if (u >= 1) {  // animation shesh hole
+        a.g.position.y = a.y0;  // thik original jaygay boshai
+        anims.splice(i, 1);  // list theke bad dei
+        try {
+          R.shadowMap.needsUpdate = true;  // chhayar refresh
+        } catch (e2) {}
+      }  // shesh
+      inv();  // screen abar ankar
+    }
+  })();
+  window.__lfrBuilt = (cp) => {  // __lfrBuilt: robot toiri hole (ba undo/redo er por) main code eta dake
+    const s = LB.st[cp.id];  // oi kit er ager state ache?
+    if (!s) return;  // nai hole (builder bebohar hoy ni) kichu korbo na
+    cp.gate = s.gate;  // lock obostha ferot boshai
+    applyAsm(cp);  // kon kon ongsho lagano chhilo seta abar apply kori
+  };
+
+  /* ---------- parts tray ---------- */
+  const PARTS = [  // PARTS = parts tray: [add korar key, Bangla naam, ki kaj kore]
+    ["bbf", "ব্রেডবোর্ড (ঐচ্ছিক)", "মডিউলের পিন এখানে বসে। না থাকলেও চলবে — পিন থেকে পিনে সরাসরি তার লাগানো যায়"],  // breadboard
+    ["bat:7.4", "ব্যাটারি 7.4V (2×18650)", "মোটর ও পুরো রোবটের শক্তি"],  // battery 7.4V
+    ["uno", "Arduino Uno", "রোবটের মস্তিষ্ক — কোড চালায়"],  // Arduino Uno
+    ["l298n", "L298N মোটর ড্রাইভার", "Arduino-র ছোট সিগন্যালে বড় কারেন্টে মোটর চালায়"],  // L298N motor driver
+    ["lfr", "LFR রোবট কিট + ট্র্যাক", "চ্যাসিস, ২টি মোটর, চাকা, ৫-চ্যানেল সেন্সর ও রেস ট্র্যাক"],  // LFR robot kit + track
+  ];
+  const have = (key) => {  // have(key): ei part ta workspace e ache kina
+    const t = key.split(":")[0];  // key theke type ber kori ('bat:7.4' → 'bat')
+    return t == "bbf" ? live("bbf").length + live("mini").length > 0 : live(t).length > 0;  // breadboard hole bbf ba mini — duto-ta cholbe; baki gulo type onujayi
+  };
+  const slots = (bb) => {  // slots(bb): breadboard er ojon onujayi sob parts er thik jayga
+    const x = bb.g.position.x,  // breadboard er x
+      z = bb.g.position.z;  // breadboard er z
+    return { l298n: [x - 8.5, z + 3], lfr: [x + 8.5, z + 3], uno: [x, z + 25], bat: [x - 30, z] };  // L298N bam dike (x-8.5), LFR dan dike (x+8.5), Uno samne (z+25), battery bam e (x-30)
+  };
+  function placeAt(k, x, z) {  // placeAt(k,x,z): part ke (x,z) te boshai
+    if (!k) return;  // part na thakle kichu korbo na
+    k.g.position.set(x, 0, z);  // position set
+    if (k.rot) {  // jodi ghuranno thake
+      k.rot = 0;  // ghurano ber kore dei (pin gulo hole er sathe milte hobe)
+      k.g.rotation.y = 0;  // 3D rotation 0
+    }
+    placeHoles(k);  // part er pin gulo breadboard er kon hole e pore seta abar hishab kori
+  }
+  function addPart(key, quiet) {  // addPart(key): ekta part workspace e jog kore
+    const type = key.split(":")[0];  // type ber kori
+    if (have(key)) return live(type)[0];  // age thekei thakle seta-i ferot dei
+    LB.busy = 1;  // busy flag: ei add er jonno panel khulbe na
+    try {  // try = error hole-o flag reset korbo
+      add(key);  // main code er add() function dake
+    } finally {
+      LB.busy = 0;  // flag reset
+    }
+    const k = comps[comps.length - 1],  // notun add howa part (shesh ta) ar breadboard
+      bb = live("bbf")[0];
+    if (!k || k.type != type) return null;  // asha part ar type na milley fail
+    if (bb && (type == "l298n" || type == "lfr")) {  // L298N ba LFR hole breadboard e boshabo
+      const sl = slots(bb)[type];  // oi part er jonno thik jayga
+      placeAt(k, sl[0], sl[1]);  // ta te boshai
+    }
+    rewireAll();  // sob tar er sathe notun connection milai
+    sim();  // circuit simulate kori
+    commit();  // undo history te save kori
+    return k;  // part ferot dei
+  }
+
+  /* ---------- ports / wire plan (auto) ---------- */
+  const hole = (x, z) => {  // hole(x,z): breadboard er (x,z) jayga r hole er key ferot dei
+    const key = hk(x, z);  // hk = hole key khuje ber kore
+    return key ? { x, y: 0, z, key } : null;  // hole thakle {x,y,z,key}, na thakle null
+  };
+  const modHole = (k, pin, row) => {  // modHole(k,pin,row): module er ekta pin er thik niche/pashe breadboard er hole (row = kon sarite)
+    if (!k) return null;  // module na thakle null
+    const X = SENS[k.type],  // module er pin er tothyo
+      i = X.pins.findIndex((p) => p.n == pin);  // pin er naam theke index
+    return i < 0 ? null : hole(k.g.position.x + X.o + i, row);  // pin x = module er x + offset + index; z = row
+  };
+  const bp = (k, n, i) => {  // bp(k,n,i): Arduino/battery er port (pin) er jayga; i = ek naam e ekadhik thakle kon ta
+    if (!k) return null;  // part nai hole null
+    const a = bports(k).filter((q) => q.n == n)[i || 0];  // oi naam er i-tomo port
+    return a ? { x: a.x, y: a.y, z: a.z, key: a.key } : null;  // port er x,y,z ar key ferot dei
+  };
+  function steps() {  // steps(): auto mode er sob dhap (ar prottek dhap e kon kon wire)
+    const L = one("l298n"),  // L = L298N
+      K = one("lfr"),  // K = LFR kit
+      U = one("uno"),  // U = Arduino Uno
+      B = one("bat");  // B = battery
+    const W = (c, a, b, t) => ({ c, a, b, t });  // W(): ekta wire er description: rong, shuru, shesh (function — jate wire banate giye tokhon jayga hishab hoy), likhito naam
+    const ctl = [  // ctl: L298N er control pin → Arduino pin number
+        ["ENA", 9],  // ENA → D9
+        ["IN1", 7],  // IN1 → D7
+        ["IN2", 8],  // IN2 → D8
+        ["IN3", 12],  // IN3 → D12
+        ["IN4", 13],  // IN4 → D13
+        ["ENB", 10],  // ENB → D10
+      ],
+      mot = [  // mot: L298N OUT pin → robot motor pin, ar breadboard er kon sarite wire lagbe
+        ["OUT1", "ML+", 6],  // OUT1 → ML+ (sari 6)
+        ["OUT2", "ML−", 5],  // OUT2 → ML− (sari 5)
+        ["OUT3", "MR+", 4],  // OUT3 → MR+ (sari 4)
+        ["OUT4", "MR−", 2],  // OUT4 → MR− (sari 2)
+      ];
+    return [  // dhap er list shuru
+      {  // dhap 1: jantrangsho sajano
+        id: "parts",  // id
+        t: "যন্ত্রাংশ সাজানো",  // title (Bangla)
+        focus: "bench",  // camera kon dike dekhabe
+        d: "ব্রেডবোর্ড, ব্যাটারি 7.4V, Arduino Uno, L298N ড্রাইভার ও LFR রোবট কিট জায়গামতো বসানো হয়েছে। রোবটের চ্যাসিস, মোটর, চাকা, সেন্সর বার — সব অ্যাসেম্বল করা। এবার শুধু তার (জাম্পার) লাগানো বাকি।",  // bekkha (kon kaj, keno)
+        w: [],  // ei dhap e kono wire nai
+      },
+      {  // dhap 2: battery theke L298N
+        id: "pwr",  // id
+        t: "ব্যাটারি → L298N (মোটরের পাওয়ার)",  // title
+        focus: "bat",  // camera battery er dike
+        d: "মোটর বেশি কারেন্ট টানে, তাই Arduino থেকে নয় — সরাসরি ব্যাটারি থেকে L298N-এর মাধ্যমে চলে। লাল তার: ব্যাটারি (+) → L298N VS। কালো তার: ব্যাটারি (−) → L298N GND।",  // bekkha
+        w: [  // ei dhap er wire list
+          W(  // wire 1: battery + (lal) → L298N VS
+            RED,  // rong lal
+            () => bp(B, "+"),  // shuru = battery + port
+            () => modHole(L, "VS", 6),  // shesh = L298N VS pin er breadboard hole (sari 6)
+            "ব্যাটারি + → L298N VS",  // wire er likhito naam
+          ),
+          W(  // wire 2: battery − (kalo) → L298N GND
+            BLK,  // rong kalo
+            () => bp(B, "−"),  // shuru = battery − port
+            () => modHole(L, "GND", 6),  // shesh = L298N GND hole
+            "ব্যাটারি − → L298N GND",  // likhito naam
+          ),
+        ],
+      },
+      {  // dhap 3: common ground
+        id: "gnd",  // id
+        t: "কমন গ্রাউন্ড (GND)",  // title
+        focus: "bench",  // camera
+        d: "L298N আর Arduino আলাদা দুটি সার্কিট — দুটোর GND না মেলালে Arduino-র সিগন্যাল L298N বুঝতে পারে না। তাই L298N GND ↔ Arduino GND যুক্ত করা হলো। (বাস্তবেও এই নিয়ম।)",  // bekkha: duto alada circuit er GND na melale signal bujhe na
+        w: [  // wire list
+          W(  // L298N GND → Arduino GND (kalo)
+            BLK,  // rong kalo
+            () => modHole(L, "GND", 5),  // shuru = L298N GND hole (sari 5)
+            () => bp(U, "GND", 0),  // shesh = Arduino er prothom GND port
+            "L298N GND → Arduino GND",  // likhito naam
+          ),
+        ],
+      },
+      {  // dhap 4: sensor power
+        id: "sp",  // id
+        t: "সেন্সরের পাওয়ার (5V)",  // title
+        focus: "bench",  // camera
+        d: "IR সেন্সর ৫V-এ চলে। Arduino-র 5V → সেন্সর VCC এবং GND → সেন্সর GND। সতর্কতা: ব্যাটারির ৭.৪V ভুল করে সেন্সরে দিলে সেন্সর পুড়ে যাবে!",  // bekkha: sensor 5V e chole; 7.4V dile pure jabe
+        w: [  // wire list
+          W(  // Arduino 5V → sensor VCC (lal)
+            RED,  // rong lal
+            () => bp(U, "5V"),  // shuru = Arduino 5V
+            () => modHole(K, "VCC", 6),  // shesh = LFR VCC pin hole
+            "Arduino 5V → সেন্সর VCC",  // likhito naam
+          ),
+          W(  // Arduino GND → sensor GND (kalo)
+            BLK,  // rong kalo
+            () => bp(U, "GND", 1),  // shuru = Arduino er 2nd GND port
+            () => modHole(K, "GND", 6),  // shesh = LFR GND hole
+            "Arduino GND → সেন্সর GND",  // likhito naam
+          ),
+        ],
+      },
+      {  // dhap 5: sensor signal
+        id: "sig",  // id
+        t: "সেন্সরের সিগন্যাল (S1–S5 → D2–D6)",  // title
+        focus: "bench",  // camera
+        d: "৫টি সেন্সর কালো লাইন দেখলে HIGH (১) দেয়। এই ৫টি সিগন্যাল Arduino-র D2 থেকে D6 পিনে যায়, Arduino কোডে digitalRead করে লাইনের অবস্থান বোঝে।",  // bekkha: 5 ta sensor er output Arduino D2..D6 te
+        w: [1, 2, 3, 4, 5].map((i) =>  // S1..S5 er jonno 5 ta wire (map diye toiri)
+          W(  // prottek wire
+            GREEN,  // rong sobuj
+            () => modHole(K, "S" + i, 5),  // shuru = LFR er Si pin hole
+            () => bp(U, String(i + 1)),  // shesh = Arduino er D(i+1) port
+            "সেন্সর S" + i + " → Arduino D" + (i + 1),  // likhito naam
+          ),
+        ),
+      },
+      {  // dhap 6: motor control
+        id: "ctl",  // id
+        t: "মোটর কন্ট্রোল (ENA, IN1–IN4, ENB)",  // title
+        focus: "bench",  // camera
+        d: "IN1/IN2 বাম মোটরের দিক ঠিক করে, IN3/IN4 ডান মোটরের। ENA/ENB হলো PWM গতি-নিয়ন্ত্রণ পিন (analogWrite)। কোডের সাথে মিলিয়ে: ENA→D9, IN1→D7, IN2→D8, IN3→D12, IN4→D13, ENB→D10।",  // bekkha: IN pin = dik, EN pin = PWM speed
+        w: ctl.map(([n, d]) =>  // ctl list theke 6 ta wire
+          W(  // prottek wire
+            BLUE,  // rong nil
+            () => modHole(L, n, 5),  // shuru = L298N er pin hole
+            () => bp(U, String(d)),  // shesh = Arduino er pin
+            "L298N " + n + " → Arduino D" + d,  // likhito naam
+          ),
+        ),
+      },
+      {  // dhap 7: motor output
+        id: "mot",  // id
+        t: "মোটর আউটপুট (OUT1–OUT4)",  // title
+        focus: "bench",  // camera
+        d: "L298N-এর মোটর আউটপুট রোবটের মোটরে যায়: OUT1/OUT2 → বাম মোটর (ML+/ML−), OUT3/OUT4 → ডান মোটর (MR+/MR−)। উল্টো লাগালে ওই পাশের চাকা উল্টো দিকে ঘুরবে।",  // bekkha: OUT1/2 = bam motor, OUT3/4 = dan motor; ulto lagale chaka ulto ghurbe
+        w: mot.map(([o, m, r]) =>  // mot list theke 4 ta wire
+          W(  // prottek wire
+            ORANGE,  // rong komola
+            () => modHole(L, o, r),  // shuru = L298N OUT pin hole
+            () => modHole(K, m, r),  // shesh = robot er motor pin hole (alada sari, jate wire gulo ek line e na pore)
+            "L298N " + o + " → রোবট " + m,  // likhito naam
+          ),
+        ),
+      },
+      {  // dhap 8: Check Connection (wire noy, ekta action)
+        id: "check",  // id
+        t: "Check Connection (সংযোগ পরীক্ষা)",  // title
+        focus: "bench",  // camera
+        d: "বাস্তবে মাল্টিমিটার দিয়ে কন্টিনিউটি টেস্ট করা হয়। এখানে চেক বাটন প্রতিটি তারের শুদ্ধতা, শর্ট সার্কিট, ওভারভোল্টেজ — সব দেখে রিপোর্ট দেয়। সব ঠিক থাকলেই রোবট ট্র্যাকে ছাড়া যাবে।",  // bekkha: multimeter continuity test er moto
+        w: [],  // kono wire nai
+        act: "check",  // act = 'check' mane ei dhap e check button er kaj chalabe
+      },
+      {  // dhap 9: code upload
+        id: "code",  // id
+        t: "কোড আপলোড",  // title
+        focus: "bench",  // camera
+        d: "LFR কোড Arduino-তে আপলোড হচ্ছে: ৫টি সেন্সর পড়ে লাইনের error বের করে, তারপর বাম-ডান মোটরের গতি কমবেশি করে রোবটকে লাইনে রাখে (P কন্ট্রোল)।",  // bekkha: code kibhabe kaj kore
+        w: [],  // kono wire nai
+        act: "code",  // act = 'code' (code upload)
+      },
+      {  // dhap 10: track e chhara
+        id: "go",  // id
+        t: "ট্র্যাকে ছাড়া",  // title
+        focus: "track",  // camera track er dike
+        d: "চেক পাস, কোড আপলোড হয়েছে — রোবটকে স্টার্ট লাইনে বসিয়ে ছেড়ে দেওয়া হলো। এখন থেকে সবকিছু বাস্তবের মতো: মোটরের ভোল্টেজ, সেন্সর, কোড — সব মিলে রোবট চলে।",  // bekkha
+        w: [],  // kono wire nai
+        act: "go",  // act = 'go' (robot ke track e chhare)
+      },
+    ];
+  }
+
+  /* ---------- connection check ---------- */  // ---- connection check: circuit er sob net (shorto jora tar-er lain) ber kora ----
+  function netF() {  // netF(): union-find diye bole dei kon duto jayga electrically ek-i line
+    const U = new Map(),  // U = prottek key er "boss" (representative) er map
+      F = (k) => {  // F(k): key k er boss ber kore
+        if (k == null) return null;  // key na thakle null
+        if (!U.has(k)) U.set(k, k);  // prothom bar dekhle nijei nijer boss
+        let r = k;  // r = ekhon er candidate boss
+        while (U.get(r) !== r) r = U.get(r);  // boss er boss khuje shesh boss ber kori
+        return r;  // shesh boss ferot dei
+      },
+      J = (a, b) => {  // J(a,b): duto key ke ek line e jora dei
+        if (a != null && b != null) {  // duto-i thakle
+          const x = F(a),  // a er boss
+            y = F(b);  // b er boss
+          if (x !== y) U.set(x, y);  // boss alada hole ek ta ke arekta er under e dei
+        }
+      };
+    comps.forEach((k) => {  // workspace er proti part er jonno
+      if (k.dead) return;  // pora part ignore
+      if (k.type == "jmp") J(k.a, k.b);  // jumper wire hole: tar duto prantho ek line
+      else if (k.type == "uno") {  // Arduino hole
+        const g = bports(k).filter((q) => q.n == "GND");  // Arduino er sob GND port
+        g.forEach((q) => J(q.key, g[0].key));  // sob GND ke prothom GND er sathe jora dei (Uno er bhitore GND ek)
+      }
+    });
+    comps.forEach((k) => {  // breadboard chhara wire: pin er nijer key ar hole key ek line e jori (pin pore hole e boshle)
+      if (k.id >= 0 && !k.dead && TO[k.type])  // je part er pin ache
+        TO[k.type].forEach(([dx, dz]) => {  // proti pin
+          const own = pkKey(k, dx, dz),  // pin er nijer key
+            hh = hk(...tp(k, dx, dz));  // pin er niche hole thakle tar key
+          if (hh && wiredKey(own)) J(own, hh);  // duto-i thakle jora dei
+        });
+    });
+    return F;  // F function ferot dei
+  }
+  function labeled(F) {  // labeled(F): proti "naam deya pin" (BAT+, UNO.D2, L298N.IN1...) er list, sathe tar net
+    const out = [],  // out = list, push = list e ek ta pin jog kore (key, net soho)
+      push = (lab, key) => out.push({ lab, key, net: key ? F(key) : null });
+    const bt = one("bat");  // battery
+    if (bt) bports(bt).forEach((q) => push("BAT" + q.n, q.key));  // battery r duto port (BAT+ / BAT−)
+    const u = one("uno");  // Arduino
+    if (u) bports(u).forEach((q) => push("UNO." + (/^\d+$/.test(q.n) ? "D" + q.n : q.n), q.key));  // Arduino r proti port: digital pin hole 'D2' naam, baki jemon '5V', 'GND'
+    [  // duto module: L298N ar LFR kit
+      ["l298n", "L298N"],
+      ["lfr", "LFR"],
+    ].forEach(([t, nm]) => {  // proti module er jonno
+      const k = one(t);  // part ta
+      if (!k) return;  // na thakle skip
+      const X = SENS[t];  // module er pin list
+      X.pins.forEach((p, i) => push(nm + "." + p.n, H(k, X.o + i, 0)));  // proti pin er breadboard hole key (H) soho list e jog
+    });
+    return out;  // list ferot
+  }
+  const nm0 = (t) => (t == "l298n" ? "L298N" : "LFR");  // module type theke label prefix
+  const GNDS = ["BAT−", "L298N.GND", "UNO.GND", "LFR.GND"],  // GNDS = je pin gulo sob ek GND line e thaka uchit
+    PWRS = ["BAT+", "L298N.VS", "UNO.VIN"],  // PWRS = battery + er line e jara thakte pare
+    V5S = ["UNO.5V", "LFR.VCC", "L298N.5V"];  // V5S = 5V line e jara thakte pare
+  const PAIRS = [  // PAIRS = "ei duto pin ek line e thakte hobe" er list — check er mul spec
+    { id: "pwr", c: "পাওয়ার", a: "BAT+", b: "L298N.VS", net: PWRS, t: "ব্যাটারি (+) → L298N VS" },  // battery + ↔ L298N VS
+    { id: "g1", c: "পাওয়ার", a: "BAT−", b: "L298N.GND", net: GNDS, t: "ব্যাটারি (−) → L298N GND" },  // battery − ↔ L298N GND
+    { id: "g2", c: "পাওয়ার", a: "L298N.GND", b: "UNO.GND", net: GNDS, t: "কমন GND: L298N GND ↔ Arduino GND" },  // L298N GND ↔ Arduino GND (common)
+    { id: "g3", c: "পাওয়ার", a: "UNO.GND", b: "LFR.GND", net: GNDS, t: "Arduino GND → সেন্সর GND" },  // Arduino GND ↔ sensor GND
+    { id: "v5", c: "পাওয়ার", a: "UNO.5V", b: "LFR.VCC", net: V5S, t: "Arduino 5V → সেন্সর VCC" },  // Arduino 5V ↔ sensor VCC
+    ...[1, 2, 3, 4, 5].map((i) => ({  // S1..S5 ↔ D2..D6 (5 ta pair)
+      id: "s" + i,  // id
+      c: "সেন্সর সিগন্যাল",  // category
+      a: "LFR.S" + i,  // a = sensor pin
+      b: "UNO.D" + (i + 1),  // b = Arduino pin
+      net: ["LFR.S" + i, "UNO.D" + (i + 1)],  // net = ei line e kebol ei duto pin thakte pare
+      t: "সেন্সর S" + i + " → Arduino D" + (i + 1),  // likhito naam
+    })),
+    ...[  // motor control pair: ENA/IN1/IN2/IN3/IN4/ENB ↔ Arduino pin
+      ["ENA", 9],
+      ["IN1", 7],
+      ["IN2", 8],
+      ["IN3", 12],
+      ["IN4", 13],
+      ["ENB", 10],
+    ].map(([n, d]) => ({ id: n, c: "মোটর কন্ট্রোল", a: "L298N." + n, b: "UNO.D" + d, net: ["L298N." + n, "UNO.D" + d], t: "L298N " + n + " → Arduino D" + d })),  // pair banai
+    ...[  // motor output pair: OUT1..OUT4 ↔ robot ML+/ML−/MR+/MR−
+      ["OUT1", "ML+"],
+      ["OUT2", "ML−"],
+      ["OUT3", "MR+"],
+      ["OUT4", "MR−"],
+    ].map(([o, m]) => ({ id: o, c: "মোটর আউটপুট", a: "L298N." + o, b: "LFR." + m, net: ["L298N." + o, "LFR." + m], t: "L298N " + o + " → রোবট " + m })),
+  ];
+  const disp = (l) =>  // disp(): pin er internal naam ke Bangla/porar moto naame bodlay
+    l.replace("BAT+", "ব্যাটারি (+)").replace("BAT−", "ব্যাটারি (−)").replace("UNO.D", "Arduino D").replace("UNO.", "Arduino ").replace("L298N.", "L298N ").replace("LFR.", "রোবট ");
+  function compute() {  // compute(): sob check chalay, report ferot dei
+    const F = netF(),  // net function
+      L = labeled(F),  // sob naam deya pin
+      items = [],  // pair-wise result list
+      glob = [];  // safety (global) bhul list
+    const k = kit(),  // robot kit
+      partsOk = [];  // parts upostithi list
+    PARTS.forEach(([key, nm]) => partsOk.push({ t: nm, ok: have(key) || key == "bbf" }));  // breadboard optional (na thakle-o tar diye sorasori jora jay)  // proti part er achhe kina
+    const miss = partsOk.filter((p) => !p.ok);  // je part gulo nai
+    // modules seated in breadboard holes
+    const unseated = [];  // bosheni emon module er list
+    [
+      ["l298n", "L298N"],
+      ["lfr", "রোবট কিট"],
+    ].forEach(([t, nm]) => {  // proti module er jonno
+      const q = one(t);  // part ta
+      if (!q) return;  // nai hole skip
+      const X = SENS[t];  // pin tothyo
+      const need = new Set(PAIRS.flatMap((pp) => [pp.a, pp.b]));  // je pin gulo spec e dorkar
+      const bad = X.pins.filter((p, i) => need.has(nm0(t) + "." + p.n) && !H(q, X.o + i, 0));  // dorkari pin jar na hole na wire
+      if (bad.length) unseated.push(nm + ": " + bad.length + "টি দরকারি পিন কোথাও যুক্ত নয় (ছিদ্রে বসেনি / তার নেই)");  // thakle report e jog kori
+    });
+    PAIRS.forEach((p) => {  // proti pair check
+      const ea = L.filter((x) => x.lab == p.a),  // a pin er list
+        eb = L.filter((x) => x.lab == p.b),  // b pin er list
+        it = { id: p.id, c: p.c, t: p.t, ok: false, msg: "" };  // result object (ok shurute false)
+      if (!ea.length || !eb.length) {  // kono ek ta pin er part-i nai
+        it.msg = "পার্ট নেই: " + disp(!ea.length ? p.a : p.b).split(" ")[0];  // message: "part nai"
+      } else if (!ea.some((x) => x.net) || !eb.some((x) => x.net)) {  // pin ache kintu hole e bosheni
+        it.msg = "মডিউলের পিন ব্রেডবোর্ডে বসানো নেই এবং সরাসরি তারও লাগানো নেই";  // message: "breadboard e boshano nai"
+      } else {  // duto-i hole e ache — ekhon net milai
+        const hit = ea.find((a) => a.net && eb.some((b) => b.net === a.net));  // a r b ek-i net e kina (hit)
+        if (!hit) {  // ek net e nai
+          const oth = (x) => {  // oth(): ei pin ta bhul kono pin er sathe jukto kina (bhul pin hint)
+              const q = x.find((e) => e.net);  // prothom pin jar net ache
+              return q ? [...new Set(L.filter((y) => y.net === q.net && y.lab !== q.lab && !p.net.includes(y.lab)).map((y) => y.lab))].slice(0, 3) : [];  // oi net e thaka onno pin (je allowed noy) max 3
+            },
+            na = oth(ea),  // a er bhul-jukto pin
+            nb = oth(eb);  // b er bhul-jukto pin
+          it.msg =  // message gotha: "A o B jukto nei"
+            disp(p.a) +
+            " ও " +
+            disp(p.b) +
+            " যুক্ত নেই।" +
+            (na.length ? " (" + disp(p.a) + " এখন " + na.map(disp).join(", ") + " এর সাথে যুক্ত — ভুল পিন?)" : "") +  // bhul pin thakle hint: "A ekhon X er sathe jukto — vul pin?"
+            (nb.length ? " (" + disp(p.b) + " এখন " + nb.map(disp).join(", ") + " এর সাথে যুক্ত — ভুল পিন?)" : "");  // b er jonno ekhoi
+        } else {  // ek net e achhe — ekhon extra pin ache kina
+          const ex = [...new Set(L.filter((x) => x.net === hit.net && !p.net.includes(x.lab)).map((x) => x.lab))];  // ei net e thaka onno pin je allowed noy
+          if (ex.length) {  // extra thakle
+            it.msg = "ভুল সংযোগ: এই লাইনে " + ex.slice(0, 4).map(disp).join(", ") + " ও যুক্ত হয়ে আছে";  // message: "vul sanyog: ekhane X o jukto"
+          } else it.ok = true;  // extra nai — pair ঠিক
+        }
+      }
+      items.push(it);  // result list e rakhi
+    });
+    // safety
+    const bpl = L.find((x) => x.lab == "BAT+"),  // battery + er pin
+      bmi = L.find((x) => x.lab == "BAT−");  // battery − er pin
+    if (bpl && bmi && bpl.net && bpl.net === bmi.net) glob.push("শর্ট সার্কিট! ব্যাটারির (+) আর (−) সরাসরি যুক্ত — ব্যাটারি গরম হয়ে পুড়ে যাবে");  // (+) ar (−) ek net e = short circuit
+    if (bpl && bpl.net) {  // battery + er net e
+      const bad = [...new Set(L.filter((x) => x.net === bpl.net && /^(LFR\.(VCC|S\d)|UNO\.(5V|3V3|D\d+|A\d))$/.test(x.lab)).map((x) => x.lab))];  // sensor/Arduino er chhoto-voltage pin thakle (7.4V e pure jabe)
+      if (bad.length) glob.push("ব্যাটারি (+) সরাসরি " + bad.slice(0, 3).map(disp).join(", ") + " এ আছে — ৭.৪V পেলে ওগুলো পুড়ে যাবে!");  // thakle jhuki message
+    }
+    const bt = one("bat");  // battery
+    if (bt && (bt.v < 5.5 || bt.v > 9)) glob.push("ব্যাটারি " + bt.v + "V — LFR-এর জন্য ৬V–৯V ঠিক (৭.৪V আদর্শ)। " + (bt.v > 9 ? "বেশি ভোল্টেজে মোটর পুড়বে।" : "কম ভোল্টেজে মোটর ঘুরবে না।"));  // battery voltage 5.5V er kom ba 9V er beshi hole warning
+    const dead = comps.filter((c) => c.dead);  // pure jawa part
+    if (dead.length) glob.push("পুড়ে যাওয়া পার্ট আছে — সিলেক্ট করে ♻ রিপ্লেস করুন");  // thakle warning
+    const asmOk = k ? asmDone(k) : false,  // robot puro assembled kina (asmOk) ar kota lagano (asmN)
+      asmN = k ? ASM.filter((a) => asmOf(k)[a[0]]).length : 0;
+    const nOk = items.filter((i) => i.ok).length;  // koyta pair thik
+    const ok = !miss.length && nOk == items.length && !glob.length && asmOk;  // breadboard optional: pin wire diye jukto hole-o cholbe  // sob thik hole ok: part ache + module bosheche + sob pair thik + kono safety bhul nai + robot assembled
+    return { ok, items, glob, miss, unseated, asmOk, asmN, nOk, nTot: items.length };  // report ferot dei
+  }
+  function sigNow() {  // sigNow(): workspace er "signature" — wire/part/assembly bodlale eta bodlay (check er por kichu bodlalo kina bujhte)
+    const jm = comps  // sob jumper
+      .filter((c) => c.type == "jmp")  // jumper gulo
+      .map((c) => c.a + "|" + c.b)  // duto prantho er key text
+      .sort()  // sort kore jate order er upor nirbhor na kore
+      .join(",");  // ek string e jora
+    return (
+      jm +
+      ";" +
+      comps  // baki part gulo
+        .filter((c) => c.type != "jmp")  // jumper noy emon
+        .map((c) => c.type + c.id + (c.dead ? "x" : "") + Math.round(c.g.position.x * 2) + "," + Math.round(c.g.position.z * 2))  // type+id+dead+position (adha unit er hishabe)
+        .join(";") +  // string jora
+      ";" +
+      (kit() ? JSON.stringify(asmOf(kit())) : "")  // robot assembly er obostha
+    );
+  }
+  function doCheck() {  // doCheck(): Check button — report toiri kore, gate set kore
+    const k = kit();  // kit
+    LB.rep = compute();  // report toiri
+    LB.repSig = sigNow();  // ei muhurter signature mone rakhi
+    if (k) {  // kit thakle
+      const g = stOf(k).gate;  // ekhon er gate
+      if (LB.rep.ok) {  // check pass hole
+        if (g != "released") setGate(k, "checked");  // ager theke released na hole 'checked' kore dei
+      } else setGate(k, "building");  // fail hole 'building' (lock)
+    }
+    snd(LB.rep.ok ? 700 : 220, 0.12);  // pass = unchu sur, fail = nichu sur
+    if (LB.rep.ok) LB.note = "";  // pass hole error note muche dei
+    render();  // panel abar ankar
+    return LB.rep;  // report ferot
+  }
+
+  /* ---------- code / release ---------- */
+  const progOn = () => {  // progOn(): Arduino te code ekhon chalche kina
+    try {
+      return !!(prog && prog.k && prog.k.type == "uno");  // prog thakle ar seta Uno er hole true
+    } catch (e) {  // error hole
+      return false;  // false
+    }
+  };
+  function uploadCode() {  // uploadCode(): LFR code Arduino te upload kore
+    const u = one("uno");  // Arduino
+    if (!u) {  // nai hole
+      LB.note = "আগে Arduino যোগ করুন";  // panel e note
+      render();
+      return false;  // false ferot
+    }
+    const src = (window.TPL && TPL[TPLN]) || (typeof TPL != "undefined" && TPL[TPLN]);  // TPL theke LFR code ta
+    if (!src) {  // pai ni hole
+      LB.note = "LFR কোড টেমপ্লেট পাওয়া যায়নি";  // note
+      render();
+      return false;  // false
+    }
+    try {  // code editor box e-o code ta boshai
+      document.getElementById("src").value = src;
+    } catch (e) {}
+    startSketch(u, src);  // startSketch: Arduino te code upload + Run shuru
+    snd(600, 0.1);  // upload sound
+    render();
+    return true;  // true
+  }
+  function release() {  // release(): robot ke track e chhare
+    const k = kit();  // kit
+    if (!k) return;  // nai hole kichu na
+    if (!LB.rep || !LB.rep.ok || LB.repSig != sigNow()) {  // check ager ba shesh check er por kichu bodle gele
+      doCheck();  // abar check chalai
+      if (!LB.rep.ok) {  // ekhono fail
+        LB.note = "সংযোগে সমস্যা আছে — ট্র্যাকে ছাড়ার আগে ঠিক করুন";  // note: age thik korun
+        render();  // panel ankar
+        return;  // chhere dei (release hobe na)
+      }
+    }
+    setGate(k, "released");  // gate = 'released' — ekhon thekei robot er physics (lfrTick) robot ke chalate dey
+    robReset(k);  // robot ke start line e boshai
+    if (!progOn()) uploadCode();  // code na challe upload kore dei
+    else if (!run) {  // code cholche kintu Run bondho
+      run = true;  // run chalu
+      syncRun();  // Run button er shobdo/rong update
+      sim();  // simulate
+    }
+    const tg = k.tg;  // track er 3D group
+    camTo(k.g.position.x + tg.position.x, k.g.position.z + tg.position.z, 26 + Math.max(k.tw * 0.8, k.th * 1.05));  // camera track er dike
+    snd(880, 0.15);  // shuru sound
+    render();  // panel ankar
+  }
+  function pickUp() {  // pickUp(): robot ke tule nei (abar edit korar jonno)
+    const k = kit();  // kit
+    if (!k) return;  // nai hole
+    robReset(k);  // robot start e
+    setGate(k, LB.repSig == sigNow() && LB.rep && LB.rep.ok ? "checked" : "building");  // wiring bodole nai hole 'checked', nahole 'building'
+    run = false;  // Run bondho
+    syncRun();  // Run button update
+    stopSketch();  // code thamai
+    sim();  // simulate
+    render();  // panel ankar
+  }
+  function reseat() {  // reseat(): jodi module breadboard theke sore jay, abar thik jaygay boshay
+    const bb = live("bbf")[0];  // breadboard
+    if (!bb) {  // nai hole
+      LB.note = "আগে ব্রেডবোর্ড যোগ করুন";  // note
+      return;  // ferot
+    }
+    const sl = slots(bb);  // thik jayga gulo
+    ["l298n", "lfr"].forEach((t) => {  // L298N ar LFR duto-ke
+      const k = one(t);  // part
+      if (k) placeAt(k, sl[t][0], sl[t][1]);  // thik jaygay boshai
+    });
+    rewireAll();  // connection milai
+    sim();  // simulate
+    commit();  // undo history save
+    LB.rep = null;  // ager check report muche dei
+    camTo(bb.g.position.x - 4, bb.g.position.z + 12, 76);  // camera breadboard e
+    snd(560);  // sound
+  }
+  function backToStart() {  // backToStart(): robot ke start line e ferot ane
+    const k = kit();  // kit
+    if (k) {  // thakle
+      robReset(k);  // robot ke start line e boshai
+      inv();  // screen ankar
+    }
+  }
+
+  /* ---------- auto build ---------- */  // ---- auto build: workspace sajano + dhap e dhap e wire lagano ----
+  function clearWires() {  // clearWires(): sob jumper wire muche dei
+    comps.filter((c) => c.type == "jmp").forEach(removeComp);  // jmp type er sob part remove
+  }
+  function autoStart() {  // autoStart(): "Auto build" button — sob kichu notun kore sajay
+    stopSketch();  // cholchhe emon code thamai
+    run = false;  // Run bondho
+    syncRun();  // Run button update
+    if (wmode) {  // Wire mode on thakle
+      const w = document.getElementById("wb");  // Wire button
+      if (w) w.click();  // click kore wire mode bondho kori
+    }
+    comps.slice().forEach(removeComp);  // workspace er sob part (ager kit, mini board, tar...) muche dei — clean slate
+    select(null);  // selection muche dei
+    LB.st = {};  // ager builder state muche dei
+    LB.rep = null;  // ager check report muche dei
+    let bb = live("bbf")[0];  // breadboard khuji
+    if (!bb) {  // na thakle
+      addPart("bbf");  // notun breadboard jog kori
+      bb = live("bbf")[0];  // ta niye nei
+    }
+    if (bb) {  // breadboard thakle
+      bb.g.position.set(0, 0, 0);  // origin (0,0) e boshai
+      placeHoles(bb);  // tar hole gulo update
+    }
+    const sl = slots(bb);  // baki parts er thik jayga
+    ["bat:7.4", "uno", "l298n", "lfr"].forEach((key) => addPart(key));  // battery, Arduino, L298N, LFR kit jog kori
+    const m = { bat: one("bat"), uno: one("uno"), l298n: one("l298n"), lfr: one("lfr") };  // shob part er reference
+    placeAt(m.bat, ...sl.bat);  // battery ke thik jaygay
+    placeAt(m.uno, ...sl.uno);  // Arduino ke thik jaygay
+    placeAt(m.l298n, ...sl.l298n);  // L298N ke breadboard e (pin hole e)
+    placeAt(m.lfr, ...sl.lfr);  // LFR kit ke breadboard e
+    const k = m.lfr;  // kit
+    LB.mode = "auto";  // mode = auto
+    stOf(k);  // kit er state toiri
+    setGate(k, "building");  // prothome lock ('building')
+    const as = asmOf(k);  // assembly map
+    ASM.forEach(([n]) => (as[n] = false));  // shurute sob ongsho khule rakhi (false)
+    applyAsm(k);  // 3D te lukai
+    ASM.forEach(([n], i) =>  // 10 ta ongsho ek ek kore (110ms gap e) lagai — drop animation
+      setTimeout(  // timer
+        () => {  // install
+          install(k, n, 1);  // quiet mode e lagai
+        },
+        150 + i * 110,  // delay = 150ms + index*110ms
+      ),
+    );
+    rewireAll();  // connection milai
+    sim();  // simulate
+    commit();  // undo history save
+    LB.rep = null;  // check report nai
+    LB.auto = { n: 0, cnt: [0], play: 0, timer: 0 };  // auto er dhap counter: 0 (dhap 1 'parts' shesh)
+    LB.view = "auto";  // panel e auto view
+    const bc = bb.g.position;  // breadboard position
+    camTo(bc.x - 4, bc.z + 12, 78);  // camera breadboard e
+    render();  // panel ankar
+  }
+  function stepRun(i) {  // stepRun(i): auto er i-tomo dhap chalay
+    const S = steps(),  // sob dhap
+      s = S[i];  // ei dhap
+    if (!s) return;  // nai hole
+    if (s.act == "check") {  // dhap = check hole
+      doCheck();  // check chalai
+    } else if (s.act == "code") {  // dhap = code hole
+      uploadCode();  // code upload
+    } else if (s.act == "go") {  // dhap = go hole
+      release();  // track e chhari
+    } else if (s.w.length) {  // dhap e wire thakle
+      comps.filter((c) => c.type == "jmp").forEach((w) => hiW(w, 0));  // ager dhap er wire er highlight muche dei
+      let n = 0;  // koyta wire lagalam
+      s.w.forEach((w) => {  // prottek wire spec er jonno
+        const a = w.a(),  // shuru ar shesh ber kori
+          b = w.b();
+        if (a && b) {  // duto-ta paoa gele
+          const j = mkWire(a, b, w.c);  // 3D wire toiri (mkWire)
+          hiW(j, 1);  // notun wire highlight kori
+          n++;  // ginte jog
+        }
+      });
+      LB.auto.cnt[i] = n;  // ei dhap e koyta wire (back korar jonno)
+      rewireAll();  // sanyog milai
+      sim();  // simulate
+      commit();  // undo history save
+      snd(500 + i * 40, 0.06);  // dhap er sathe sur boro hoy
+    } else LB.auto.cnt[i] = 0;  // wire nai hole count 0
+    focusFor(s.focus);  // ei dhap er jonno camera
+  }
+  function focusFor(f) {  // focusFor(f): dhap onujayi camera kothay jabe
+    const bb = live("bbf")[0],  // breadboard
+      k = one("lfr"),  // LFR kit
+      b = one("bat"),  // battery
+      u = one("uno");  // Arduino
+    if (f == "bat" && b) {  // 'bat' hole battery dike
+      camTo(b.g.position.x + 8, b.g.position.z + 4, 52);  // battery er pashe
+    } else if (f == "track" && k && k.tg) {  // 'track' hole track er dike
+      camTo(k.g.position.x + k.tg.position.x, k.g.position.z + k.tg.position.z, 26 + Math.max(k.tw * 0.8, k.th * 1.05));  // track er madhhoye, track er size onujayi dure
+    } else if (bb) {  // nahole breadboard er dike
+      camTo(bb.g.position.x - 2, bb.g.position.z + 13, 74);  // breadboard er samne
+    }
+  }
+  function autoNext() {  // autoNext(): porer dhap
+    const S = steps();  // sob dhap
+    if (LB.auto.n >= S.length - 1) {  // shesh dhap hole
+      stopPlay();  // auto-play thamai
+      return;  // ar kichu korbo na
+    }
+    LB.auto.n++;  // dhap counter ek barai
+    stepRun(LB.auto.n);  // oi dhap chalai
+    render();  // panel ankar
+  }
+  function autoBack() {  // autoBack(): ager dhap e ferot
+    const a = LB.auto;  // auto state
+    if (a.n <= 0) return;  // prothom dhap e ar peche jawa jay na
+    const S = steps(),  // ekhon er dhap
+      s = S[a.n];  // dhap ta
+    if (s.w && s.w.length) {  // wire er dhap hole
+      const js = comps.filter((c) => c.type == "jmp");  // sob jumper
+      js.slice(Math.max(0, js.length - (a.cnt[a.n] || 0))).forEach(removeComp);  // shesh e jora koyta wire remove kori
+      rewireAll();  // sanyog milai
+      sim();  // simulate
+      commit();  // undo history
+    } else if (s.act == "go") {  // 'go' dhap hole robot tule nei
+      pickUp();
+    } else if (s.act == "code") {  // 'code' dhap hole code thamai
+      stopSketch();  // thamai
+      sim();  // simulate
+    } else if (s.act == "check") {  // 'check' dhap hole lock kore dei
+      const k = kit();  // kit
+      if (k) setGate(k, "building");  // lock
+      LB.rep = null;  // report muche dei
+    }
+    a.cnt[a.n] = 0;  // ei dhap er count 0
+    a.n--;  // dhap counter komai
+    comps.filter((c) => c.type == "jmp").forEach((w) => hiW(w, 0));  // sob wire er highlight muche dei
+    render();  // panel ankar
+  }
+  function stopPlay() {  // stopPlay(): auto-play thamai
+    if (LB.auto.timer) {  // timer cholle
+      clearTimeout(LB.auto.timer);  // timer bondho
+      LB.auto.timer = 0;  // timer 0
+    }
+    LB.auto.play = 0;  // play flag 0
+    render();  // panel ankar
+  }
+  function autoPlay() {  // autoPlay(): ▶ auto-play toggle
+    const a = LB.auto;  // state
+    if (a.play) {  // already cholle
+      stopPlay();  // thamai
+      return;  // ferot
+    }
+    a.play = 1;  // play flag 1
+    const tick = () => {  // tick: ek dhap kore egoy
+      if (!a.play) return;  // play bondho hole thamo
+      if (a.n >= steps().length - 1) {  // shesh dhap hole
+        stopPlay();  // thamai
+        return;  // ferot
+      }
+      autoNext();  // porer dhap
+      a.timer = setTimeout(tick, steps()[a.n] && steps()[a.n].w && steps()[a.n].w.length > 3 ? 2600 : 2000);  // porer tick: 3 er beshi wire thakle 2.6s, nahole 2s por
+    };  // tick er shesh
+    tick();  // prothom tick ekhoni
+  }
+
+  /* ---------- manual / reset ---------- */
+  function manualStart() {  // manualStart(): manual mode shuru
+    LB.mode = "manual";  // mode manual
+    LB.view = "manual";  // panel e manual view
+    LB.rep = null;  // ager report muche dei
+    const k = one("lfr");  // kit thakle
+    if (k) {  // lock kore dei (robot chalbe na check pass er age)
+      stOf(k);  // state toiri
+      setGate(k, "building");  // gate = building
+    }
+    render();  // panel ankar
+  }
+  function resetBuild() {  // resetBuild(): "নতুন করে শুরু" button
+    stopPlay();  // auto-play bondho
+    stopSketch();  // code thamai
+    run = false;  // Run bondho
+    syncRun();  // Run button
+    clearWires();  // sob wire muche dei
+    const k = kit();  // kit
+    if (k) {  // thakle
+      robReset(k);  // robot start e
+      const as = asmOf(k);  // assembly map
+      ASM.forEach(([n]) => (as[n] = LB.mode == "auto"));  // auto mode e sob lagano, manual e sob khola
+      applyAsm(k);  // 3D te apply
+      setGate(k, "building");  // lock
+    }
+    LB.rep = null;  // report muche dei
+    LB.auto = { n: 0, cnt: [0], play: 0, timer: 0 };  // auto counter reset
+    rewireAll();  // sanyog milai
+    sim();  // simulate
+    commit();  // undo history
+    render();  // panel ankar
+  }
+  function legacy() {  // legacy(): "gate chhara sorasori byabohar" — lock tule dei
+    const k = kit();  // kit
+    if (k) {  // thakle
+      setGate(k, null);  // gate = null (kono lock nai)
+      delete LB.st[k.id];  // builder state muche dei
+      k.gate = null;  // comp er gate-o null
+      const as = null;
+      ASM.forEach(([n]) => {  // sob ongsho dekhai
+        if (k.rp && k.rp[n]) k.rp[n].visible = true;  // visible
+      });
+    }
+    LB.open = false;  // panel bondho
+    panel.hidden = true;  // lukai
+    inv();  // screen ankar
+  }
+
+  /* ---------- panel ---------- */  // ---- panel UI ----
+  const css = document.createElement("style");  // panel er CSS er jonno style element
+  css.textContent = `
+#lbp{position:fixed;right:8px;top:8px;z-index:30;width:min(380px,calc(100vw - 16px));max-height:calc(100vh - 74px);display:flex;flex-direction:column;background:rgba(9,19,31,.97);color:#e8eef5;border:1px solid #2b4a66;border-radius:14px;box-shadow:0 12px 44px rgba(0,0,0,.5);font:13px/1.55 ${FF}}  /* panel er box: dan upore, z-index 30, kalo-nil rong, shadow */
+#lbp[hidden]{display:none}  /* hidden hole lukay */
+#lbp .lbh{display:flex;align-items:center;gap:6px;padding:8px 10px;border-bottom:1px solid #1f3a52;flex-wrap:wrap}  /* header (title + button) */
+#lbp .lbh b{flex:1;font-size:14px;color:#7fe3d0;white-space:nowrap}  /* title ta bhaag kore nei, sobuj-ish rong */
+#lbp button{font:inherit;cursor:pointer;border:1px solid #33546f;background:#14293c;color:#e8eef5;border-radius:8px;padding:5px 9px;line-height:1.3}  /* panel er sob button er style */
+#lbp button:hover:not(:disabled){background:#1d3a54}  /* button hover */
+#lbp button:disabled{opacity:.4;cursor:not-allowed}  /* disabled button */
+#lbp button.on{background:#45d3bd;color:#06231f;border-color:#45d3bd;font-weight:700}  /* 'on' button (sobuj-nil, highlight) */
+#lbp button.go{background:#1f9d55;border-color:#1f9d55;color:#fff;font-weight:700}  /* 'go' button (sobuj) — track e chharar */
+#lbp button.warn{background:#e6a100;border-color:#e6a100;color:#111;font-weight:700}  /* 'warn' button (holud) */
+#lbp button.bad{background:#c9352a;border-color:#c9352a;color:#fff}  /* 'bad' button (lal) */
+#lbp .tabs{display:flex;gap:4px;padding:6px 10px 0}  /* tab row (auto / manual) */
+#lbp .tabs button{flex:1;padding:6px 4px}  /* tab button */
+#lbp .lbb{overflow:auto;padding:8px 10px 12px;-webkit-overflow-scrolling:touch}  /* panel er scroll hobar bhitor ongsho */
+#lbp.min .lbb,#lbp.min .tabs{display:none}  /* minimize hole body lukai */
+#lbp .card{border:1px solid #23415a;border-left:4px solid #c9a227;border-radius:10px;padding:8px 10px;margin:8px 0;background:#0e2033}  /* card box (bam e holud dag) */
+#lbp .card.ok{border-left-color:#1f9d55}  /* card ok = sobuj dag */
+#lbp .card.cur{border-color:#45d3bd;border-left-color:#45d3bd;box-shadow:0 0 0 1px #45d3bd55}  /* card cur (ekhon cholche) = nil dag */
+#lbp .card h4{margin:0 0 4px;font-size:13px;display:flex;gap:6px;align-items:center}  /* card er heading */
+#lbp .card h4 span{margin-left:auto;font-weight:400;color:#8da0b5;font-size:12px}  /* heading er daner chhoto lekha */
+#lbp .muted{color:#8da0b5;font-size:12px}  /* muted (halka) text */
+#lbp .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:4px 0}  /* row = button er line */
+#lbp .part{display:flex;gap:8px;align-items:center;padding:5px 0;border-top:1px dashed #23415a}  /* part er line (dotted dag) */
+#lbp .part:first-of-type{border-top:0}  /* prothom part e dag nai */
+#lbp .part div{flex:1}  /* part er naam ongsho */
+#lbp .part small{display:block;color:#8da0b5;font-size:11px;line-height:1.35}  /* part er chhoto bekkha */
+#lbp .bad{color:#ff8a80}#lbp .good{color:#5be07a}  /* bad = lal, good = sobuj text */
+#lbp .big{display:block;width:100%;text-align:left;padding:10px 12px;margin:8px 0;border-radius:12px}  /* boro card-button (home screen) */
+#lbp .big b{display:block;font-size:14px;margin-bottom:2px}  /* boro button er title */
+#lbp table{border-collapse:collapse;width:100%;font-size:12px}#lbp td{border-top:1px solid #1f3a52;padding:3px 4px}  /* pin table */
+#lbp .dots{display:flex;gap:6px;margin:4px 0}#lbp .dots i{width:14px;height:14px;border-radius:50%;background:#26323d;border:1px solid #4a5d6e}#lbp .dots i.on{background:#22ff66;box-shadow:0 0 8px #22ff66;border-color:#22ff66}  /* sensor dots (led er moto) */
+#lbp ul{margin:4px 0 0;padding-left:18px}#lbp li{margin:2px 0}  /* list style */
+#lbp .bar{height:7px;border-radius:5px;background:#1b3045;overflow:hidden}#lbp .bar i{display:block;height:100%;background:linear-gradient(90deg,#45d3bd,#5be07a)}  /* progress bar */
+#lbBtn{border:1.5px solid #f2a93b!important}  /* toolbar er LFR builder button er komola border */
+@media(max-width:900px){#lbp{top:auto;bottom:58px;left:8px;right:8px;width:auto;max-height:52vh}}  /* chhoto screen (mobile) e panel niche bosbe */
+`;  // CSS shesh
+  document.head.appendChild(css);  // style ke page e jog kori
+  const panel = document.createElement("div");  // panel er div toiri
+  panel.id = "lbp";  // id lbp
+  panel.hidden = true;  // shurute lukano
+  document.body.appendChild(panel);  // page e jog kori
+  const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);  // esc(): HTML er special char (<,>,&) niraapod kore
+  const ok = (b, t) => `<span class="${b ? "good" : "bad"}">${b ? "✓" : "✗"}</span> ${t}`;  // ok(): ✓/✗ soho text (kom bebohar)
+
+  function partsCard() {  // partsCard(): "১. যন্ত্রাংশ আনুন" card
+    const bb = live("bbf")[0];  // breadboard ache?
+    const n = PARTS.filter((p) => have(p[0])).length;  // koyta part ache
+    return (  // card er HTML ferot
+      `<div class="card ${n == PARTS.length ? "ok" : ""}"><h4>১. যন্ত্রাংশ আনুন <span>${bn(n)}/${bn(PARTS.length)}</span></h4>` +  // card er shurur ongsho + heading + count
+      PARTS.map(([key, nm, ds]) => {  // proti part er jonno
+        const h = have(key),  // part ache kina
+          need = (key == "l298n" || key == "lfr") && !bb;  // L298N/LFR add korte breadboard dorkar (na thakle button disabled)
+        return `<div class="part"><div><b>${nm}</b><small>${ds}</small></div>${h ? '<span class="good">✓ আছে</span>' : `<button data-a="addp" data-k="${key}" ${need ? 'disabled title="আগে ব্রেডবোর্ড যোগ করুন"' : ""}>＋ যোগ</button>`}</div>`;  // part er line: naam + bekkha + (✓ ache / ＋ jog button)
+      }).join("") +  // sob jora
+      `</div>`  // card shesh
+    );
+  }
+  function asmCard() {  // asmCard(): "২. রোবট অ্যাসেম্বল" card
+    const k = one("lfr");  // LFR kit
+    if (!k) return `<div class="card"><h4>২. রোবট অ্যাসেম্বল করুন</h4><div class="muted">আগে LFR রোবট কিট যোগ করুন।</div></div>`;  // kit na thakle "age kit jog korun" card
+    const as = asmOf(k),  // assembly map
+      n = ASM.filter((a) => as[a[0]]).length;  // koyta lagano
+    return (
+      `<div class="card ${n == ASM.length ? "ok" : ""}"><h4>২. রোবট অ্যাসেম্বল করুন <span>${bn(n)}/${bn(ASM.length)}</span></h4><div class="muted">এক-এক করে অংশ লাগান (নির্ভরতা মেনে — আগে চ্যাসিস, তারপর মোটর, তারপর চাকা…)</div>` +  // card heading + bekkha
+      ASM.map(([nm, lb, dep]) => {  // proti ongsho er jonno
+        const d = as[nm],  // lagano ache kina
+          can = dep.every((x) => as[x]);  // dependency milse kina (lagano jabe kina)
+        return `<div class="part"><div><b>${lb}</b>${  // ongsho er line: naam
+          !d && !can  // lagano jabe na hole
+            ? `<small>আগে লাগান: ${dep  // "age lagan: ..." bolar chhoto lekha
+                .filter((x) => !as[x])  // je dependency ekhono lagano noy
+                .map((x) => ASM.find((a) => a[0] == x)[1])  // tar Bangla naam
+                .join(", ")}</small>`  // comma diye jora
+            : ""  // nahole kichu na
+        }</div>${d ? '<span class="good">✓ লাগানো</span>' : `<button data-a="inst" data-k="${nm}" ${can ? "" : "disabled"}>🔩 লাগান</button>`}</div>`;  // (✓ lagano) ba (🔩 lagan button — dependency na thakle disabled)
+      }).join("") +  // sob jora
+      `<div class="row"><button data-a="install" ${n == ASM.length ? "disabled" : ""}>সব একসাথে লাগান</button></div></div>`  // "সব একসাথে লাগান" button
+    );
+  }
+  function wireCard() {  // wireCard(): "৩. তার লাগান" card
+    const jm = comps.filter((c) => c.type == "jmp").length;  // koyta jumper ekhon ache
+    return `<div class="card"><h4>৩. তার (জাম্পার) লাগান <span>${bn(jm)}টি তার</span></h4><div class="muted">Wire ✎ চেপে প্রথম ছিদ্র/পিনে ট্যাপ, তারপর শেষ ছিদ্র/পিনে ট্যাপ। মডিউলের পিনের একই কলামের (সামনের/পিছনের) অন্য সারির ছিদ্র ব্যবহার করুন — একই কলাম = একই লাইন।</div><div class="row"><button data-a="wire">✎ Wire টুল</button><button data-a="pinmap">📌 কোন পিন কোথায়</button></div>${LB.pinmap ? pinTable() : ""}</div>`;  // card HTML: bekkha + Wire tool button + pin map button
+  }
+  function pinTable() {  // pinTable(): "kon pin kothay" table
+    const r = [  // (from, to) pair list
+      ["ব্যাটারি (+)", "L298N VS"],  // battery + → L298N VS
+      ["ব্যাটারি (−)", "L298N GND"],  // battery − → L298N GND
+      ["L298N GND", "Arduino GND (কমন)"],  // L298N GND → Arduino GND
+      ["Arduino 5V", "সেন্সর VCC"],  // Arduino 5V → sensor VCC
+      ["Arduino GND", "সেন্সর GND"],  // Arduino GND → sensor GND
+      ["সেন্সর S1…S5", "Arduino D2…D6"],  // S1..S5 → D2..D6
+      ["L298N ENA / IN1 / IN2", "D9 / D7 / D8"],  // ENA/IN1/IN2
+      ["L298N IN3 / IN4 / ENB", "D12 / D13 / D10"],  // IN3/IN4/ENB
+      ["L298N OUT1 / OUT2", "রোবট ML+ / ML− (বাম)"],  // OUT1/OUT2 → bam motor
+      ["L298N OUT3 / OUT4", "রোবট MR+ / MR− (ডান)"],  // OUT3/OUT4 → dan motor
+    ];
+    return `<table>${r.map(([a, b]) => `<tr><td>${a}</td><td>→</td><td>${b}</td></tr>`).join("")}</table><div class="muted" style="margin-top:4px">লাল = পাওয়ার, কালো = GND, নীল = কন্ট্রোল, সবুজ = সেন্সর, কমলা = মোটর (পরামর্শ)</div>`;  // table HTML ferot (+ rong er legend)
+  }
+  function reportHtml() {  // reportHtml(): check report er HTML toiri kore
+    const r = LB.rep;  // ager check er report
+    if (!r) return `<div class="muted">এখনও চেক করা হয়নি।</div>`;  // check na korle "ekhono check kora hoy ni"
+    const stale = LB.repSig != sigNow();  // check er por kichu bodleche kina (stale)
+    let h = `<div class="bar"><i style="width:${Math.round((r.nOk / r.nTot) * 100)}%"></i></div><div class="muted">${bn(r.nOk)}/${bn(r.nTot)} সংযোগ ঠিক · রোবট অ্যাসেম্বলি ${bn(r.asmN)}/${bn(ASM.length)}</div>`;  // progress bar + "koyta thik" likhon + robot assembly count
+    if (stale) h += `<div class="warn" style="color:#f2a93b;margin:4px 0">⚠ চেকের পর কিছু বদলেছে — আবার চেক করুন।</div>`;  // stale hole holud warning "abar check korun"
+    const bad = [];  // bhul (bad) er list
+    if (r.miss.length) bad.push("পার্ট নেই: " + r.miss.map((m) => m.t).join(", "));  // je part nai segulo
+    r.unseated.forEach((u) => bad.push(u));  // je module breadboard e boseni segulo
+    if (!r.asmOk) bad.push("রোবট পুরোপুরি অ্যাসেম্বল হয়নি (" + bn(r.asmN) + "/" + bn(ASM.length) + ")");  // robot assemble na hole
+    r.glob.forEach((g) => bad.push("⚠ " + g));  // safety bhul gulo (short, overvoltage...)
+    r.items.filter((i) => !i.ok).forEach((i) => bad.push(i.t + " — " + i.msg));  // je pair gulo thik noy — naam + karon
+    h += bad.length  // bhul thakle list dekhai
+      ? `<ul>${bad.map((b) => `<li class="bad">${esc(b)}</li>`).join("")}</ul>`  // proti bhul ekta lal list item (esc diye niraapod)
+      : `<div class="good" style="margin-top:4px;font-weight:700">✅ সব সংযোগ ঠিক আছে! রোবট ট্র্যাকে ছাড়ার জন্য প্রস্তুত।</div>`;  // bhul na thakle sobuj "sob ঠিক" message
+    if (r.unseated.length) h += `<div class="row"><button class="warn" data-a="reseat">🧲 মডিউল ঠিক জায়গায় বসান</button></div>`;  // module hole e na bosle "ঠিক jaygay boshan" button
+    const okc = r.items.filter((i) => i.ok);  // je pair thik achhe
+    if (okc.length && bad.length)  // thik gulo collapsible hishebe (bhul thakle)
+      h += `<details style="margin-top:4px"><summary class="muted">✓ ঠিক আছে (${bn(okc.length)}টি)</summary><ul>${okc.map((i) => `<li class="good">${esc(i.t)}</li>`).join("")}</ul></details>`;  // "✓ ঠিক আছে" details/summary
+    return h;  // HTML ferot
+  }
+  function checkCard(n) {  // checkCard(n): "Check Connection" card
+    const k = kit(),  // kit
+      g = k && stOf(k).gate;  // ekhon er gate (checked / released hole card sobuj)
+    return `<div class="card ${g == "checked" || g == "released" ? "ok" : ""}"><h4>${n}. Check Connection <span>${g == "checked" || g == "released" ? "✓ পাস" : ""}</span></h4><div class="row"><button class="on" data-a="check">🔍 কানেকশন চেক করুন</button></div>${reportHtml()}</div>`;  // card: heading + "কানেকশন চেক করুন" button + report
+  }
+  function codeCard(n) {  // codeCard(n): "কোড আপলোড" card
+    const p = progOn();  // code ekhon cholche kina
+    return `<div class="card ${p ? "ok" : ""}"><h4>${n}. কোড আপলোড <span>${p ? "✓ চলছে" : ""}</span></h4><div class="muted">LFR লাইন ফলোয়ার কোড Arduino-তে আপলোড হবে। নিজের কোড চাইলে Code বাটন থেকে লিখে Upload করুন।</div><div class="row"><button data-a="code">⬆ LFR কোড আপলোড</button><button data-a="opencode">✎ Code এডিটর</button></div></div>`;  // card: bekkha + upload button + Code editor button
+  }
+  function goCard(n) {  // goCard(n): "ট্র্যাকে ছাড়ুন" card
+    const k = kit(),  // kit
+      g = k && stOf(k).gate,  // gate
+      rel = g == "released";  // rel = robot track e chharano hoyeche kina
+    let h = `<div class="card ${rel ? "ok" : ""}"><h4>${n}. ট্র্যাকে ছাড়ুন <span>${rel ? "🏁 চলছে" : ""}</span></h4>`;  // card er shurur ongsho + heading
+    if (!rel) {  // ekhono chhara hoy ni
+      h += `<div class="muted">${g == "checked" ? "চেক পাস হয়েছে ✓ — এবার রোবটকে স্টার্ট লাইনে ছেড়ে দিন।" : "ট্র্যাকে ছাড়তে আগে Check Connection পাস করতে হবে।"}</div><div class="row"><button class="go" data-a="release" ${g == "checked" ? "" : "disabled"}>🏁 ট্র্যাকে ছাড়ুন</button></div>`;  // bekkha + 🏁 release button (check pass na hole disabled)
+    } else {  // chhara hoye geche
+      h += `<div id="lbT"></div><div class="row"><label class="muted">⚡ গতি <input type="range" id="lbSpd" min="1" max="8" step="0.1" value="${window.__spd}" style="vertical-align:middle;width:140px"> <b id="lbSpv">${(+window.__spd).toFixed(1)}x</b></label></div><div class="row"><button data-a="restart">🔄 স্টার্টে ফিরান</button><button class="warn" data-a="pickup">✋ রোবট তুলুন</button></div><div class="row"><button data-a="focus">🎥 ট্র্যাক দেখুন</button><button data-a="robotcam">🔍 রোবট জুম</button></div>`;  // telemetry jayga (#lbT) + speed slider (1x–3x)
+    }  // (restart / pickup / camera buttons o ei line er por e)
+    return h + "</div>";  // card er shesh div joda
+  }
+  function homeView() {  // homeView(): prothom screen — auto na manual bachai
+    return `<div class="muted" style="margin:4px 0">LFR (Line Follower Robot) বানানোর দুটি উপায় — যেটা চান বেছে নিন:</div>  // bekkha lekha
+<button class="big" data-a="autoGo"><b>⚡ অটো কানেকশন — শেখার জন্য</b><span class="muted">সব যন্ত্রাংশ নিজে সাজাবে, তারপর এক-এক ধাপে তার লাগিয়ে দেখাবে — কোন তার কেন লাগে তার ব্যাখ্যাসহ। ⚠ ওয়ার্কস্পেস পরিষ্কার হয়ে নতুন করে সাজানো হবে।</span></button>  // ⚡ Auto connection button
+<button class="big" data-a="manGo"><b>🔧 ম্যানুয়াল বিল্ড — নিজে বানান</b><span class="muted">A থেকে Z: যন্ত্রাংশ আনা → রোবট অ্যাসেম্বল → তার লাগানো → Check Connection → ঠিক থাকলে ট্র্যাকে ছাড়া। বাস্তবের মতো — ভুল করলে চলবে না, বেশি ভোল্টেজে পুড়ে যাবে।</span></button>  // 🔧 Manual build button
+<div class="muted" style="text-align:center;margin-top:6px"><a href="#" data-a="legacy" style="color:#8da0b5">গেট ছাড়া সরাসরি ব্যবহার করুন (স্কিপ)</a></div>`;  // "gate chhara byabohar" skip link
+  }
+  function autoView() {  // autoView(): auto mode er screen
+    const a = LB.auto,  // auto state
+      S = steps();  // sob dhap
+    if (a.n < 0 || !one("lfr"))  // auto shuru na hole intro card
+      return `<div class="card"><h4>⚡ অটো কানেকশন (শেখার মোড)</h4><div>সব যন্ত্রাংশ নিজে সাজাবে এবং এক-এক ধাপে তার লাগিয়ে দেখাবে — কোন তার কেন লাগে তার ব্যাখ্যাসহ। শেষে চেক, কোড আপলোড আর ট্র্যাকে ছাড়া পর্যন্ত নিজে করে দেখাবে।</div><div class="muted" style="margin:6px 0">⚠ ওয়ার্কস্পেসের আগের সব পার্ট ও তার সরে গিয়ে নতুন করে সাজানো হবে।</div><div class="row"><button class="on" data-a="autoGo">⚡ অটো-বিল্ড শুরু করুন</button></div></div>`;  // intro: ki korbe + "workspace porishkar hobe" warning + start button
+    let h = `<div class="row"><button class="on" data-a="aNext" ${a.n >= S.length - 1 ? "disabled" : ""}>⏭ পরের ধাপ</button><button data-a="aPlay">${a.play ? "⏸ থামান" : "▶ অটো-প্লে"}</button><button data-a="aBack" ${a.n <= 0 ? "disabled" : ""}>⏪ ধাপ ফেরত</button><button data-a="reset" class="bad">🧹 রিসেট</button></div>`;  // control row: Next / Auto-play / Back / Reset
+    h += S.map((s, i) => {  // proti dhap er jonno card
+      const cur = i == a.n;  // ei dhap ki ekhon cholche
+      return `<div class="card ${i <= a.n ? "ok" : ""} ${cur ? "cur" : ""}"><h4>${i <= a.n ? "✓" : "○"} ধাপ ${bn(i + 1)}: ${s.t}</h4>${cur ? `<div>${s.d}</div>` : ""}${cur && s.w.length ? `<ul>${s.w.map((w) => `<li>${w.t}</li>`).join("")}</ul>` : ""}</div>`;  // card: ✓/○ + dhap number + naam; cholche hole bekkha + wire list
+    }).join("");  // card gulo jora
+    if (LB.rep) h += `<div class="card"><h4>চেক রিপোর্ট</h4>${reportHtml()}</div>`;  // check report thakle dekhai
+    const k = kit();  // kit
+    if (k && stOf(k).gate == "released") h += goCard("▶");  // robot chhara hole telemetry card
+    return h;  // HTML ferot
+  }
+  function manualView() {  // manualView(): manual mode er screen
+    return (
+      partsCard() + asmCard() + wireCard() + checkCard("৪") + codeCard("৫") + goCard("৬") + `<div class="row"><button class="bad" data-a="reset">🧹 নতুন করে শুরু (সব তার মুছুন)</button></div>`  // 6 ta card ek ek kore + reset button
+    );
+  }
+  let lastHTML = "";  // lastHTML = ager render er HTML (same hole abar ankbo na)
+  function render() {  // render(): panel er HTML ankar
+    if (!LB.open) {  // panel bondho hole kichu korbo na
+      return;
+    }
+    const body = LB.view == "auto" ? autoView() : LB.view == "manual" ? manualView() : homeView();  // ekhon kon view
+    const tabs = `<div class="tabs"><button data-a="tab" data-v="auto" class="${LB.view == "auto" ? "on" : ""}">⚡ অটো</button><button data-a="tab" data-v="manual" class="${LB.view == "manual" ? "on" : ""}">🔧 ম্যানুয়াল</button></div>`;  // tab button (auto/manual)
+    const html = `<div class="lbh"><b>🤖 LFR বিল্ডার</b><button data-a="min">${LB.min ? "▢" : "—"}</button><button data-a="close">✕</button></div>${tabs}<div class="lbb">${LB.note ? `<div class="bad" style="margin:2px 0 6px">${esc(LB.note)}</div>` : ""}${body}</div>`;  // panel er pura HTML: header + tabs + body (note soho)
+    if (html === lastHTML) return;  // HTML ager moto-i hole abar ankbo na (flicker bondho)
+    lastHTML = html;  // mone rakhi
+    const sc = panel.querySelector(".lbb"),  // ager scroll position
+      top = sc ? sc.scrollTop : 0;
+    panel.className = LB.min ? "min" : "";  // minimize class
+    panel.innerHTML = html;  // notun HTML boshai
+    const nb = panel.querySelector(".lbb");  // scroll jayga ferot
+    if (nb) nb.scrollTop = top;  // scroll ferot dei
+    tele();  // telemetry update
+  }
+  function tele() {  // tele(): robot er live telemetry (LED dots, motor V, speed, obostha)
+    const el = document.getElementById("lbT");  // telemetry div
+    if (!el) return;  // nai hole
+    const k = kit();  // kit
+    if (!k) return;  // nai hole
+    const b = k.bits || new Array(15).fill(0),  // b = 5 sensor bit, v = gorpar gati, pg = code cholche kina
+      v = (k.svl + k.svr) / 2 || 0,
+      pg = progOn();
+    let state = "";  // obostha text
+    if (!run) state = "⏸ Run বন্ধ";  // Run bondho
+    else if ((k.vs || 0) < 2.7) state = "⚡ রোবটে পাওয়ার নেই (VCC)";  // robot e power nai (VCC < 2.7V)
+    else if (!pg) state = "⌨ কোড চলছে না";  // code cholche na
+    else if (!b.some((x) => x) && Math.abs(v) > 0.2) state = "⚠ লাইন হারিয়েছে";  // sob sensor 0 ar gati ache = line hariyeche
+    else if (Math.abs(v) < 0.05) state = "⏹ থেমে আছে";  // gati ~0 = theme ache
+    else state = "✅ লাইনে চলছে";  // nahole = line e cholche
+    el.innerHTML = `${window.sensorViz(b,v)}<div class="muted">বাম মোটর ${(k.mvL || 0).toFixed(1)}V · ডান মোটর ${(k.mvR || 0).toFixed(1)}V · গতি ≈ ${Math.abs(v).toFixed(1)} সেমি/সে</div><div style="margin:2px 0;font-weight:700">${state}</div>`;  // dots + motor V + speed + obostha dekhai
+  }
+  setInterval(() => {  // 300ms por por cholbe: auto-update loop
+    if (!LB.open || panel.hidden) return;  // panel bondho hole kichu na
+    tele();  // telemetry update
+    const k = kit();  // kit
+    // wiring or parts changed after a passed check -> must re-check
+    if (k && stOf(k).gate == "checked" && LB.repSig != sigNow()) {  // check pass er por wire/part bodle gele
+      setGate(k, "building");  // lock kore dei
+      LB.note = "সংযোগ/পার্টস বদলেছে — আবার Check Connection করুন";  // note: abar Check korun
+      render();  // panel ankar
+    } else if (k && stOf(k).gate == "released" && LB.rep && LB.repSig != sigNow()) {  // chhara obosthay wire bodle gele
+      const r = compute();  // abar check hishab kori
+      if (!r.ok && !LB.warnRel) {  // ekhon fail ar ager warning dei nai
+        LB.warnRel = 1;  // warning flag
+        LB.note = "⚠ চলার সময় সংযোগ বদলেছে — রোবট আর ঠিকমতো চলবে না";  // note: robot ar thikmoto cholbe na
+        render();  // panel ankar
+      }
+    } else if (LB.warnRel && k && stOf(k).gate == "released" && compute().ok) {  // abar thik hoye gele
+      LB.warnRel = 0;  // flag muche dei
+      LB.note = "";  // note muche dei
+      render();  // panel ankar
+    }
+    const sg = sigNow() + ":" + progOn() + ":" + run;  // signature: workspace + code + run obostha
+    if (sg !== LB.sig) {  // bodleche hole
+      LB.sig = sg;  // mone rakhi
+      render();  // panel ankar
+    }
+  }, 300);  // 300ms interval shesh
+
+  panel.addEventListener("click", (e) => {  // panel e click: data-a dekhe ki korbe thik kore
+    const t = e.target.closest("[data-a]");  // je element e click hoyeche tar data-a
+    if (!t) return;  // na thakle ignore
+    e.preventDefault();  // default browser kaj bondho
+    const a = t.dataset.a,  // a = action naam, k = kit
+      k = kit();
+    LB.note = "";  // ager note muche dei
+    switch (a) {  // action onujayi
+      case "close":  // close = panel bondho
+        LB.open = false;  // panel bondho flag
+        panel.hidden = true;  // lukai
+        break;
+      case "min":  // min = minimize toggle
+        LB.min = !LB.min;  // toggle
+        break;
+      case "tab":  // tab = auto/manual tab bodlano
+        if (t.dataset.v == "manual") manualStart();  // manual hole manual shuru
+        else LB.view = "auto";  // nahole auto view
+        break;
+      case "autoGo":  // autoGo = auto build shuru
+        autoStart();  // auto shuru
+        return;  // ar render dorkar nei (autoStart nijei kore)
+      case "manGo":  // manGo = manual shuru
+        manualStart();  // manual shuru
+        return;
+      case "legacy":  // legacy = gate chhara byabohar
+        legacy();  // legacy mode
+        return;
+      case "addp": {  // addp = parts tray theke part jog
+        const key = t.dataset.k;  // kon part
+        const kk = addPart(key);  // part jog kori
+        if (key == "lfr" && kk) {  // LFR kit hole
+          LB.mode = "manual";  // mode manual
+          stOf(kk);  // kit state
+          const as = asmOf(kk);  // assembly map
+          ASM.forEach(([n]) => (as[n] = false));  // shurute sob ongsho khule rakhi
+          applyAsm(kk);  // 3D te apply
+          setGate(kk, "building");  // lock
+        }
+        const bb = live("bbf")[0];  // breadboard
+        if (bb && kk) camTo(bb.g.position.x - 4, bb.g.position.z + 12, 76);  // camera breadboard e
+        snd(480);  // sound
+        break;  // shesh
+      }
+      case "inst":  // inst = ekta robot ongsho lagano
+        if (k) install(k, t.dataset.k);  // ongsho install
+        break;
+      case "install":  // install = sob ongsho ek sathe (120ms gap e)
+        if (k) {
+          ASM.forEach(([n], i) =>  // proti ongsho
+            setTimeout(() => {  // timer
+              install(k, n, 1);  // install
+              render();  // panel ankar
+            }, i * 120),  // delay
+          );
+          snd(520);  // sound
+          const w = world(k);  // robot position
+          camTo(w.x, w.z, 26);  // camera robot e
+        }
+        break;
+      case "wire": {  // wire = Wire tool button chape
+        const w = document.getElementById("wb");  // main toolbar er Wire button
+        if (w) w.click();  // click kori
+        break;
+      }
+      case "pinmap":  // pinmap = "kon pin kothay" table dekhano/lukano
+        LB.pinmap = !LB.pinmap;  // toggle
+        break;
+      case "check":  // check = Check Connection
+        doCheck();  // check chalai
+        return;
+      case "code":  // code = LFR code upload
+        uploadCode();  // upload
+        return;
+      case "opencode": {  // opencode = Code editor khule
+        const c = document.getElementById("cs");  // editor panel
+        if (c) c.hidden = false;  // dekhai
+        break;
+      }
+      case "release":  // release = track e chhari
+        release();  // release
+        return;
+      case "reseat":  // reseat = module breadboard e ferot boshai
+        reseat();  // reseat
+        break;
+      case "restart":  // restart = robot start line e ferot
+        backToStart();  // start e
+        break;
+      case "pickup":  // pickup = robot tule nei
+        pickUp();  // pickup
+        return;
+      case "focus":  // focus = camera track dike
+        if (k && k.tg) camTo(k.g.position.x + k.tg.position.x, k.g.position.z + k.tg.position.z, 26 + Math.max(k.tw * 0.8, k.th * 1.05));  // camera track e
+        break;
+      case "robotcam":  // robotcam = camera robot e zoom
+        if (k) {  // kit thakle
+          const w = world(k);  // robot position
+          camTo(w.x, w.z, 22);  // camera
+        }
+        break;
+      case "aNext":  // aNext = auto er porer dhap
+        autoNext();  // next
+        return;
+      case "aBack":  // aBack = auto er ager dhap
+        autoBack();  // back
+        return;
+      case "aPlay":  // aPlay = auto-play toggle
+        autoPlay();  // play
+        return;
+      case "reset":  // reset = noton kore shuru
+        resetBuild();  // reset
+        return;
+    }
+    lastHTML = "";  // panel force-ankar (cache muche)
+    render();  // ankar
+  });
+
+  panel.addEventListener("input", (e) => {  // speed slider (input event)
+    if (e.target.id == "lbSpd") {  // slider hole
+      window.__spd = +e.target.value;  // speed multiplier set (1x–3x)
+      const v = document.getElementById("lbSpv");  // likhon "2.0x"
+      if (v) v.textContent = window.__spd.toFixed(1) + "x";  // likhon update
+    }
+  });
+  function openPanel(view) {  // openPanel(view): panel khule dekhai
+    LB.open = true;  // open flag
+    panel.hidden = false;  // dekhai
+    if (view) LB.view = view;  // view thakle set
+    lastHTML = "";  // force ankar
+    render();  // ankar
+  }
+  const nv = document.getElementById("nv");  // toolbar (#nv) — niche-dane button er jayga
+  if (nv) {  // thakle
+    const b = document.createElement("button");  // notun button
+    b.id = "lbBtn";  // id lbBtn
+    b.type = "button";  // type button
+    b.textContent = "🤖 LFR বিল্ডার";  // likhon
+    b.style.cursor = "pointer";  // pointer cursor
+    b.onclick = () => {  // click: panel toggle
+      if (LB.open && !panel.hidden) {  // khola thakle
+        LB.open = false;  // bondho flag
+        panel.hidden = true;  // lukai
+      } else openPanel(LB.mode == "auto" && one("lfr") ? "auto" : LB.mode == "manual" ? "manual" : "home");  // bondho thakle: auto/manual/home — ager mode onujayi khule
+    };
+    nv.prepend(b);  // button toolbar er shurute boshai
+  }
+
+  /* open the builder (and lock the robot) when an LFR kit is added from the library */  // LFR kit library theke jog hole panel khule ar robot lock kori
+  const _addB = add;  // ager add() function mone rakhi
+  add = function (key) {  // add() ke wrap kori
+    const n = comps.length;  // ager comps sonkha
+    _addB(key);  // asol add() chalai
+    if (LB.busy || key != "lfr" || comps.length <= n) return;  // builder nijei add korle / LFR na hole / kichu jog hoy ni hole ignore
+    const k = comps[comps.length - 1];  // notun jog howa part
+    if (!k || k.type != "lfr") return;  // LFR kit na hole ignore
+    stOf(k);  // kit state toiri
+    setGate(k, "building");  // prothome lock
+    if (LB.mode == "manual") {  // manual mode hole
+      const as = asmOf(k);  // assembly map
+      ASM.forEach(([nm]) => (as[nm] = false));  // sob ongsho khule rakhi
+      applyAsm(k);  // 3D te apply
+    }
+    openPanel(LB.mode == "manual" ? "manual" : LB.mode == "auto" ? "auto" : "home");  // panel khule (mode onujayi view)
+  };
+})();  // IIFE shesh
+</script><script>/* ===== DEFAULT WORKSPACE: sundor surface + default breadboard + 3D horizon fog ===== */
+(function () {
+  // 3D mode e dure surface ankar horizon e mishe jabe (fog); 2D mode e fog bondho (nahole sob dhushor)
+  const fog3 = new T.Fog(0x14202d, 150, 420);  // fog: rong = akasher horizon, shuru 150 unit, shesh 420 unit
+  S.fog = fog3;  // shuru theke 3D mode — fog chalu
+  const desk3D = desk.material;  // 3D er texture-wala material mone rakhi
+  const desk2D = new T.MeshBasicMaterial({ color: new T.Color().setRGB(0.007, 0.012, 0.022), toneMapped: false });  // 2D er jonno: gaadho slate, alo-nirpeksho
+  let was2D = false;  // ager frame e 2D chhilo kina
+  (function fogWatch() {  // proti frame e dekhi 2D mode kina (window.__F2 > 1 mane 2D)
+    requestAnimationFrame(fogWatch);  // porer frame e abar
+    const is2D = (window.__F2 || 1) > 1;  // ekhon 2D mode kina
+    const want = is2D ? null : fog3;  // 2D te fog nai, 3D te fog ache
+    if (S.fog !== want) { S.fog = want; inv(); }  // bodlale set kore screen abar ankbo
+    if (is2D !== was2D) {  // 2D <-> 3D bodlale surface bodlai
+      was2D = is2D;  // mone rakhi
+      desk.material = is2D ? desk2D : desk3D;  // 2D te unlit flat material (alo-er chakchaki/hayze nai), 3D te texture-wala material
+      if (window.__glow) window.__glow.visible = !is2D;  // 2D te spotlight lukai
+      inv();  // screen abar ankbo
+    }
+  })();
+  // prothom khulei ekta default breadboard — click kore select kore Delete chaple muche jay
+  if (!comps.length) {  // workspace khali hole
+    add("bbf");  // 830-hole breadboard jog kori
+    goHome();  // camera sundor 3/4 view e niye jai
+    gt.set(1, 1, 6); gr = Math.max(gr, 74);  // breadboard ke screen er majhkhane ane
+    select(null);  // kono part select kora thakbe na
+  }
+})();
+</script><style>
+.sv{display:flex;gap:2px;height:30px;align-items:flex-end;margin:6px 0 3px;padding:4px;border-radius:8px;background:#0a1410}
+.sv i{flex:1;height:25%;background:#173a30;border-radius:2px;transition:height .08s,background .08s}
+.sv i.on{height:100%;background:#45ffd0;box-shadow:0 0 7px #45ffd0}
+.svp{position:relative;height:6px;border-radius:3px;background:#22303a;margin:2px 0 4px}
+.svp b{position:absolute;top:-3px;width:4px;height:12px;border-radius:2px;background:#f2a93b;transform:translateX(-2px)}
+.svp u{position:absolute;left:50%;top:0;width:1px;height:6px;background:#8da0b5}
+.svt{font:600 12px ui-monospace,Menlo,Consolas,monospace;color:var(--fg);letter-spacing:.04em}
+</style>
+<script>/* ===== LFR 15-sensor upgrade: follow camera, on-car display, readLine() API, sensor graph ===== */
+(function(){
+const kit=()=>comps.find(k=>k.type=='lfr'&&k.rob),Z15=()=>new Array(15).fill(0);
+function lpos(b){let s=0,n=0;b.forEach((x,i)=>{if(x){s+=i*1000;n++}});return n?s/n:null}
+window.sensorViz=function(b,v){const p=lpos(b),c=Math.abs(v||0)*1.4;
+return `<div class="sv">${b.map(x=>`<i class="${x?'on':''}"></i>`).join('')}</div><div class="svp"><u></u>${p==null?'':`<b style="left:${p/140}%"></b>`}</div><div class="svt">${b.map(x=>x?1:0).join('')}  POS ${p==null?'---':Math.round(p)}  ${c.toFixed(1)} cm/s</div>`};
+/* sketch API: readSensors(), sensor(i), readLine() */
+const _SA=SA;SA=function(k){const a=_SA(k),B=()=>{const r=kit();return r&&r.bits||Z15()};
+a.readSensors=()=>B().reduce((m,x,i)=>m|(x?1<<i:0),0);a.sensor=i=>B()[i]?1:0;a.NUM_SENSORS=15;
+a.readLine=()=>{const r=kit(),p=lpos(B());if(!r)return 7000;if(p!=null)r.__lp=p;else r.__lp=r.__lp==null?7000:(r.__lp>7000?14000:0);return Math.round(r.__lp)};return a};
+/* on-car OLED (SSD1306 0.96" style, 128x64, yellow+blue) */
+const TRK=THREE;
+function tube(pts,col,r){const c=new TRK.CatmullRomCurve3(pts.map(p=>new TRK.Vector3(...p)));return new TRK.Mesh(new TRK.TubeGeometry(c,24,r,6),new TRK.MeshStandardMaterial({color:col,roughness:.5}))}
+function addDisp(cp,rg){const off=document.createElement('canvas');off.width=128;off.height=64;const ox=off.getContext('2d',{willReadFrequently:true});
+const cv=document.createElement('canvas');cv.width=512;cv.height=256;const x=cv.getContext('2d'),tex=new TRK.CanvasTexture(cv);tex.minFilter=TRK.LinearFilter;tex.anisotropy=8;
+let A={cx:0,cz:-5.6,hx:2.8,hz:3.2,top:5.1};try{rg.updateMatrixWorld(true);const u=rg.children.find(c=>Math.abs(c.position.z+5.6)<.02&&Math.abs(c.position.x)<.02&&Math.abs(c.rotation.y-Math.PI/2)<.02);if(u){const b=new TRK.Box3().setFromObject(u);A={cx:(b.min.x+b.max.x)/2,cz:(b.min.z+b.max.z)/2,hx:(b.max.x-b.min.x)/2,hz:(b.max.z-b.min.z)/2,top:b.max.y}}}catch(e){}
+const SC=Math.min(.72,(A.hx-.35)/3,(A.hz-.35)/2.6),H=1.5,SX=3*SC,SZ=2.6*SC;
+const g=new TRK.Group();g.position.set(A.cx,A.top+H+.1,A.cz);g.rotation.x=-Math.PI/2;g.scale.setScalar(SC);
+const M=(c,r,m)=>new TRK.MeshStandardMaterial({color:c,roughness:r,metalness:m||0});
+const pcb=new TRK.Mesh(new TRK.BoxGeometry(6.6,6,.28),M(0x10131c,.45,.1));g.add(pcb);
+const glass=new TRK.Mesh(new TRK.BoxGeometry(5.9,3.3,.16),M(0x050608,.15,.3));glass.position.set(0,.55,.2);g.add(glass);
+const sc=new TRK.Mesh(new TRK.PlaneGeometry(5.3,2.65),new TRK.MeshBasicMaterial({map:tex,toneMapped:false}));sc.position.set(0,.55,.29);g.add(sc);
+const gl=new TRK.Mesh(new TRK.PlaneGeometry(5.9,3.3),new TRK.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.05,depthWrite:false}));gl.position.set(0,.55,.3);g.add(gl);
+[[-3,2.6],[3,2.6],[-3,-2.6],[3,-2.6]].forEach(([hx,hy])=>{const h=new TRK.Mesh(new TRK.CylinderGeometry(.2,.2,.32,12),M(0xc9a24a,.3,.8));h.rotation.x=Math.PI/2;h.position.set(hx,hy,0);g.add(h)});
+const flex=new TRK.Mesh(new TRK.BoxGeometry(1.6,.5,.1),M(0xb86b1c,.5));flex.position.set(0,-1.35,.16);g.add(flex);
+[-1.35,-.45,.45,1.35].forEach(px=>{const p=new TRK.Mesh(new TRK.CylinderGeometry(.11,.11,.7,8),M(0xd4af37,.3,.9));p.position.set(px,-2.75,.1);g.add(p)});
+rg.add(g);g.updateMatrix();
+[[-.2,6.6],[.2,6.6]].forEach(([dx])=>{});
+[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>{const X=A.cx+a*SX,Z=A.cz+b*SZ,so=new TRK.Mesh(new TRK.CylinderGeometry(.17,.17,H+.1,8),M(0xc9a24a,.3,.8));so.position.set(X,A.top+H/2+.05,Z);rg.add(so);
+const nt=new TRK.Mesh(new TRK.CylinderGeometry(.32,.32,.14,6),M(0xb9bcc2,.3,.9));nt.position.set(X,A.top+.07,Z);rg.add(nt);
+const sh=new TRK.Mesh(new TRK.CylinderGeometry(.26,.26,.12,12),M(0xb9bcc2,.3,.9));sh.position.set(X,A.top+H+.22,Z);rg.add(sh)});
+[[-1.35,0x222222],[-.45,0xd23a2e],[.45,0x2b8de0],[1.35,0xf2c200]].forEach(([px,c],i)=>{const a=new TRK.Vector3(px,-3.1,.1).applyMatrix4(g.matrix);rg.add(tube([[a.x,a.y,a.z],[a.x,a.y-.4,a.z+.5],[A.cx+px*.5,A.top+.8,A.cz+SZ+.7],[A.cx+px*.5,A.top+.15,A.cz+SZ+.5]],c,.08))});
+let last='';
+cp.dispDraw=()=>{const b=cp.bits||Z15(),vl=cp.svl||0,vr=cp.svr||0,v=(vl+vr)/2,cm=Math.abs(v)*1.4,p=lpos(b),pw=(cp.vs||0)>=2.7,on=run&&pw;
+let st='OFF';if(on){st=!(typeof prog!='undefined'&&prog)?'NOCODE':(cp.__held?'HOLD':(p==null&&Math.abs(v)>.2?'LOST':'TRACK'))}
+const key=on?[b.join(''),Math.round(cm*5),Math.round((cp.mvL||0)*5),Math.round((cp.mvR||0)*5),st,window.__spd].join():'off';if(key==last)return false;last=key;
+ox.clearRect(0,0,128,64);
+if(on){ox.fillStyle='#fff';ox.textBaseline='top';ox.font='bold 9px "Courier New",monospace';ox.fillText('LFR-15',2,3);ox.textAlign='right';ox.fillText(st,126,3);ox.textAlign='left';
+for(let i=0;i<15;i++){b[i]?ox.fillRect(4+i*8,19,6,8):ox.fillRect(6+i*8,24,2,2)}
+ox.fillRect(2,31,124,1);ox.fillRect(63,29,2,5);if(p!=null)ox.fillRect(2+Math.round(p/14000*120),29,4,5);
+ox.font='bold 16px "Courier New",monospace';ox.fillText(cm.toFixed(1),2,37);ox.font='8px "Courier New",monospace';ox.fillText('cm/s',62,38);ox.fillText('x'+(+window.__spd||1).toFixed(1),100,38);ox.fillText('P'+(p==null?'---':Math.round(p/10)),62,47);
+const mx=12*1.5*(+window.__spd||1),w=v=>Math.min(30,Math.round(Math.abs(v)/mx*30));ox.fillRect(2,56,1,6);ox.fillRect(125,56,1,6);ox.fillRect(33-(vl<0?w(vl):0)+(vl<0?0:0),58,w(vl)||1,3);ox.fillRect(95,58,w(vr)||1,3);ox.fillText('L',8,56);ox.fillText('R',116,56)}
+const d=ox.getImageData(0,0,128,64).data;x.fillStyle='#020507';x.fillRect(0,0,512,256);
+for(let yy=0;yy<64;yy++){x.fillStyle=yy<16?'#ffd21a':'#42c8ff';for(let xx=0;xx<128;xx++)if(d[(yy*128+xx)*4+3]>110)x.fillRect(xx*4,yy*4,3.4,3.4)}
+tex.needsUpdate=true;return true};cp.dispDraw()}
+const _bR=buildRobot;buildRobot=function(cp){const rg=_bR(cp);try{addDisp(cp,rg)}catch(e){console.warn('display',e)}return rg};
+setInterval(()=>{let ch=0;comps.forEach(k=>{if(k.type=='lfr'&&k.dispDraw&&k.dispDraw())ch=1});if(ch)inv()},90);
+
+
+/* clean status toast instead of stuck "Compiling... Uploaded. Running..." */
+const SYS=/^(Compiling\.\.\.|Uploaded\. Running\.\.\.)$/;let tt=0;
+const tst=document.createElement('div');tst.style.cssText='position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translate(-50%,12px);z-index:30;padding:9px 16px;border-radius:999px;font:600 13px system-ui,sans-serif;background:rgba(16,22,28,.92);color:#e8eef5;box-shadow:0 4px 18px rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;display:flex;gap:8px;align-items:center';document.body.appendChild(tst);
+function toast(t,c,ms){tst.innerHTML='<i style="width:8px;height:8px;border-radius:50%;background:'+c+';box-shadow:0 0 8px '+c+'"></i>'+t;tst.style.opacity=1;tst.style.transform='translate(-50%,0)';clearTimeout(tt);tt=setTimeout(()=>{tst.style.opacity=0;tst.style.transform='translate(-50%,12px)'},ms)}
+sout=function(s){sbuf=(sbuf+s).slice(-3000);const mo=document.getElementById('mon'),mm=document.getElementById('mm');mo.textContent=sbuf;mo.scrollTop=1e9;
+const lines=sbuf.split('\n').filter(l=>l.trim()&&!SYS.test(l.trim()));mm.textContent=lines.slice(-6).join('\n');mm.hidden=!lines.length;
+const t=s.trim();if(t=='Compiling...')toast('Compiling\u2026','#f2a93b',1500);else if(t=='Uploaded. Running...')toast('Uploaded \u2014 running','#45ffd0',2200)};
+/* manual placement: drag the car anywhere on the track; wheel / Q E / buttons rotate */
+let rdrag=null,mvOn=false;const pl=new THREE.Plane(),p3=new THREE.Vector3(),pw0=new THREE.Vector3();
+function gp(e,k){ndc(e);k.tg.getWorldPosition(pw0);pl.set(new THREE.Vector3(0,1,0),-pw0.y);const p=ray.ray.intersectPlane(pl,p3);if(!p)return null;return k.tg.worldToLocal(p)}
+function upd(k,lift){const o=(k.bits||[]).join();robPose(k);if(lift&&k.rg)k.rg.position.y=1.4;k.bits=robSensors(k);if(k.bits.join()!=o){robLeds(k);sim()}inv()}
+function turn(d){const k=kit();if(!k)return;k.rob.th+=d;upd(k,!!rdrag)}
+window.addEventListener('pointerdown',e=>{const k=kit();if(!mvOn||!k||!k.rg||e.target!==cvs||e.button>0||(typeof wmode!='undefined'&&wmode))return;ndc(e);const hit=ray.intersectObject(k.rg,true).length>0;const p=gp(e,k);if(!p)return;if(!hit){k.rob.x=clamp(p.x,-k.tw/2+3,k.tw/2-3);k.rob.z=clamp(p.z,-k.th/2+3,k.th/2-3)}e.stopImmediatePropagation();e.preventDefault();select(k);rdrag={k,id:e.pointerId,dx:hit?k.rob.x-p.x:0,dz:hit?k.rob.z-p.z:0};k.__held=1;k.svl=k.svr=0;try{cvs.setPointerCapture(e.pointerId)}catch(_){}upd(k,1)},true);
+window.addEventListener('pointermove',e=>{if(!rdrag||e.pointerId!=rdrag.id)return;e.stopImmediatePropagation();const k=rdrag.k,p=gp(e,k);if(!p)return;k.rob.x=clamp(p.x+rdrag.dx,-k.tw/2+3,k.tw/2-3);k.rob.z=clamp(p.z+rdrag.dz,-k.th/2+3,k.th/2-3);k.svl=k.svr=0;upd(k,1)},true);
+const endD=e=>{if(!rdrag||e.pointerId!=rdrag.id)return;e.stopImmediatePropagation();const k=rdrag.k;rdrag=null;k.__held=0;k.__lp=null;upd(k,0)};
+window.addEventListener('pointerup',endD,true);window.addEventListener('pointercancel',endD,true);
+window.addEventListener('wheel',e=>{if(!rdrag)return;e.stopImmediatePropagation();e.preventDefault();turn(Math.sign(e.deltaY)*.13)},{capture:true,passive:false});
+window.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||!(mvOn||(sel&&sel.type=='lfr')))return;const c=e.key.toLowerCase();if(c=='q'){turn(-.2);e.stopPropagation()}else if(c=='e'){turn(.2);e.stopPropagation()}},true);
+const tb=document.getElementById('tb'),rb=[['\u21BA',-.26,'Rotate car left (Q)'],['\u21BB',.26,'Rotate car right (E)']].map(([t,d,h])=>{const b=document.createElement('button');b.textContent=t;b.title=h;b.style.order=7;b.hidden=true;b.onclick=()=>turn(d);tb&&tb.appendChild(b);return b});
+const mb=document.createElement('button');mb.id='mvl';mb.textContent='\u2725 Move LFR';mb.title='ON: drag anywhere on the track to move only the LFR car';mb.style.order=7;mb.hidden=true;mb.onclick=()=>{mvOn=!mvOn;if(mvOn)setF(false)};tb&&tb.appendChild(mb);
+setInterval(()=>{const k=kit();mb.hidden=!k;mb.style.background=mvOn?'#1f9d55':'';mb.style.color=mvOn?'#fff':'';mb.textContent=mvOn?'\u2725 Move LFR: ON':'\u2725 Move LFR';rb.forEach(b=>b.hidden=!(k&&(mvOn||(sel&&sel.type=='lfr'))))},250);
+/* follow camera */
+let follow=false,rot=false,held=false,sa=0;const vp=new THREE.Vector3(),vq=new THREE.Vector3(),fb=document.getElementById('fb'),cvs=R.domElement;
+function setF(on){follow=on;rot=on;if(on)sa=NaN;if(fb){fb.textContent=on?'Following \u2713':'Focus';fb.style.background=on?'#2f6fd6':'';fb.style.color=on?'#fff':''}}
+const _fs=focusSel;focusSel=function(){_fs();if(sel&&sel.type=='lfr'&&sel.rg){setF(true)}else setF(false)};
+if(fb)fb.onclick=()=>follow?setF(false):focusSel();
+if(cvs){cvs.addEventListener('pointerdown',()=>{if(follow){held=true;rot=false}});const up=()=>{if(held){held=false;gth=th;gph=ph;gr=rad}};cvs.addEventListener('pointerup',up);cvs.addEventListener('pointercancel',up)}
+(function loop(){requestAnimationFrame(loop);if(!follow||rdrag)return;if(sel&&sel.type!='lfr'){setF(false);return}const k=kit();if(!k||!k.rg)return;
+k.rg.getWorldPosition(vp);vq.set(0,0,-1);k.rg.localToWorld(vq);const fx=vq.x-vp.x,fz=vq.z-vp.z;
+if(held){tgt.set(vp.x,1,vp.z);gt.copy(tgt);if(typeof setCam=='function')setCam();dirty=1;return}
+gt.set(vp.x,1,vp.z);
+const f2=window.__F2||1;if(f2==1&&rot&&Math.hypot(fx,fz)>1e-3){const a=Math.atan2(-fx,-fz);if(isNaN(sa))sa=a;sa+=Math.atan2(Math.sin(a-sa),Math.cos(a-sa))*.07;gth=th+Math.atan2(Math.sin(sa-th),Math.cos(sa-th))}
+fly=1;inv()})();
+})();
+</script>
+
+</body></html>
