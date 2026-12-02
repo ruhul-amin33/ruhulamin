@@ -42,6 +42,7 @@ button.d{color:var(--dn)}button.on{border-color:var(--ac);color:var(--ac)}
 <div class="act"><button id="rtog" class="p">…</button></div>
 </div></div>
 <div id="pv" hidden>
+<div class="bar"><button id="vf0" class="on">সব ল্যাব</button><button id="vf1">⚙️ Machine Lab</button><button id="vf2">🤖 Robotics Lab</button></div>
 <div id="vstat" class="vgrid"></div>
 <div class="m"><div class="top"><b>কোন সময়ে বেশি আসছে (ঘণ্টা অনুযায়ী, বাংলাদেশ সময়)</b></div><div id="vhour" class="hours"></div></div>
 <div class="m"><div class="top"><b>গত ৭ দিন</b></div><div id="vday" class="tw"></div></div>
@@ -120,8 +121,11 @@ const TABS={tm:'pm',tc:'pc',tl:'pl',tv:'pv'};
 Object.keys(TABS).forEach(b=>$(b).onclick=()=>Object.keys(TABS).forEach(b2=>{$(TABS[b2]).hidden=b2!==b;$(b2).className=b2===b?'on':''}));
 const TZ='Asia/Dhaka',dkey=t=>t.toDate().toLocaleDateString('en-CA',{timeZone:TZ}),dhour=t=>+new Intl.DateTimeFormat('en-GB',{timeZone:TZ,hour:'2-digit',hour12:false}).format(t.toDate())%24;
 const fdur=s=>!s?'—':s<60?s+' সেকেন্ড':Math.floor(s/60)+' মি '+(s%60?s%60+' সে':'');
+let vlab='';
+const labOf=x=>x.lab==='robotics'?'robotics':'machine';
+[['vf0',''],['vf1','machine'],['vf2','robotics']].forEach(([id,k])=>$(id).onclick=()=>{vlab=k;['vf0','vf1','vf2'].forEach(i=>$(i).className=i===id?'on':'');drawV()});
 function drawV(){
-  const v=vis.filter(x=>x.createdAt&&x.createdAt.toDate),today=new Date().toLocaleDateString('en-CA',{timeZone:TZ});
+  const v=vis.filter(x=>x.createdAt&&x.createdAt.toDate&&(!vlab||labOf(x)===vlab)),today=new Date().toLocaleDateString('en-CA',{timeZone:TZ});
   const td=v.filter(x=>dkey(x.createdAt)===today),uniq=a=>new Set(a.map(x=>x.vid)).size;
   const timed=v.filter(x=>x.dur>=5),avg=timed.length?Math.round(timed.reduce((s,x)=>s+x.dur,0)/timed.length):0;
   const online=v.filter(x=>x.lastAt&&x.lastAt.toDate&&Date.now()-x.lastAt.toDate().getTime()<75000);
@@ -139,16 +143,16 @@ function drawV(){
   const seen={};v.slice().reverse().forEach(x=>{seen[x.vid]=(seen[x.vid]||0)+1;x._n=seen[x.vid]});
   $('vnote').textContent=v.length>=1000?'সর্বশেষ ১০০০ ভিজিট':'';
   if(!v.length){$('vlist').textContent='এখনো কোনো ভিজিট নেই।';return}
-  let r='<table><thead><tr><th>সময়</th><th>কতক্ষণ ছিল</th><th>ডিভাইস</th><th>ভিজিটর</th><th></th></tr></thead><tbody>';
-  for(const x of v.slice(0,100))r+=`<tr><td>${x.createdAt.toDate().toLocaleString('en-GB',{timeZone:TZ,hour12:true})}</td><td>${fdur(x.dur)}</td><td>${x.device==='mobile'?'📱 মোবাইল':'💻 ডেস্কটপ'}</td><td>${esc(String(x.vid).slice(0,6))}${x._n>1?' <span class="tag">ফিরে এসেছে</span>':' <span class="tag">নতুন</span>'}</td><td><button class="d" data-id="${x.id}">Delete</button></td></tr>`;
+  let r='<table><thead><tr><th>সময়</th><th>ল্যাব</th><th>কতক্ষণ ছিল</th><th>ডিভাইস</th><th>ভিজিটর</th><th></th></tr></thead><tbody>';
+  for(const x of v.slice(0,100))r+=`<tr><td>${x.createdAt.toDate().toLocaleString('en-GB',{timeZone:TZ,hour12:true})}</td><td>${labOf(x)==='robotics'?'🤖 Robotics':'⚙️ Machine'}</td><td>${fdur(x.dur)}</td><td>${x.device==='mobile'?'📱 মোবাইল':'💻 ডেস্কটপ'}</td><td>${esc(String(x.vid).slice(0,6))}${x._n>1?' <span class="tag">ফিরে এসেছে</span>':' <span class="tag">নতুন</span>'}</td><td><button class="d" data-id="${x.id}">Delete</button></td></tr>`;
   $('vlist').innerHTML=r+'</tbody></table>';
   $('vlist').querySelectorAll('button[data-id]').forEach(b=>b.onclick=()=>{if(confirm('এই ভিজিট ডিলিট করবেন?'))deleteDoc(doc(db,'labVisits',b.dataset.id))});
 }
 const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 $('vcsv').onclick=()=>{
   const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
-  const rows=[['date_time_bd','seconds','device','visitor'],...vis.filter(x=>x.createdAt&&x.createdAt.toDate).map(x=>[x.createdAt.toDate().toLocaleString('en-GB',{timeZone:TZ}),x.dur,x.device,x.vid])];
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv'}));a.download='machine-lab-visits.csv';a.click();
+  const rows=[['date_time_bd','lab','seconds','device','visitor'],...vis.filter(x=>x.createdAt&&x.createdAt.toDate&&(!vlab||labOf(x)===vlab)).map(x=>[x.createdAt.toDate().toLocaleString('en-GB',{timeZone:TZ}),labOf(x),x.dur,x.device,x.vid])];
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv'}));a.download=(vlab||'all')+'-lab-visits.csv';a.click();
 };
 function drawL(){
   $('lbadge').textContent=labOn?'🟢 চালু':'🔴 বন্ধ';

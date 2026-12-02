@@ -30,6 +30,7 @@ button:focus-visible{outline:3px solid var(--ac);outline-offset:1px}
 small{color:var(--mut);display:none;margin-top:8px;line-height:1.35}
 </style></head><body>
 <script src="/lab-gate.js"></script>
+<script src="/lab-track.js"></script>
 <div id="c"></div>
 <div id="p"><p id="st"></p><div id="tb"><span id="vr" hidden><select id="vs"></select></span></div><div id="ch"></div><small>Component chap, drag kore board e rakho. Select kore upore Value bodlao. Wire diye connection dao, tarpor Run ▶ chapo. Button ba switch e tap korle on/off hobe. Drag korle camera ghure.</small></div>
 <div id="lib" hidden><div class="h"><input id="q" type="search" placeholder="Search: led, resistor, 1k, buzzer, arduino..." autocomplete="off"><button id="lc">Close</button></div><div id="lg"></div></div>
@@ -474,4 +475,5 @@ const l=lbl(2.8,1.2,'#cfd3d8','#2a2a2e','16.000','MHz',46);l.position.set(0,3.42
 TPL['LDR night light']='// 5V - LDR - A0 - 10k - GND (ESP32: pin 34)\n// LED (+resistor) -> pin 9\nvoid setup() {\n  pinMode(9, OUTPUT);\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int v = analogRead(A0);\n  digitalWrite(9, v < 300);\n  Serial.println(v);\n  delay(100);\n}\n';
 {const o=document.createElement('option');o.textContent='LDR night light';$('tp').appendChild(o)}
 sim();
-</script></body></html>
+</script><script src="activity.js" defer></script>
+</body></html>

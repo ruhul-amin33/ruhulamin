@@ -1,6 +1,6 @@
-/* MACHINE LAB visit tracker.
-   Each visit = one Firestore doc in "labVisits": { vid, device, dur (seconds on page), createdAt, lastAt }.
-   Admin panel -> "Visits" tab reads them. No personal data (no IP, no name): only a random visitor id.
+/* MACHINE LAB + ROBOTICS LAB visit tracker.
+   Each visit = one Firestore doc in "labVisits": { vid, device, lab ('machine'|'robotics'), dur (seconds on page), createdAt, lastAt }.
+   Admin panel -> "Visits" tab reads them (filter: All / Machine Lab / Robotics Lab). No personal data (no IP, no name): only a random visitor id.
    Your own browser is skipped once you have opened /admin (localStorage "nocount"). */
 (function () {
   try { if (localStorage.getItem('nocount')) return; } catch (e) {}
@@ -11,6 +11,7 @@
   var vid; try { vid = localStorage.getItem('vid'); if (!vid) { vid = rnd(16); localStorage.setItem('vid', vid); } } catch (e) { vid = rnd(16); }
   var name = DOC + '/labVisits/' + rnd(20);
   var device = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? 'mobile' : 'desktop';
+  var lab = /^\/breadboard/.test(location.pathname) ? 'robotics' : 'machine';
   var dur = 0, sent = -1, created = false, last = Date.now();
   var T = [{ fieldPath: 'lastAt', setToServerValue: 'REQUEST_TIME' }];
 
@@ -19,7 +20,7 @@
   }
   function create() {
     created = true;
-    post({ update: { name: name, fields: { vid: { stringValue: vid }, device: { stringValue: device }, dur: { integerValue: '0' } } },
+    post({ update: { name: name, fields: { vid: { stringValue: vid }, device: { stringValue: device }, lab: { stringValue: lab }, dur: { integerValue: '0' } } },
       updateTransforms: T.concat([{ fieldPath: 'createdAt', setToServerValue: 'REQUEST_TIME' }]), currentDocument: { exists: false } });
   }
   function save(keep) {
