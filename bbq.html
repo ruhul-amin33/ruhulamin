@@ -125,6 +125,9 @@ h2{font-size:21px}
 .ticket dl{font-size:14px}
 }
 @media(max-width:340px){.opt{font-size:12px}.info{grid-template-columns:1fr}}
+
+.opt:disabled{opacity:.4;cursor:not-allowed;filter:grayscale(.6)}.opt:disabled:hover{transform:none}
+.opt small{display:block;font-size:11px;color:var(--mut);font-weight:400;margin-top:2px}
 </style>
 </head>
 <body>
@@ -184,7 +187,8 @@ h2{font-size:21px}
 
 <script>
 // ✏️ এখানে আসল নম্বর বসান
-const CFG={bkash:{n:'01XXXXXXXXX',t:'bKash'},nagad:{n:'01XXXXXXXXX',t:'Nagad'},fee:200,deadline:'2026-12-06T23:59:59+06:00'};
+// bKash/Nagad number এখন Admin panel থেকে সেট হয় (খালি থাকলে ওই অপশন বন্ধ)
+const CFG={bkash:{n:'',t:'bKash'},nagad:{n:'',t:'Nagad'},fee:200,deadline:'2026-12-06T23:59:59+06:00'};
 const $=id=>document.getElementById(id);
 let m=null,last='';
 
@@ -214,13 +218,10 @@ $('go').onclick=async()=>{
   const name=$('name').value.trim(),batch=$('batch').value,num=$('num').value.trim();
   if(!name||!batch)return alert('নাম ও ব্যাচ দিন');
   if(m!=='cash'&&!/^01\d{9}$/.test(num))return alert('সঠিক ১১ ডিজিটের নম্বর দিন (01XXXXXXXXX)');
+  if(m!=='cash'&&!CFG[m].n)return alert('এই পেমেন্ট অপশন এখন চালু নেই');
   const btn=$('go');btn.disabled=true;btn.textContent='জমা হচ্ছে…';
   try{
-    const B='https://www.gstatic.com/firebasejs/10.14.1/';
-    const cfg=(await import('/firebase-config.js')).default;
-    const {initializeApp}=await import(B+'firebase-app.js');
-    const {getFirestore,collection,addDoc,serverTimestamp}=await import(B+'firebase-firestore.js');
-    const db=getFirestore(initializeApp(cfg));
+    const {db,fs}=await getDb();const {collection,addDoc,serverTimestamp}=fs;
     await addDoc(collection(db,'bbqRegs'),{name:name.slice(0,100),batch,method:m,num:m==='cash'?'':num,amount:CFG.fee,status:'pending',createdAt:serverTimestamp()});
   }catch(e){btn.disabled=false;btn.textContent='কনফার্ম করুন';return alert('জমা হয়নি, ইন্টারনেট দেখে আবার চেষ্টা করুন')}
   btn.textContent='✅ জমা হয়েছে';
@@ -232,6 +233,21 @@ $('go').onclick=async()=>{
   last='BBQ Festival 2026\n'+rows.map(r=>r[0]+': '+r[1]).join('\n');
   $('ticket').classList.add('show');$('ticket').scrollIntoView({behavior:'smooth',block:'center'})};
 $('copy').onclick=()=>{try{navigator.clipboard.writeText(last);$('copy').textContent='✅ কপি হয়েছে'}catch(e){$('copy').textContent='স্ক্রিনশট নিন'}};
+
+// payment numbers from Admin panel (Firestore settings/bbq)
+let _fb;async function getDb(){if(_fb)return _fb;const B='https://www.gstatic.com/firebasejs/10.14.1/';const cfg=(await import('/firebase-config.js')).default;const {initializeApp}=await import(B+'firebase-app.js');const fs=await import(B+'firebase-firestore.js');return _fb={db:fs.getFirestore(initializeApp(cfg)),fs}}
+let loaded=false,prevN={bkash:'',nagad:''};
+function applyNums(){
+  ['bkash','nagad'].forEach(k=>{const b=document.querySelector('.opt[data-m="'+k+'"]'),on=!!CFG[k].n;b.disabled=!on;let s=b.querySelector('small');
+    if(!on&&loaded){if(!s){s=document.createElement('small');b.append(s)}s.textContent='এখনো চালু হয়নি'}else if(s)s.remove()});
+  if(m&&m!=='cash'){
+    if(!CFG[m].n){m=null;$('panel').classList.remove('show');document.querySelectorAll('.opt').forEach(x=>x.classList.remove('on'))}
+    else if(CFG[m].n!==prevN[m]&&$('panel').classList.contains('show')){const b=document.querySelector('.opt.on');if(b)b.click()}
+  }
+  prevN={bkash:CFG.bkash.n,nagad:CFG.nagad.n};
+}
+applyNums();
+(async()=>{try{const {db,fs}=await getDb();fs.onSnapshot(fs.doc(db,'settings','bbq'),s=>{const d=s.exists()?s.data():{};CFG.bkash.n=String(d.bkash||'');CFG.nagad.n=String(d.nagad||'');loaded=true;applyNums()},()=>{loaded=true;applyNums()})}catch(e){loaded=true;applyNums()}})();
 </script>
 </body>
 </html>
