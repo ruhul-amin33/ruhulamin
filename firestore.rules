@@ -6,6 +6,11 @@ service cloud.firestore {
         && request.auth.token.email == 'ruhulamineasy@gmail.com'
         && request.auth.token.email_verified == true;
     }
+    // BBQ admin login (username admin / password 4321) is a Firebase Email/Password user with this email.
+    function isBbqAdmin() {
+      return request.auth != null
+        && request.auth.token.email == 'admin@bbq.ruhulamin.app';
+    }
     match /messages/{id} {
       allow read, delete: if isAdmin();
       allow update: if isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read']);
@@ -56,8 +61,8 @@ service cloud.firestore {
     }
     // BBQ Festival registrations: anyone can add one (create only, always 'pending'); only admin can read, grant (tick) or delete.
     match /bbqRegs/{id} {
-      allow read, delete: if isAdmin();
-      allow update: if isAdmin()
+      allow read, delete: if isAdmin() || isBbqAdmin();
+      allow update: if (isAdmin() || isBbqAdmin())
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','grantedAt'])
         && request.resource.data.status in ['pending','granted'];
       allow create: if request.resource.data.keys().hasOnly(['name','batch','method','num','amount','status','createdAt'])
@@ -71,7 +76,12 @@ service cloud.firestore {
     }
     // 3D Lab on/off switch: anyone can read it, only admin can change it (Admin panel -> Lab tab).
     match /settings/{id} {
-      allow read: if id == 'lab';
+      allow read: if id == 'lab' || id == 'bbq';
+      // BBQ payment numbers: public can read; only admin sets them. Empty string = that option is switched off.
+      allow create, update: if (isAdmin() || isBbqAdmin()) && id == 'bbq'
+        && request.resource.data.keys().hasOnly(['bkash','nagad','updatedAt'])
+        && request.resource.data.bkash is string && (request.resource.data.bkash == '' || request.resource.data.bkash.matches('^01[0-9]{9}$'))
+        && request.resource.data.nagad is string && (request.resource.data.nagad == '' || request.resource.data.nagad.matches('^01[0-9]{9}$'));
       allow create, update: if isAdmin() && id == 'lab'
         && request.resource.data.keys().hasOnly(['enabled','robotics','electronics','message','updatedAt'])
         && request.resource.data.enabled is bool
