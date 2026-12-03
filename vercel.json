@@ -46,6 +46,10 @@
     {
       "source": "/energy-lab",
       "destination": "/energy-lab.html"
+    },
+    {
+      "source": "/electronics-lab",
+      "destination": "/electronics-lab.html"
     }
   ]
 }

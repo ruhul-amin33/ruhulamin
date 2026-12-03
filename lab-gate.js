@@ -1,9 +1,11 @@
 /* 3D Lab switches.
    Admin panel (/admin -> "Lab" tab) writes Firestore doc settings/lab:
-     { enabled: bool, robotics: bool, message: string }
+     { enabled: bool, robotics: bool, electronics: bool, message: string }
    enabled  == false -> every lab page shows the "lab closed" screen.
    robotics == false -> Robotics World is hidden from the home page and /lab,
                         and /breadboard shows a "closed" screen.
+   electronics == false -> Electronics II Lab is hidden from the home page and /lab,
+                        and /electronics-lab shows a "closed" screen.
    Missing doc / network error = everything stays ON. */
 (function () {
   var PID = 'ruhulamin-c2bca', KEY = 'AIzaSyBMAWbgJlmrhvl_Lgej0DivTU4AlNw2uo8'; // same as firebase-config.js
@@ -11,6 +13,7 @@
   var P = location.pathname.replace(/\.html$/, '').replace(/\/+$/, '') || '/';
   var isHome = P === '/' || P === '/index';
   var isRobotics = /^\/breadboard/.test(P);
+  var isElectronics = /^\/electronics-lab/.test(P);
   var ov = null;
 
   function show(title, msg) {
@@ -27,17 +30,25 @@
 
   function apply(cfg) {
     var msg = cfg.message || 'অনুগ্রহ করে একটু পরে আবার চেষ্টা করুন।';
-    // 1) hide / show the Robotics World cards on hub pages
-    document.querySelectorAll('[data-lab="robotics"]').forEach(function (c) {
-      c.hidden = !cfg.robotics;
-      c.style.display = cfg.robotics ? '' : 'none';
-      var g = c.parentElement;
-      if (g) g.classList.toggle('one', !cfg.robotics);
+    // 1) hide / show the optional lab cards on hub pages
+    ['robotics', 'electronics'].forEach(function (k) {
+      document.querySelectorAll('[data-lab="' + k + '"]').forEach(function (c) {
+        c.hidden = cfg[k] === false;
+        c.style.display = cfg[k] === false ? 'none' : '';
+      });
+    });
+    // fix the grid layout for 1 / 2 / 3 visible cards
+    document.querySelectorAll('.labgrid').forEach(function (g) {
+      var n = 0;
+      g.querySelectorAll('.labcard').forEach(function (c) { if (c.style.display !== 'none') n++; });
+      g.classList.toggle('one', n === 1);
+      g.classList.toggle('three', n === 3);
     });
     // 2) closed screens (never on the home page)
     if (isHome) return;
     if (!cfg.enabled) show('ল্যাব এখন বন্ধ আছে', msg);
-    else if (isRobotics && !cfg.robotics) show('Robotics World এখন বন্ধ আছে', msg);
+    else if (isRobotics && cfg.robotics === false) show('Robotics World এখন বন্ধ আছে', msg);
+    else if (isElectronics && cfg.electronics === false) show('Electronics II Lab এখন বন্ধ আছে', msg);
     else hide();
   }
 
@@ -52,6 +63,7 @@
         var cfg = {
           enabled: !f.enabled || f.enabled.booleanValue !== false,
           robotics: !f.robotics || f.robotics.booleanValue !== false,
+          electronics: !f.electronics || f.electronics.booleanValue !== false,
           message: (f.message && f.message.stringValue) || ''
         };
         try { localStorage.setItem('labcfg', JSON.stringify(cfg)); } catch (e) {}

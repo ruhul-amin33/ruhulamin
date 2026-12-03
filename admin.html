@@ -40,9 +40,14 @@ button.d{color:var(--dn)}button.on{border-color:var(--ac);color:var(--ac)}
 <div class="top"><b>🤖 Robotics World</b><span id="rbadge"></span></div>
 <p class="mail" id="rstat" style="margin:8px 0">লোড হচ্ছে…</p>
 <div class="act"><button id="rtog" class="p">…</button></div>
+</div>
+<div class="m" style="max-width:560px">
+<div class="top"><b>🔌 Electronics II Lab</b><span id="ebadge"></span></div>
+<p class="mail" id="estat" style="margin:8px 0">লোড হচ্ছে…</p>
+<div class="act"><button id="etog" class="p">…</button></div>
 </div></div>
 <div id="pv" hidden>
-<div class="bar"><button id="vf0" class="on">সব ল্যাব</button><button id="vf1">⚙️ Machine Lab</button><button id="vf2">🤖 Robotics Lab</button></div>
+<div class="bar"><button id="vf0" class="on">সব ল্যাব</button><button id="vf1">⚙️ Machine Lab</button><button id="vf2">🤖 Robotics Lab</button><button id="vf3">🔌 Electronics Lab</button></div>
 <div id="vstat" class="vgrid"></div>
 <div class="m"><div class="top"><b>কোন সময়ে বেশি আসছে (ঘণ্টা অনুযায়ী, বাংলাদেশ সময়)</b></div><div id="vhour" class="hours"></div></div>
 <div class="m"><div class="top"><b>গত ৭ দিন</b></div><div id="vday" class="tw"></div></div>
@@ -59,7 +64,7 @@ const {initializeApp}=await import(B+'firebase-app.js');
 const {getAuth,onAuthStateChanged,signInWithPopup,GoogleAuthProvider,signOut}=await import(B+'firebase-auth.js');
 const {getFirestore,collection,query,orderBy,onSnapshot,doc,updateDoc,deleteDoc,setDoc,serverTimestamp,limit}=await import(B+'firebase-firestore.js');
 const app=initializeApp(cfg),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
-let all=[],cov=[],only=false,unsub,unsub2,unsub3,unsub4,vis=[],labOn=true,robOn=true;
+let all=[],cov=[],only=false,unsub,unsub2,unsub3,unsub4,vis=[],labOn=true,robOn=true,eleOn=true;
 $('in').onclick=()=>signInWithPopup(auth,new GoogleAuthProvider()).catch(e=>$('err').textContent=e.message);
 onAuthStateChanged(auth,u=>{
   if(unsub){unsub();unsub=null}if(unsub2){unsub2();unsub2=null}if(unsub3){unsub3();unsub3=null}if(unsub4){unsub4();unsub4=null}
@@ -71,7 +76,7 @@ onAuthStateChanged(auth,u=>{
   try{localStorage.setItem('nocount','1')}catch(e){}
   const o=document.createElement('button');o.textContent='Sign out ('+u.email+')';o.onclick=()=>signOut(auth);$('who').append(o);
   unsub=onSnapshot(query(collection(db,'messages'),orderBy('createdAt','desc')),s=>{all=s.docs.map(d=>({id:d.id,...d.data()}));draw()},e=>$('stat').textContent='Error: '+e.message);
-  unsub3=onSnapshot(doc(db,'settings','lab'),s=>{const d=s.exists()?s.data():{};labOn=d.enabled!==false;robOn=d.robotics!==false;if(document.activeElement!==$('lmsg'))$('lmsg').value=d.message||'';drawL()},e=>$('lstat').textContent='Error: '+e.message);
+  unsub3=onSnapshot(doc(db,'settings','lab'),s=>{const d=s.exists()?s.data():{};labOn=d.enabled!==false;robOn=d.robotics!==false;eleOn=d.electronics!==false;if(document.activeElement!==$('lmsg'))$('lmsg').value=d.message||'';drawL()},e=>$('lstat').textContent='Error: '+e.message);
   unsub4=onSnapshot(query(collection(db,'labVisits'),orderBy('createdAt','desc'),limit(1000)),s=>{vis=s.docs.map(d=>({id:d.id,...d.data()}));drawV()},e=>$('vnote').textContent='Error: '+e.message);
   unsub2=onSnapshot(query(collection(db,'covers'),orderBy('createdAt','desc')),s=>{cov=s.docs.map(d=>({id:d.id,...d.data()}));drawC()},e=>$('cstat').textContent='Error: '+e.message);
 });
@@ -122,8 +127,8 @@ Object.keys(TABS).forEach(b=>$(b).onclick=()=>Object.keys(TABS).forEach(b2=>{$(T
 const TZ='Asia/Dhaka',dkey=t=>t.toDate().toLocaleDateString('en-CA',{timeZone:TZ}),dhour=t=>+new Intl.DateTimeFormat('en-GB',{timeZone:TZ,hour:'2-digit',hour12:false}).format(t.toDate())%24;
 const fdur=s=>!s?'—':s<60?s+' সেকেন্ড':Math.floor(s/60)+' মি '+(s%60?s%60+' সে':'');
 let vlab='';
-const labOf=x=>x.lab==='robotics'?'robotics':'machine';
-[['vf0',''],['vf1','machine'],['vf2','robotics']].forEach(([id,k])=>$(id).onclick=()=>{vlab=k;['vf0','vf1','vf2'].forEach(i=>$(i).className=i===id?'on':'');drawV()});
+const labOf=x=>x.lab==='robotics'?'robotics':x.lab==='electronics'?'electronics':'machine';
+[['vf0',''],['vf1','machine'],['vf2','robotics'],['vf3','electronics']].forEach(([id,k])=>$(id).onclick=()=>{vlab=k;['vf0','vf1','vf2','vf3'].forEach(i=>$(i).className=i===id?'on':'');drawV()});
 function drawV(){
   const v=vis.filter(x=>x.createdAt&&x.createdAt.toDate&&(!vlab||labOf(x)===vlab)),today=new Date().toLocaleDateString('en-CA',{timeZone:TZ});
   const td=v.filter(x=>dkey(x.createdAt)===today),uniq=a=>new Set(a.map(x=>x.vid)).size;
@@ -144,7 +149,7 @@ function drawV(){
   $('vnote').textContent=v.length>=1000?'সর্বশেষ ১০০০ ভিজিট':'';
   if(!v.length){$('vlist').textContent='এখনো কোনো ভিজিট নেই।';return}
   let r='<table><thead><tr><th>সময়</th><th>ল্যাব</th><th>কতক্ষণ ছিল</th><th>ডিভাইস</th><th>ভিজিটর</th><th></th></tr></thead><tbody>';
-  for(const x of v.slice(0,100))r+=`<tr><td>${x.createdAt.toDate().toLocaleString('en-GB',{timeZone:TZ,hour12:true})}</td><td>${labOf(x)==='robotics'?'🤖 Robotics':'⚙️ Machine'}</td><td>${fdur(x.dur)}</td><td>${x.device==='mobile'?'📱 মোবাইল':'💻 ডেস্কটপ'}</td><td>${esc(String(x.vid).slice(0,6))}${x._n>1?' <span class="tag">ফিরে এসেছে</span>':' <span class="tag">নতুন</span>'}</td><td><button class="d" data-id="${x.id}">Delete</button></td></tr>`;
+  for(const x of v.slice(0,100))r+=`<tr><td>${x.createdAt.toDate().toLocaleString('en-GB',{timeZone:TZ,hour12:true})}</td><td>${{robotics:'🤖 Robotics',electronics:'🔌 Electronics',machine:'⚙️ Machine'}[labOf(x)]}</td><td>${fdur(x.dur)}</td><td>${x.device==='mobile'?'📱 মোবাইল':'💻 ডেস্কটপ'}</td><td>${esc(String(x.vid).slice(0,6))}${x._n>1?' <span class="tag">ফিরে এসেছে</span>':' <span class="tag">নতুন</span>'}</td><td><button class="d" data-id="${x.id}">Delete</button></td></tr>`;
   $('vlist').innerHTML=r+'</tbody></table>';
   $('vlist').querySelectorAll('button[data-id]').forEach(b=>b.onclick=()=>{if(confirm('এই ভিজিট ডিলিট করবেন?'))deleteDoc(doc(db,'labVisits',b.dataset.id))});
 }
@@ -160,12 +165,16 @@ function drawL(){
   $('ltog').textContent=labOn?'ল্যাব বন্ধ করুন':'ল্যাব চালু করুন';$('ltog').className=labOn?'d':'p';
   $('rbadge').textContent=robOn?'👁 দেখা যাচ্ছে':'🙈 লুকানো';
   $('rstat').textContent=robOn?'Robotics World হোম পেজ ও 3D Labs পেজে দেখা যাচ্ছে।':'Robotics World লুকানো আছে — কার্ড দেখা যায় না, সরাসরি লিংকে গেলে "বন্ধ আছে" স্ক্রিন আসে। MACHINE LAB চালু থাকবে।';
+  $('ebadge').textContent=eleOn?'👁 দেখা যাচ্ছে':'🙈 লুকানো';
+  $('estat').textContent=eleOn?'Electronics II Lab হোম পেজ ও 3D Labs পেজে দেখা যাচ্ছে।':'Electronics II Lab লুকানো আছে — কার্ড দেখা যায় না, সরাসরি লিংকে গেলে "বন্ধ আছে" স্ক্রিন আসে। বাকি ল্যাব চালু থাকবে।';
+  $('etog').textContent=eleOn?'Electronics Lab লুকান':'Electronics Lab দেখান';$('etog').className=eleOn?'d':'p';
   $('rtog').textContent=robOn?'Robotics World লুকান':'Robotics World দেখান';$('rtog').className=robOn?'d':'p';
 }
-const saveL=(on,rob)=>setDoc(doc(db,'settings','lab'),{enabled:on,robotics:rob,message:$('lmsg').value.trim().slice(0,300),updatedAt:serverTimestamp()}).catch(e=>alert('সেভ হয়নি: '+e.message));
-$('ltog').onclick=()=>saveL(!labOn,robOn);
-$('lsave').onclick=()=>saveL(labOn,robOn);
-$('rtog').onclick=()=>saveL(labOn,!robOn);
+const saveL=(on,rob,ele)=>setDoc(doc(db,'settings','lab'),{enabled:on,robotics:rob,electronics:ele,message:$('lmsg').value.trim().slice(0,300),updatedAt:serverTimestamp()}).catch(e=>alert('সেভ হয়নি: '+e.message));
+$('ltog').onclick=()=>saveL(!labOn,robOn,eleOn);
+$('lsave').onclick=()=>saveL(labOn,robOn,eleOn);
+$('rtog').onclick=()=>saveL(labOn,!robOn,eleOn);
+$('etog').onclick=()=>saveL(labOn,robOn,!eleOn);
 $('ccsv').onclick=()=>{
   const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
   const rows=[['date_time','name','reg_no','template','type','course_code','format'],...cov.map(c=>[fmt(c.createdAt),c.name,c.reg,'#'+c.tpl+' '+(c.tplName||''),c.type,c.code,c.format])];

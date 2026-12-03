@@ -44,7 +44,7 @@ service cloud.firestore {
       allow create: if request.resource.data.keys().hasOnly(['vid','device','lab','dur','createdAt','lastAt'])
         && request.resource.data.vid is string && request.resource.data.vid.size() >= 8 && request.resource.data.vid.size() <= 40
         && request.resource.data.device in ['mobile','desktop']
-        && (!('lab' in request.resource.data) || request.resource.data.lab in ['machine','robotics'])
+        && (!('lab' in request.resource.data) || request.resource.data.lab in ['machine','robotics','electronics'])
         && request.resource.data.dur == 0
         && request.resource.data.createdAt == request.time
         && request.resource.data.lastAt == request.time;
@@ -58,9 +58,10 @@ service cloud.firestore {
     match /settings/{id} {
       allow read: if id == 'lab';
       allow create, update: if isAdmin() && id == 'lab'
-        && request.resource.data.keys().hasOnly(['enabled','robotics','message','updatedAt'])
+        && request.resource.data.keys().hasOnly(['enabled','robotics','electronics','message','updatedAt'])
         && request.resource.data.enabled is bool
         && (!('robotics' in request.resource.data) || request.resource.data.robotics is bool)
+        && (!('electronics' in request.resource.data) || request.resource.data.electronics is bool)
         && request.resource.data.message is string && request.resource.data.message.size() <= 300;
       allow delete: if false;
     }
