@@ -54,6 +54,21 @@ service cloud.firestore {
         && request.resource.data.dur <= 21600
         && request.resource.data.lastAt == request.time;
     }
+    // BBQ Festival registrations: anyone can add one (create only, always 'pending'); only admin can read, grant (tick) or delete.
+    match /bbqRegs/{id} {
+      allow read, delete: if isAdmin();
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','grantedAt'])
+        && request.resource.data.status in ['pending','granted'];
+      allow create: if request.resource.data.keys().hasOnly(['name','batch','method','num','amount','status','createdAt'])
+        && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 100
+        && request.resource.data.batch is string && request.resource.data.batch.size() > 0 && request.resource.data.batch.size() <= 20
+        && request.resource.data.method in ['bkash','nagad','cash']
+        && request.resource.data.num is string && request.resource.data.num.size() <= 11
+        && request.resource.data.amount is int && request.resource.data.amount >= 1 && request.resource.data.amount <= 5000
+        && request.resource.data.status == 'pending'
+        && request.resource.data.createdAt == request.time;
+    }
     // 3D Lab on/off switch: anyone can read it, only admin can change it (Admin panel -> Lab tab).
     match /settings/{id} {
       allow read: if id == 'lab';

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>BBQ Admin</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>
+:root{--bg:#0d0705;--card:#1a0f0a;--bd:#3a2216;--tx:#fff3e6;--mu:#c9a98f;--ac:#ff7a18;--hot:#ffd23f;--ok:#2ecc71;--dn:#ff6b5b;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,'Hind Siliguri',sans-serif;background:var(--bg);color:var(--tx)}
+.w{max-width:880px;margin:0 auto;padding:22px 16px 70px}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+h1{font-size:24px;margin:0;color:var(--hot)}
+button,input,select{font:inherit}button{cursor:pointer;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:8px;padding:7px 13px}
+button.p{background:var(--ac);color:#2a0e00;border-color:var(--ac);font-weight:600}button.on{border-color:var(--ac);color:var(--ac)}button.d{color:var(--dn)}
+#login{text-align:center;padding:80px 0}#err{color:var(--dn)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:16px}
+.stat{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;text-align:center}
+.stat b{display:block;font-size:26px;line-height:1.2;color:var(--hot)}.stat span{color:var(--mu);font-size:13px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.bar input,.bar select{flex:1;min-width:140px;padding:8px 12px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--tx)}
+.row{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.row.ok{border-color:#1f6b3d;background:linear-gradient(90deg,#10261a,var(--card) 40%)}
+.tick{width:30px;height:30px;accent-color:var(--ok);cursor:pointer;flex:none}
+.info{flex:1;min-width:0}.info b{font-size:17px;word-break:break-word}.meta{color:var(--mu);font-size:13px}
+.badge{display:inline-block;font-size:12px;font-weight:700;border-radius:99px;padding:2px 10px;margin-right:6px;color:#fff}
+.bkash{background:#e2136e}.nagad{background:#f6921e;color:#2a0e00}.cash{background:#22a559}
+.st{font-size:13px;white-space:nowrap}.st.g{color:var(--ok)}.st.pd{color:var(--hot)}
+.empty{text-align:center;color:var(--mu);padding:40px 0}
+</style></head><body><div class="w">
+<header><h1>🔥 BBQ Festival · Admin</h1><div><button id="lk" hidden>লিংক কপি</button> <span id="who"></span></div></header>
+<div id="login" hidden><p>অ্যাডমিন Google অ্যাকাউন্ট দিয়ে সাইন ইন করুন।</p><button class="p" id="in">Sign in with Google</button><p id="err"></p></div>
+<div id="app" hidden>
+<div class="stats" id="stats"></div>
+<div class="bar"><input id="q" placeholder="নাম, ব্যাচ বা নম্বর দিয়ে খুঁজুন…"><select id="bf"></select></div>
+<div class="bar"><button id="fa" class="on">সব</button><button id="fp">⏳ বাকি</button><button id="fg">✅ গ্রান্টেড</button><button id="csv">CSV</button></div>
+<div id="list"></div>
+</div></div>
+<script type="module">
+import cfg from './firebase-config.js';
+const V='10.14.1',ADMIN='ruhulamineasy@gmail.com',B=`https://www.gstatic.com/firebasejs/${V}/`;
+const {initializeApp}=await import(B+'firebase-app.js');
+const {getAuth,onAuthStateChanged,signInWithPopup,GoogleAuthProvider,signOut}=await import(B+'firebase-auth.js');
+const {getFirestore,collection,query,orderBy,onSnapshot,doc,updateDoc,deleteDoc,serverTimestamp,limit}=await import(B+'firebase-firestore.js');
+const app=initializeApp(cfg),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MN={bkash:'bKash',nagad:'Nagad',cash:'Hand Cash'};
+const fmt=t=>t&&t.toDate?t.toDate().toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):'';
+let all=[],f='all',unsub=null;
+$('in').onclick=()=>signInWithPopup(auth,new GoogleAuthProvider()).catch(e=>$('err').textContent=e.message);
+$('lk').onclick=()=>{navigator.clipboard.writeText(location.origin+'/bbq-admin').then(()=>{$('lk').textContent='✅ কপি হয়েছে';setTimeout(()=>$('lk').textContent='লিংক কপি',1500)})};
+onAuthStateChanged(auth,u=>{
+  if(unsub){unsub();unsub=null}
+  const ok=u&&u.email===ADMIN;
+  $('login').hidden=!!ok;$('app').hidden=!ok;$('lk').hidden=!ok;$('err').textContent='';$('who').innerHTML='';
+  if(u&&!ok){$('err').textContent='এই অ্যাকাউন্টের অ্যাক্সেস নেই: '+u.email;signOut(auth);return}
+  if(!ok)return;
+  const o=document.createElement('button');o.textContent='Sign out';o.onclick=()=>signOut(auth);$('who').append(o);
+  unsub=onSnapshot(query(collection(db,'bbqRegs'),orderBy('createdAt','desc'),limit(2000)),s=>{all=s.docs.map(d=>({id:d.id,...d.data()}));render()},e=>$('list').innerHTML='<div class="empty">লোড হয়নি: '+esc(e.message)+'<br>Firestore rules publish করেছেন?</div>');
+});
+function render(){
+  const g=all.filter(r=>r.status==='granted'),sum=g.reduce((a,r)=>a+(r.amount||0),0);
+  $('stats').innerHTML=[[all.length,'মোট রেজিস্ট্রেশন'],[g.length,'✅ গ্রান্টেড'],[all.length-g.length,'⏳ বাকি'],[sum+' ৳','গ্রান্টেড টাকা']].map(x=>`<div class="stat"><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
+  const bs=[...new Set(all.map(r=>r.batch))].sort(),cur=$('bf').value;
+  $('bf').innerHTML='<option value="">সব ব্যাচ</option>'+bs.map(b=>`<option${b===cur?' selected':''}>${esc(b)}</option>`).join('');
+  const k=$('q').value.trim().toLowerCase(),bf=$('bf').value;
+  const rows=all.filter(r=>(f==='all'||(f==='g')===(r.status==='granted'))&&(!bf||r.batch===bf)&&(!k||(r.name+' '+r.batch+' '+(r.num||'')).toLowerCase().includes(k)));
+  $('list').innerHTML=rows.length?rows.map(r=>{const gr=r.status==='granted';return `<div class="row${gr?' ok':''}"><input class="tick" type="checkbox" data-id="${r.id}"${gr?' checked':''} title="গ্রান্ট করুন"><div class="info"><b>${esc(r.name)}</b><div class="meta"><span class="badge ${esc(r.method)}">${esc(MN[r.method]||r.method)}</span>${esc(r.batch)}${r.num?' · '+esc(r.num):''} · ${esc(r.amount)} ৳ · ${esc(fmt(r.createdAt))}</div></div><span class="st ${gr?'g':'pd'}">${gr?'✅ গ্রান্টেড':'⏳ বাকি'}</span><button class="d" data-del="${r.id}">✕</button></div>`}).join(''):'<div class="empty">কোনো রেজিস্ট্রেশন নেই</div>';
+}
+$('list').addEventListener('change',e=>{const id=e.target.dataset.id;if(!id)return;const on=e.target.checked;updateDoc(doc(db,'bbqRegs',id),{status:on?'granted':'pending',grantedAt:on?serverTimestamp():null}).catch(err=>{alert('সেভ হয়নি: '+err.message);e.target.checked=!on})});
+$('list').addEventListener('click',e=>{const id=e.target.dataset.del;if(id&&confirm('এই রেজিস্ট্রেশন মুছে ফেলবেন?'))deleteDoc(doc(db,'bbqRegs',id)).catch(err=>alert(err.message))});
+[['fa','all'],['fp','p'],['fg','g']].forEach(([b,v])=>$(b).onclick=()=>{f=v;['fa','fp','fg'].forEach(x=>$(x).classList.toggle('on',x===b));render()});
+$('q').oninput=render;$('bf').onchange=render;
+$('csv').onclick=()=>{const q=s=>'"'+String(s??'').replace(/"/g,'""')+'"';const rows=[['time','name','batch','method','number','amount','status'],...all.map(r=>[fmt(r.createdAt),r.name,r.batch,MN[r.method]||r.method,r.num||'',r.amount,r.status])];const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv'}));a.download='bbq-registrations.csv';a.click()};
+</script></body></html>
