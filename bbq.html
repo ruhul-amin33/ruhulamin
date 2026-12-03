@@ -92,6 +92,39 @@ h1{margin-top:14px;color:transparent;-webkit-text-fill-color:transparent;backgro
 h1 small{-webkit-text-fill-color:var(--tx);color:var(--tx)}
 @keyframes glowp{0%{filter:drop-shadow(0 0 14px #ff6a0044)}100%{filter:drop-shadow(0 0 26px #ff7a1088)}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* ===== Phone responsive fix ===== */
+html{overflow-x:hidden;-webkit-text-size-adjust:100%}
+body{width:100%;max-width:100%;overflow-x:clip}
+.wrap{width:100%;overflow-x:clip}
+.scene{width:100%;height:min(470px,118vw);overflow-x:clip;touch-action:pan-y}
+.opt svg,.opt i svg{max-width:100%;height:auto}
+.ticket dl{max-width:100%}
+@media(max-width:480px){
+.wrap{padding:16px 14px 48px}
+.badge{font-size:12px;padding:5px 12px;max-width:100%}
+h1{font-size:clamp(46px,17vw,84px)}
+.tag{font-size:14px;padding:0 4px}
+.info{grid-template-columns:1fr 1fr;gap:10px}
+.tile{padding:12px}
+.tile b{font-size:12px}
+.tile span{font-size:15px;line-height:1.45}
+.count{gap:8px}
+.count div{flex:1;width:auto;max-width:80px}
+.count strong{font-size:30px}
+p.msg{font-size:15px;line-height:1.75}
+.cta{width:100%;max-width:340px;font-size:17px;padding:14px 18px}
+h2{font-size:21px}
+.opts{gap:8px}
+.opt{padding:12px 4px;font-size:14px;border-radius:16px}
+.opt:hover{transform:none}
+.panel{padding:14px}
+.send big{font-size:20px}
+.ticket{padding:16px}
+.ticket h3{font-size:26px}
+.ticket dl{font-size:14px}
+}
+@media(max-width:340px){.opt{font-size:12px}.info{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -161,7 +194,7 @@ scene.addEventListener('pointermove',e=>{const r=scene.getBoundingClientRect();c
 scene.addEventListener('pointerleave',()=>grill.style.setProperty('--ry','0deg'));
 
 // sparks
-setInterval(()=>{const s=document.createElement('span');s.className='spark';s.style.left=(150+Math.random()*240)+'px';s.style.setProperty('--x',(Math.random()*80-40)+'px');s.style.animationDuration=(1.4+Math.random()*1.6)+'s';$('fx').appendChild(s);setTimeout(()=>s.remove(),3200)},140);
+setInterval(()=>{const s=document.createElement('span');s.className='spark';s.style.left=(22+Math.random()*56)+'%';s.style.setProperty('--x',(Math.random()*80-40)+'px');s.style.animationDuration=(1.4+Math.random()*1.6)+'s';$('fx').appendChild(s);setTimeout(()=>s.remove(),3200)},140);
 
 // countdown
 function tick(){let d=new Date(CFG.deadline)-Date.now();if(d<0){$('count').innerHTML='<p class="tag">ফি জমার সময় শেষ</p>';return}
