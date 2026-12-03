@@ -50,6 +50,14 @@
     {
       "source": "/electronics-lab",
       "destination": "/electronics-lab.html"
+    },
+    {
+      "source": "/bbq",
+      "destination": "/bbq.html"
+    },
+    {
+      "source": "/bbq-admin",
+      "destination": "/bbq-admin.html"
     }
   ]
 }

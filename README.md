@@ -50,3 +50,9 @@ Import the GitHub repo in Vercel (Framework: Other, no build command).
 - MACHINE LAB connection modes: **Manual connection** (default: student wires every cable) and **Auto connection** (cables connect themselves one by one and the circuit is verified, for viewing only). Switch at the top of the right panel.
 - Exp 6 (load / external characteristics of DC shunt generator) follows the handwritten report: circuit without a field rheostat (field coil across the armature), ammeter in the load line, voltmeter after the ammeter. Machine parameters (Ra = 26 Ω, field circuit 1450 Ω) are fitted to the report table: Vt 171 V at IL = 0 down to about 132 V at IL = 0.8 A.
 - Exp 5 (OCC) now follows the handwritten sketch exactly: only the voltmeter across a–b (field coil across the armature, no field ammeter/rheostat wires). The field regulator is a built-in slider. Model constants (`OC`) are fitted to the report table (If 0.02–0.12 A → Eo 56–170 V); the table points are drawn as hollow circles on graph 1 (`REF`).
+
+### BBQ Festival 2026 (registration + private admin)
+- Public form: `bbq.html` (`/bbq`). Saves each registration to Firestore `bbqRegs` (always `pending`). Set the bKash/Nagad receiving numbers in the `CFG` line at the top of its script.
+- Private admin: `bbq-admin.html` (`/bbq-admin`). Google sign-in, admin only (same account as `/admin`). Shows who registered, with a tick box to mark each as **granted**, plus search, batch filter, counts, CSV export and delete. It is not linked from anywhere on the site and is `noindex` + disallowed in `robots.txt`; share the link only with the admin.
+- Publish the updated `firestore.rules` in Firebase Console first (new `bbqRegs` block).
+
