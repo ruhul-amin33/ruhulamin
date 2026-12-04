@@ -6,10 +6,9 @@ service cloud.firestore {
         && request.auth.token.email == 'ruhulamineasy@gmail.com'
         && request.auth.token.email_verified == true;
     }
-    // BBQ admin login (username admin / password 4321) is a Firebase Email/Password user with this email.
+    // BBQ admin: password-only (no email). A browser becomes BBQ admin by writing the right password into bbqAdmins/{its own uid}.
     function isBbqAdmin() {
-      return request.auth != null
-        && request.auth.token.email == 'admin@bbq.ruhulamin.app';
+      return request.auth != null && exists(/databases/$(database)/documents/bbqAdmins/$(request.auth.uid));
     }
     match /messages/{id} {
       allow read, delete: if isAdmin();
@@ -59,9 +58,17 @@ service cloud.firestore {
         && request.resource.data.dur <= 21600
         && request.resource.data.lastAt == request.time;
     }
+    // >>> Put your BBQ admin password in place of CHANGE_THIS_PASSWORD below (only you can see these rules). Use a long one. <<<
+    match /bbqAdmins/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow create: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['p'])
+        && request.resource.data.p == 'CHANGE_THIS_PASSWORD';
+      allow update, delete: if false;
+    }
     // BBQ Festival registrations: anyone can add one (create only, always 'pending'); only admin can read, grant (tick) or delete.
     match /bbqRegs/{id} {
-      allow read, delete: if isAdmin() || isBbqAdmin();
+      allow read, delete: if (isAdmin() || isBbqAdmin());
       allow update: if (isAdmin() || isBbqAdmin())
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','grantedAt'])
         && request.resource.data.status in ['pending','granted'];
@@ -76,12 +83,7 @@ service cloud.firestore {
     }
     // 3D Lab on/off switch: anyone can read it, only admin can change it (Admin panel -> Lab tab).
     match /settings/{id} {
-      allow read: if id == 'lab' || id == 'bbq';
-      // BBQ payment numbers: public can read; only admin sets them. Empty string = that option is switched off.
-      allow create, update: if (isAdmin() || isBbqAdmin()) && id == 'bbq'
-        && request.resource.data.keys().hasOnly(['bkash','nagad','updatedAt'])
-        && request.resource.data.bkash is string && (request.resource.data.bkash == '' || request.resource.data.bkash.matches('^01[0-9]{9}$'))
-        && request.resource.data.nagad is string && (request.resource.data.nagad == '' || request.resource.data.nagad.matches('^01[0-9]{9}$'));
+      allow read: if id == 'lab';
       allow create, update: if isAdmin() && id == 'lab'
         && request.resource.data.keys().hasOnly(['enabled','robotics','electronics','message','updatedAt'])
         && request.resource.data.enabled is bool

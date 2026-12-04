@@ -53,6 +53,6 @@ Import the GitHub repo in Vercel (Framework: Other, no build command).
 
 ### BBQ Festival 2026 (registration + private admin)
 - Public form: `bbq.html` (`/bbq`). Saves each registration to Firestore `bbqRegs` (always `pending`). Set the bKash/Nagad receiving numbers in the `CFG` line at the top of its script.
-- Private admin: `bbq-admin.html` (`/bbq-admin`). Google sign-in, admin only (same account as `/admin`). Shows who registered, with a tick box to mark each as **granted**, plus search, batch filter, counts, CSV export and delete. It is not linked from anywhere on the site and is `noindex` + disallowed in `robots.txt`; share the link only with the admin.
+- Private admin: `bbq-admin.html` (`/bbq-admin`). Password-only login (no username, no email): the page signs the browser in anonymously and unlocks it only if the typed password matches the one written in `firestore.rules` (`bbqAdmins` block, replace `CHANGE_THIS_PASSWORD`). One-time setup: Firebase Console → Authentication → enable **Anonymous**. To change the password, edit it in the rules and publish. Shows who registered, with a tick box to mark each as **granted**, plus search, batch filter, counts, CSV export and delete. It is not linked from anywhere on the site and is `noindex` + disallowed in `robots.txt`; share the link only with the admin.
 - Publish the updated `firestore.rules` in Firebase Console first (new `bbqRegs` block).
 

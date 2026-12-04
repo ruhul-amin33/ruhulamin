@@ -92,42 +92,6 @@ h1{margin-top:14px;color:transparent;-webkit-text-fill-color:transparent;backgro
 h1 small{-webkit-text-fill-color:var(--tx);color:var(--tx)}
 @keyframes glowp{0%{filter:drop-shadow(0 0 14px #ff6a0044)}100%{filter:drop-shadow(0 0 26px #ff7a1088)}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-
-/* ===== Phone responsive fix ===== */
-html{overflow-x:hidden;-webkit-text-size-adjust:100%}
-body{width:100%;max-width:100%;overflow-x:clip}
-.wrap{width:100%;overflow-x:clip}
-.scene{width:100%;height:min(470px,118vw);overflow-x:clip;touch-action:pan-y}
-.opt svg,.opt i svg{max-width:100%;height:auto}
-.ticket dl{max-width:100%}
-@media(max-width:480px){
-.wrap{padding:16px 14px 48px}
-.badge{font-size:12px;padding:5px 12px;max-width:100%}
-h1{font-size:clamp(46px,17vw,84px)}
-.tag{font-size:14px;padding:0 4px}
-.info{grid-template-columns:1fr 1fr;gap:10px}
-.tile{padding:12px}
-.tile b{font-size:12px}
-.tile span{font-size:15px;line-height:1.45}
-.count{gap:8px}
-.count div{flex:1;width:auto;max-width:80px}
-.count strong{font-size:30px}
-p.msg{font-size:15px;line-height:1.75}
-.cta{width:100%;max-width:340px;font-size:17px;padding:14px 18px}
-h2{font-size:21px}
-.opts{gap:8px}
-.opt{padding:12px 4px;font-size:14px;border-radius:16px}
-.opt:hover{transform:none}
-.panel{padding:14px}
-.send big{font-size:20px}
-.ticket{padding:16px}
-.ticket h3{font-size:26px}
-.ticket dl{font-size:14px}
-}
-@media(max-width:340px){.opt{font-size:12px}.info{grid-template-columns:1fr}}
-
-.opt:disabled{opacity:.4;cursor:not-allowed;filter:grayscale(.6)}.opt:disabled:hover{transform:none}
-.opt small{display:block;font-size:11px;color:var(--mut);font-weight:400;margin-top:2px}
 </style>
 </head>
 <body>
@@ -187,8 +151,7 @@ h2{font-size:21px}
 
 <script>
 // ✏️ এখানে আসল নম্বর বসান
-// bKash/Nagad number এখন Admin panel থেকে সেট হয় (খালি থাকলে ওই অপশন বন্ধ)
-const CFG={bkash:{n:'',t:'bKash'},nagad:{n:'',t:'Nagad'},fee:200,deadline:'2026-12-06T23:59:59+06:00'};
+const CFG={bkash:{n:'01XXXXXXXXX',t:'bKash'},nagad:{n:'01XXXXXXXXX',t:'Nagad'},fee:200,deadline:'2026-12-06T23:59:59+06:00'};
 const $=id=>document.getElementById(id);
 let m=null,last='';
 
@@ -198,7 +161,7 @@ scene.addEventListener('pointermove',e=>{const r=scene.getBoundingClientRect();c
 scene.addEventListener('pointerleave',()=>grill.style.setProperty('--ry','0deg'));
 
 // sparks
-setInterval(()=>{const s=document.createElement('span');s.className='spark';s.style.left=(22+Math.random()*56)+'%';s.style.setProperty('--x',(Math.random()*80-40)+'px');s.style.animationDuration=(1.4+Math.random()*1.6)+'s';$('fx').appendChild(s);setTimeout(()=>s.remove(),3200)},140);
+setInterval(()=>{const s=document.createElement('span');s.className='spark';s.style.left=(150+Math.random()*240)+'px';s.style.setProperty('--x',(Math.random()*80-40)+'px');s.style.animationDuration=(1.4+Math.random()*1.6)+'s';$('fx').appendChild(s);setTimeout(()=>s.remove(),3200)},140);
 
 // countdown
 function tick(){let d=new Date(CFG.deadline)-Date.now();if(d<0){$('count').innerHTML='<p class="tag">ফি জমার সময় শেষ</p>';return}
@@ -218,10 +181,13 @@ $('go').onclick=async()=>{
   const name=$('name').value.trim(),batch=$('batch').value,num=$('num').value.trim();
   if(!name||!batch)return alert('নাম ও ব্যাচ দিন');
   if(m!=='cash'&&!/^01\d{9}$/.test(num))return alert('সঠিক ১১ ডিজিটের নম্বর দিন (01XXXXXXXXX)');
-  if(m!=='cash'&&!CFG[m].n)return alert('এই পেমেন্ট অপশন এখন চালু নেই');
   const btn=$('go');btn.disabled=true;btn.textContent='জমা হচ্ছে…';
   try{
-    const {db,fs}=await getDb();const {collection,addDoc,serverTimestamp}=fs;
+    const B='https://www.gstatic.com/firebasejs/10.14.1/';
+    const cfg=(await import('/firebase-config.js')).default;
+    const {initializeApp}=await import(B+'firebase-app.js');
+    const {getFirestore,collection,addDoc,serverTimestamp}=await import(B+'firebase-firestore.js');
+    const db=getFirestore(initializeApp(cfg));
     await addDoc(collection(db,'bbqRegs'),{name:name.slice(0,100),batch,method:m,num:m==='cash'?'':num,amount:CFG.fee,status:'pending',createdAt:serverTimestamp()});
   }catch(e){btn.disabled=false;btn.textContent='কনফার্ম করুন';return alert('জমা হয়নি, ইন্টারনেট দেখে আবার চেষ্টা করুন')}
   btn.textContent='✅ জমা হয়েছে';
@@ -233,21 +199,6 @@ $('go').onclick=async()=>{
   last='BBQ Festival 2026\n'+rows.map(r=>r[0]+': '+r[1]).join('\n');
   $('ticket').classList.add('show');$('ticket').scrollIntoView({behavior:'smooth',block:'center'})};
 $('copy').onclick=()=>{try{navigator.clipboard.writeText(last);$('copy').textContent='✅ কপি হয়েছে'}catch(e){$('copy').textContent='স্ক্রিনশট নিন'}};
-
-// payment numbers from Admin panel (Firestore settings/bbq)
-let _fb;async function getDb(){if(_fb)return _fb;const B='https://www.gstatic.com/firebasejs/10.14.1/';const cfg=(await import('/firebase-config.js')).default;const {initializeApp}=await import(B+'firebase-app.js');const fs=await import(B+'firebase-firestore.js');return _fb={db:fs.getFirestore(initializeApp(cfg)),fs}}
-let loaded=false,prevN={bkash:'',nagad:''};
-function applyNums(){
-  ['bkash','nagad'].forEach(k=>{const b=document.querySelector('.opt[data-m="'+k+'"]'),on=!!CFG[k].n;b.disabled=!on;let s=b.querySelector('small');
-    if(!on&&loaded){if(!s){s=document.createElement('small');b.append(s)}s.textContent='এখনো চালু হয়নি'}else if(s)s.remove()});
-  if(m&&m!=='cash'){
-    if(!CFG[m].n){m=null;$('panel').classList.remove('show');document.querySelectorAll('.opt').forEach(x=>x.classList.remove('on'))}
-    else if(CFG[m].n!==prevN[m]&&$('panel').classList.contains('show')){const b=document.querySelector('.opt.on');if(b)b.click()}
-  }
-  prevN={bkash:CFG.bkash.n,nagad:CFG.nagad.n};
-}
-applyNums();
-(async()=>{try{const {db,fs}=await getDb();fs.onSnapshot(fs.doc(db,'settings','bbq'),s=>{const d=s.exists()?s.data():{};CFG.bkash.n=String(d.bkash||'');CFG.nagad.n=String(d.nagad||'');loaded=true;applyNums()},()=>{loaded=true;applyNums()})}catch(e){loaded=true;applyNums()}})();
 </script>
 </body>
 </html>
