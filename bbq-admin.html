@@ -54,43 +54,48 @@ details summary{cursor:pointer;color:var(--ac);margin-top:8px}.ed{max-width:380p
 import cfg from './firebase-config.js';
 const V='10.14.1',B=`https://www.gstatic.com/firebasejs/${V}/`;
 const {initializeApp}=await import(B+'firebase-app.js');
-const {getAuth,onAuthStateChanged,signInAnonymously,signOut}=await import(B+'firebase-auth.js');
+const {getAuth,onAuthStateChanged,signInAnonymously,signOut,setPersistence,browserLocalPersistence}=await import(B+'firebase-auth.js');
 const {getFirestore,collection,query,where,onSnapshot,doc,updateDoc,deleteDoc,serverTimestamp,getDoc,setDoc}=await import(B+'firebase-firestore.js');
 const app=initializeApp(cfg,'bbq'),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
+try{await setPersistence(auth,browserLocalPersistence)}catch(e){}
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const MN={bkash:'bKash',nagad:'Nagad',cash:'Hand Cash'},PH=/^01\d{9}$/;
 const fmt=t=>t&&t.toDate?t.toDate().toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):'';
-let all=[],f='all',unsub=null,me=null;
+let all=[],f='all',unsub=null,me=null,busy=false;
 const go=async()=>{
   const name=$('ln').value.trim(),batch=$('lb').value,b1=$('lk1').value.trim(),n1=$('ln1').value.trim(),p=$('pw').value;
   $('err').textContent='';
   if(!name||!batch||!p)return $('err').textContent='নাম, ব্যাচ ও পাসওয়ার্ড দিন';
   if(!b1&&!n1)return $('err').textContent='অন্তত একটা bKash বা Nagad নম্বর দিন';
   if((b1&&!PH.test(b1))||(n1&&!PH.test(n1)))return $('err').textContent='নম্বর ১১ ডিজিটের হতে হবে (01XXXXXXXXX)';
-  $('in').disabled=true;
+  $('in').disabled=true;busy=true;
   try{
     const u=auth.currentUser||(await signInAnonymously(auth)).user;
     await setDoc(doc(db,'bbqAdmins',u.uid),{p,batch,name:name.slice(0,100)});
     await setDoc(doc(db,'bbqCRs',batch),{name:name.slice(0,100),bkash:b1,nagad:n1,updatedAt:serverTimestamp()});
-    $('pw').value='';enter(u,{batch,name});
+    $('pw').value='';try{localStorage.setItem('bbqcr:'+u.uid,JSON.stringify({batch,name}))}catch(e){}enter(u,{batch,name});
   }catch(e){$('err').textContent=/permission|denied/i.test(e.code+e.message)?'পাসওয়ার্ড ভুল (এই ব্যাচের)':'লগইন হয়নি: '+e.message}
-  $('in').disabled=false};
+  $('in').disabled=false;busy=false};
 $('in').onclick=go;$('pw').onkeydown=e=>{if(e.key==='Enter')go()};
 $('lk').onclick=()=>{navigator.clipboard.writeText(location.origin+'/bbq-admin').then(()=>{$('lk').textContent='✅ কপি হয়েছে';setTimeout(()=>$('lk').textContent='লিংক কপি',1500)})};
 async function enter(u,info){
   me=info;$('login').hidden=true;$('app').hidden=false;$('lk').hidden=false;$('who').innerHTML='';
-  const o=document.createElement('button');o.textContent='Sign out';o.onclick=()=>{if(unsub){unsub();unsub=null}signOut(auth)};$('who').append(o);
+  const o=document.createElement('button');o.textContent='Sign out';o.onclick=()=>{if(unsub){unsub();unsub=null}try{localStorage.removeItem('bbqcr:'+u.uid)}catch(e){}signOut(auth)};$('who').append(o);
   $('me').textContent=me.batch+' · CR: '+me.name;$('mesub').textContent='শুধু আপনার ব্যাচের রেজিস্ট্রেশন এখানে দেখা যায় ও গ্রান্ট করা যায়।';
   try{const c=(await getDoc(doc(db,'bbqCRs',me.batch))).data()||{};$('en').value=c.name||me.name;$('e1').value=c.bkash||'';$('e2').value=c.nagad||''}catch(e){}
   if(unsub)unsub();
   unsub=onSnapshot(query(collection(db,'bbqRegs'),where('batch','==',me.batch)),s=>{all=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt?.seconds??9e12)-(a.createdAt?.seconds??9e12));render()},e=>$('list').innerHTML='<div class="empty">লোড হয়নি: '+esc(e.message)+'<br>Firestore rules publish করেছেন?</div>');
 }
+function showLogin(msg){$('app').hidden=true;$('lk').hidden=true;$('who').innerHTML='';$('login').hidden=false;$('err').textContent=msg||''}
 onAuthStateChanged(auth,async u=>{
+  if(busy)return;
   if(unsub){unsub();unsub=null}
-  let info=null;
-  if(u){try{const s=await getDoc(doc(db,'bbqAdmins',u.uid));if(s.exists())info=s.data()}catch(e){}}
-  if(info){enter(u,info);return}
-  $('app').hidden=true;$('lk').hidden=true;$('who').innerHTML='';$('login').hidden=false;
+  if(!u){showLogin();return}
+  let info=null,err=null;
+  try{const s=await getDoc(doc(db,'bbqAdmins',u.uid));if(s.exists())info=s.data()}catch(e){err=e}
+  if(!info){try{info=JSON.parse(localStorage.getItem('bbqcr:'+u.uid)||'null')}catch(e){}}
+  if(info&&info.batch){enter(u,info);return}
+  showLogin(err?'সেশন ফেরত আনা যায়নি ('+(err.code||err.message)+'), আবার লগইন করুন':'');
 });
 $('es').onclick=async()=>{
   const name=$('en').value.trim(),b1=$('e1').value.trim(),n1=$('e2').value.trim();
