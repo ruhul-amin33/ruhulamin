@@ -10,10 +10,10 @@ service cloud.firestore {
     // >>> Replace every CHANGE_... below with that batch's real admin password (only you can see these rules). Add/remove batches as needed. <<<
     function bbqPw(b) {
       return {
-        'EEE-8th': 'CHANGE_8TH_PASSWORD',
-        'EEE-9th': 'CHANGE_9TH_PASSWORD',
-        'EEE-10th': 'CHANGE_10TH_PASSWORD',
-        'EEE-11th': 'CHANGE_11TH_PASSWORD'
+        'EEE-8th': 'eee8',
+        'EEE-9th': 'eee9',
+        'EEE-10th': 'eee10',
+        'EEE-11th': 'eee11'
       }[b];
     }
     function isBbqCR() {
