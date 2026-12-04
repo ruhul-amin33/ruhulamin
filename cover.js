@@ -1,6 +1,6 @@
 (function () {
 'use strict';
-var KEY = 'cover.v1';
+var KEY = 'cover.v2';
 var LOGO = 'assets/sec-logo.png';
 var W = 794, H = 1123;
 var TPL = [null,
@@ -40,10 +40,10 @@ var DEF = {
   inst: 'Sylhet Engineering College, Sylhet',
   aff: '(Affiliated with Shahjalal University of Science and Technology)',
   dept: 'Department of Electrical & Electronic Engineering',
-  type: 'Lab Report', code: 'EEE 0713-2228', ctitle: '',
-  no: '01', topic: 'Open Circuit Characteristic of a DC Shunt Generator', rem: true,
-  t1: 'Teacher Name', t1d: 'Designation', t1i: 'Sylhet Engineering College, Sylhet', t2: '', t2d: '',
-  name: 'Your Name', reg: '2023XXXXXX', roll: '', sess: '2023-24', sem: '', sec: '',
+  type: 'Lab Report', code: 'EEE 0713-2228', ctitle: 'Energy Conversion II Lab',
+  no: '', topic: '', rem: true,
+  t1: 'Rahmot Ullah', t1d: 'Assistant Professor, Department of EEE', t1i: 'Sylhet Engineering College, Sylhet.', t2: '', t2d: '',
+  name: '', reg: '', roll: '', sess: '2023-24', sem: '', sec: '',
   pdate: '', sdate: '',
   logo: LOGO, logoOn: true, wmOn: true
 };
@@ -88,16 +88,18 @@ function labs(t) {
 function cover(d) {
   var L = labs(d.type), isLab = /lab/i.test(d.type || '');
   var nc = d.tpl === NEWCLASSIC;
-  if (nc) L = { no: (d.type || 'Report') + ' No', nm: (d.type || 'Report') + ' Name' };
+  if (nc && L.no === 'No') L = { no: (d.type || 'Report') + ' No', nm: (d.type || 'Report') + ' Name' };
   var lg = d.logoOn && d.logo ? '<img class="lg" src="' + esc(d.logo) + '" alt="">' : '';
   var wm = d.wmOn && d.logo ? '<div class="wm"><img src="' + esc(d.logo) + '" alt=""></div>' : '';
   var row = function (l, v) { return v ? '<p><i>' + l + ':</i> <b>' + esc(v) + '</b></p>' : ''; };
 
-  var ex = (d.no ? '<p><i>' + L.no + ':</i> <b>' + esc(d.no) + '</b></p>' : '') +
+  var exr = function (l, v) { return '<p><i>' + l + ':</i>' + (v ? ' <b>' + esc(v) + '</b>' : '') + '</p>'; };
+  var ex = nc ? exr(L.no, d.no) + exr(L.nm, d.topic) : (d.no ? '<p><i>' + L.no + ':</i> <b>' + esc(d.no) + '</b></p>' : '') +
            (d.topic ? '<p><i>' + L.nm + ':</i> <b>' + esc(d.topic) + '</b></p>' : '');
 
+  var t1d = nc ? esc(d.t1d).replace(/,\s+/, ',<br>') : esc(d.t1d);
   var to = '<p class="ctn">' + esc(d.t1) + '</p>' +
-           (d.t1d ? '<p class="td">' + esc(d.t1d) + '</p>' : '') +
+           (d.t1d ? '<p class="td">' + t1d + '</p>' : '') +
            (d.t1i ? '<p class="ti">' + esc(d.t1i) + '</p>' : '') +
            (d.t2 ? '<p class="ctn ct2n" style="margin-top:12px">' + esc(d.t2) + '</p>' : '') +
            (d.t2 && d.t2d ? '<p class="td">' + esc(d.t2d) + '</p>' : '');
@@ -105,23 +107,26 @@ function cover(d) {
   var by = row('Name', d.name) + row('Reg. No', d.reg) + row('Roll No', d.roll) +
            row('Session', d.sess) + row('Year/Semester', d.sem) + row('Section', d.sec);
 
-  if (nc) by = row('Name', d.name) + row('Reg. No', d.reg) + row('Roll No', d.roll) + row('Session', d.sess) +
-    row('Year/Semester', d.sem) + row('Section', d.sec) + row('Course Code', d.code) + row('Course Title', d.ctitle);
+  var rowb = function (l, v) { return '<p><i>' + l + ':</i>' + (v ? ' <b>' + esc(v) + '</b>' : '') + '</p>'; };
+  if (nc) by = rowb('Name', d.name) + rowb('Reg. No', d.reg) + row('Roll No', d.roll) + row('Session', d.sess) +
+    row('Year/Semester', d.sem) + row('Section', d.sec) + row('Course Code', d.code);
   var pd = d.pdate ? fmt(d.pdate) : '', sd = d.sdate ? fmt(d.sdate) : '';
   var dt = '';
-  if ((isLab || pd) && !(nc && !pd)) dt += '<p><i>' + (isLab ? 'Date of Performance' : 'Date') + ':</i> ' + (pd ? '<b>' + esc(pd) + '</b>' : '<span class="cln"></span>') + '</p>';
+  if (isLab || pd) dt += '<p><i>' + (isLab ? 'Date of Performance' : 'Date') + ':</i> ' + (pd ? '<b>' + esc(pd) + '</b>' : '<span class="cln"></span>') + '</p>';
   dt += '<p><i>Date of Submission:</i> ' + (sd ? '<b>' + esc(sd) + '</b>' : '<span class="cln"></span>') + '</p>';
 
   return '<div class="cvr t' + d.tpl + (d.rem ? '' : ' norm') + '" style="--c1:' + esc(d.c1) + ';--c2:' + esc(d.c2) + '">' +
     '<div class="deco"></div>' + wm +
     '<div class="cin">' +
-      '<div class="hd">' + lg + '<div class="hdt"><div class="nm">' + esc(d.inst) + '</div>' +
+      '<div class="hd">' + lg + '<div class="hdt"><div class="nm">' + (nc && d.inst ? '<span class="cap">' + esc(d.inst.charAt(0)) + '</span>' + esc(d.inst.slice(1)) : esc(d.inst)) + '</div>' +
         (d.aff ? '<div class="aff">' + esc(d.aff) + '</div>' : '') +
         (d.dept ? '<div class="dp">' + esc(d.dept) + '</div>' : '') + '</div></div>' +
       '<div class="rl"></div>' +
       '<div class="bdg">' + esc(d.type) + '</div>' +
       (d.code && !nc ? '<p class="cc">Course Code: ' + esc(d.code) + '</p>' : '') +
       (d.ctitle && !nc ? '<p class="ct">Course Title: ' + esc(d.ctitle) + '</p>' : '') +
+      (nc && (d.code || d.ctitle) ? '<div class="cch">' + (d.code ? '<p>Course Code: ' + esc(d.code) + '</p>' : '') +
+        (d.ctitle ? '<p>Course Name: ' + esc(d.ctitle) + '</p>' : '') + '</div>' : '') +
       (ex ? '<div class="ex">' + ex + '</div>' : '') +
       (d.rem ? '<div class="rm"><i>Remarks:</i></div>' : '') +
       '<div class="who"><div class="to"><div class="hd3">Submitted To:</div>' + to + '</div>' +
