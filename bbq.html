@@ -119,6 +119,9 @@ h1 small{-webkit-text-fill-color:var(--tx);color:var(--tx)}
 
 <section id="join">
   <h2>অংশগ্রহণ ফি দিন</h2>
+  <label style="text-align:center;margin-top:0">আপনার ব্যাচ</label>
+  <select id="batch" style="margin-bottom:6px"><option value="">ব্যাচ বেছে নিন</option><option>EEE-1st</option><option>EEE-2nd</option><option>EEE-3rd</option><option>EEE-4th</option><option>EEE-5th</option><option>EEE-6th</option><option>EEE-7th</option><option>EEE-8th</option><option>EEE-9th</option><option>EEE-10th</option><option>EEE-11th</option><option>EEE-12th</option><option>অন্যান্য</option></select>
+  <p class="tag" id="crhint" style="text-align:center;margin:4px 0 14px;font-size:14px">ব্যাচ বেছে নিলে ওই ব্যাচের CR-এর পেমেন্ট নম্বর দেখাবে।</p>
   <div class="opts">
     <button class="opt" data-m="bkash" style="--c:#e2136e"><i><svg width='96' height='38' viewBox='0 0 110 44' role='img' aria-label='bKash' xmlns='http://www.w3.org/2000/svg'><rect width='110' height='44' rx='10' fill='#e2136e'/><path d='M14 14 L32 8 L27 23 L38 21 L21 37 L24 26 L13 28Z' fill='#fff'/><path d='M32 8 L27 23 L24 26Z' fill='#f7a6cb'/><text x='44' y='29' font-family='Arial,sans-serif' font-style='italic' font-weight='700' font-size='19' fill='#fff'>bKash</text></svg></i><span class='sr'>bKash</span></button>
     <button class="opt" data-m="nagad" style="--c:#f6921e"><i><svg width='96' height='38' viewBox='0 0 110 44' role='img' aria-label='Nagad' xmlns='http://www.w3.org/2000/svg'><defs><linearGradient id='ng' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#f7941d'/><stop offset='1' stop-color='#ed1c24'/></linearGradient></defs><rect width='110' height='44' rx='10' fill='url(#ng)'/><text x='55' y='27' text-anchor='middle' font-family='Hind Siliguri,sans-serif' font-weight='700' font-size='24' fill='#fff'>নগদ</text><text x='55' y='39' text-anchor='middle' font-family='Arial,sans-serif' font-weight='700' font-size='9' letter-spacing='2' fill='#ffe9c9'>NAGAD</text></svg></i><span class='sr'>Nagad</span></button>
@@ -129,8 +132,6 @@ h1 small{-webkit-text-fill-color:var(--tx);color:var(--tx)}
     <div class="send" id="send"></div>
     <label>আপনার নাম</label>
     <input id="name" placeholder="যেমন: MD. Ruhul Amin" autocomplete="name">
-    <label>ব্যাচ</label>
-    <select id="batch"><option value="">ব্যাচ বেছে নিন</option><option>EEE-1st</option><option>EEE-2nd</option><option>EEE-3rd</option><option>EEE-4th</option><option>EEE-5th</option><option>EEE-6th</option><option>EEE-7th</option><option>EEE-8th</option><option>EEE-9th</option><option>EEE-10th</option><option>EEE-11th</option><option>EEE-12th</option><option>অন্যান্য</option></select>
     <div id="numWrap"><label id="numLbl">যে নম্বর থেকে Send Money করেছেন</label><input id="num" inputmode="numeric" placeholder="01XXXXXXXXX"></div>
     <button class="go" id="go">কনফার্ম করুন</button>
   </div>
@@ -150,8 +151,8 @@ h1 small{-webkit-text-fill-color:var(--tx);color:var(--tx)}
 </div>
 
 <script>
-// ✏️ এখানে আসল নম্বর বসান
-const CFG={bkash:{n:'01XXXXXXXXX',t:'bKash'},nagad:{n:'01XXXXXXXXX',t:'Nagad'},fee:200,deadline:'2026-12-06T23:59:59+06:00'};
+// bKash/Nagad নম্বর এখানে নেই: প্রতিটি ব্যাচের CR নিজের নম্বর /bbq-admin থেকে দেন
+const CFG={bkash:{t:'bKash'},nagad:{t:'Nagad'},fee:200,deadline:'2026-12-06T23:59:59+06:00'};
 const $=id=>document.getElementById(id);
 let m=null,last='';
 
@@ -169,30 +170,43 @@ const v=[[864e5,'দিন'],[36e5,'ঘণ্টা'],[6e4,'মিনিট'],[1
 $('count').innerHTML=v.map(([u,l])=>{const n=Math.floor(d/u);d-=n*u;return `<div><strong>${String(n).padStart(2,'0')}</strong><em>${l}</em></div>`}).join('')}
 tick();setInterval(tick,1000);
 
+// CR payment info per batch
+const FB='https://www.gstatic.com/firebasejs/10.14.1/';let _fb;
+const fb=()=>_fb||(_fb=(async()=>{const cfg=(await import('/firebase-config.js')).default;const a=await import(FB+'firebase-app.js');const f=await import(FB+'firebase-firestore.js');return {db:f.getFirestore(a.initializeApp(cfg)),...f}})());
+let cr={};
+async function loadCR(){const b=$('batch').value;cr={};
+  if(b){$('crhint').textContent='লোড হচ্ছে…';try{const x=await fb();const s=await x.getDoc(x.doc(x.db,'bbqCRs',b));cr=s.exists()?s.data():{}}catch(e){}}
+  $('crhint').textContent=!b?'ব্যাচ বেছে নিলে ওই ব্যাচের CR-এর পেমেন্ট নম্বর দেখাবে।':(cr.name?b+' এর CR: '+cr.name:b+' এর CR এখনো নম্বর দেননি।');
+  renderSend()}
+$('batch').onchange=loadCR;
+function renderSend(){
+  if(!m)return;const go=$('go'),b=$('batch').value;
+  if(m==='cash'){const who=cr.name?`<b></b>`:'';$('send').innerHTML='💵 <b>Hand Cash</b> — শুধু নাম ও ব্যাচ দিন। '+CFG.fee+' টাকা আপনার ব্যাচের CR বা আয়োজকদের হাতে দিন।';if(cr.name){const s=document.createElement('div');s.style.cssText='margin-top:6px;color:var(--mut);font-size:14px';s.textContent='CR: '+cr.name;$('send').append(s)}$('numWrap').style.display='none';go.disabled=false;return}
+  const c=CFG[m],n=cr[m];$('numWrap').style.display='block';$('numLbl').textContent=`যে ${c.t} নম্বর থেকে Send Money করেছেন`;
+  if(n){$('send').innerHTML=`${c.t} <b>Send Money</b> করুন — ${CFG.fee} টাকা + Send Money চার্জসহ<br><big></big><div class="who" style="color:var(--mut);font-size:14px"></div><small style="color:var(--mut)">Send Money-র খরচ আপনার, যেন CR-এর কাছে পুরো ${CFG.fee} টাকা পৌঁছায়।</small>`;$('send').querySelector('big').textContent=n;$('send').querySelector('.who').textContent=(b||'')+' এর CR'+(cr.name?': '+cr.name:'');go.disabled=false}
+  else{$('send').textContent=b?`${b} এর CR এখনো ${c.t} নম্বর দেননি। অন্য পদ্ধতি বেছে নিন বা CR-এর সাথে যোগাযোগ করুন।`:'আগে ব্যাচ বেছে নিন।';go.disabled=true}}
+
 // payment options
 document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+  if(!$('batch').value){alert('আগে আপনার ব্যাচ বেছে নিন');$('batch').focus();return}
   m=b.dataset.m;document.querySelectorAll('.opt').forEach(x=>x.classList.toggle('on',x===b));
   const p=$('panel');p.style.setProperty('--c',b.style.getPropertyValue('--c'));p.classList.add('show');$('ticket').classList.remove('show');
-  if(m==='cash'){$('send').innerHTML='💵 <b>Hand Cash</b> — শুধু নাম ও ব্যাচ দিন। ২০০ টাকা আয়োজক ভাইদের হাতে হাতে দিয়ে দিন।';$('numWrap').style.display='none'}
-  else{const c=CFG[m];$('send').innerHTML=`${c.t} <b>Send Money</b> করুন — ${CFG.fee} টাকা + Send Money চার্জসহ<br><big>${c.n}</big><br><small style="color:var(--mut)">Send Money-র খরচ আপনার, যেন আয়োজকের কাছে পুরো ${CFG.fee} টাকা পৌঁছায়।</small>`;$('numWrap').style.display='block';$('numLbl').textContent=`যে ${c.t} নম্বর থেকে Send Money করেছেন`}
-  p.scrollIntoView({behavior:'smooth',block:'nearest'})});
+  renderSend();p.scrollIntoView({behavior:'smooth',block:'nearest'})});
 
 $('go').onclick=async()=>{
   const name=$('name').value.trim(),batch=$('batch').value,num=$('num').value.trim();
   if(!name||!batch)return alert('নাম ও ব্যাচ দিন');
+  if(m!=='cash'&&!cr[m])return alert('এই ব্যাচের CR-এর নম্বর নেই');
   if(m!=='cash'&&!/^01\d{9}$/.test(num))return alert('সঠিক ১১ ডিজিটের নম্বর দিন (01XXXXXXXXX)');
   const btn=$('go');btn.disabled=true;btn.textContent='জমা হচ্ছে…';
   try{
-    const B='https://www.gstatic.com/firebasejs/10.14.1/';
-    const cfg=(await import('/firebase-config.js')).default;
-    const {initializeApp}=await import(B+'firebase-app.js');
-    const {getFirestore,collection,addDoc,serverTimestamp}=await import(B+'firebase-firestore.js');
-    const db=getFirestore(initializeApp(cfg));
-    await addDoc(collection(db,'bbqRegs'),{name:name.slice(0,100),batch,method:m,num:m==='cash'?'':num,amount:CFG.fee,status:'pending',createdAt:serverTimestamp()});
+    const x=await fb();
+    await x.addDoc(x.collection(x.db,'bbqRegs'),{name:name.slice(0,100),batch,method:m,num:m==='cash'?'':num,amount:CFG.fee,status:'pending',createdAt:x.serverTimestamp()});
   }catch(e){btn.disabled=false;btn.textContent='কনফার্ম করুন';return alert('জমা হয়নি, ইন্টারনেট দেখে আবার চেষ্টা করুন')}
   btn.textContent='✅ জমা হয়েছে';
   const rows=[['নাম',name],['ব্যাচ',batch],['পদ্ধতি',m==='cash'?'Hand Cash':CFG[m].t]];
   if(m!=='cash')rows.push(['পেমেন্ট নম্বর',num]);
+  if(m!=='cash')rows.push(['পাঠিয়েছেন',(cr.name||'CR')+' · '+cr[m]]);
   rows.push(['পরিমাণ',CFG.fee+' টাকা']);
   $('tdl').innerHTML=rows.map(r=>`<dt>${r[0]}</dt><dd></dd>`).join('');
   $('tdl').querySelectorAll('dd').forEach((d,i)=>d.textContent=rows[i][1]);

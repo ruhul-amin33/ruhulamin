@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow"><title>BBQ Admin</title>
+<meta name="robots" content="noindex,nofollow"><title>BBQ CR Panel</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <style>
 :root{--bg:#0d0705;--card:#1a0f0a;--bd:#3a2216;--tx:#fff3e6;--mu:#c9a98f;--ac:#ff7a18;--hot:#ffd23f;--ok:#2ecc71;--dn:#ff6b5b;color-scheme:dark}
@@ -9,13 +9,16 @@
 header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:18px}
 h1{font-size:24px;margin:0;color:var(--hot)}
 button,input,select{font:inherit}button{cursor:pointer;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:8px;padding:7px 13px}
-button.p{background:var(--ac);color:#2a0e00;border-color:var(--ac);font-weight:600}button.on{border-color:var(--ac);color:var(--ac)}button.d{color:var(--dn)}
-#login{text-align:center;padding:80px 0}#pw{padding:9px 14px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--tx);min-width:220px}#err{color:var(--dn)}
+button.p{background:var(--ac);color:#2a0e00;border-color:var(--ac);font-weight:600}button.on{border-color:var(--ac);color:var(--ac)}button.d{color:var(--dn)}button:disabled{opacity:.5}
+input,select{width:100%;padding:9px 12px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--tx)}
+label{display:block;color:var(--mu);font-size:14px;margin:12px 0 4px}
+#login{max-width:380px;margin:30px auto}#login h2{text-align:center;margin:0 0 6px}#login .p{width:100%;margin-top:18px;padding:11px}#err{color:var(--dn);text-align:center;min-height:1.4em}
+.me{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px 14px;margin-bottom:14px}.me b{color:var(--hot);font-size:18px}
+details summary{cursor:pointer;color:var(--ac);margin-top:8px}.ed{max-width:380px}.ed .p{margin-top:12px}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:16px}
 .stat{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;text-align:center}
 .stat b{display:block;font-size:26px;line-height:1.2;color:var(--hot)}.stat span{color:var(--mu);font-size:13px}
-.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
-.bar input,.bar select{flex:1;min-width:140px;padding:8px 12px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--tx)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.bar input{flex:1;min-width:140px;width:auto}
 .row{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px 14px;margin-bottom:10px}
 .row.ok{border-color:#1f6b3d;background:linear-gradient(90deg,#10261a,var(--card) 40%)}
 .tick{width:30px;height:30px;accent-color:var(--ok);cursor:pointer;flex:none}
@@ -25,59 +28,85 @@ button.p{background:var(--ac);color:#2a0e00;border-color:var(--ac);font-weight:6
 .st{font-size:13px;white-space:nowrap}.st.g{color:var(--ok)}.st.pd{color:var(--hot)}
 .empty{text-align:center;color:var(--mu);padding:40px 0}
 </style></head><body><div class="w">
-<header><h1>🔥 BBQ Festival · Admin</h1><div><button id="lk" hidden>লিংক কপি</button> <span id="who"></span></div></header>
-<div id="login" hidden><p>অ্যাডমিন পাসওয়ার্ড দিন</p><input id="pw" type="password" autocomplete="current-password" placeholder="Password"> <button class="p" id="in">Login</button><p id="err"></p></div>
+<header><h1>🔥 BBQ Festival · CR Panel</h1><div><button id="lk" hidden>লিংক কপি</button> <span id="who"></span></div></header>
+
+<div id="login" hidden>
+  <h2>CR লগইন</h2>
+  <label>আপনার নাম</label><input id="ln" autocomplete="name" placeholder="যেমন: Rahim">
+  <label>আপনার ব্যাচ</label><select id="lb"><option value="">ব্যাচ বেছে নিন</option><option>EEE-1st</option><option>EEE-2nd</option><option>EEE-3rd</option><option>EEE-4th</option><option>EEE-5th</option><option>EEE-6th</option><option>EEE-7th</option><option>EEE-8th</option><option>EEE-9th</option><option>EEE-10th</option><option>EEE-11th</option><option>EEE-12th</option></select>
+  <label>bKash নম্বর (যে নম্বরে টাকা পাঠাবে)</label><input id="lk1" inputmode="numeric" placeholder="01XXXXXXXXX">
+  <label>Nagad নম্বর (যে নম্বরে টাকা পাঠাবে)</label><input id="ln1" inputmode="numeric" placeholder="01XXXXXXXXX">
+  <label>Admin পাসওয়ার্ড</label><input id="pw" type="password" autocomplete="current-password" placeholder="Password">
+  <button class="p" id="in">Login</button><p id="err"></p>
+</div>
+
 <div id="app" hidden>
-<div class="stats" id="stats"></div>
-<div class="bar"><input id="q" placeholder="নাম, ব্যাচ বা নম্বর দিয়ে খুঁজুন…"><select id="bf"></select></div>
-<div class="bar"><button id="fa" class="on">সব</button><button id="fp">⏳ বাকি</button><button id="fg">✅ গ্রান্টেড</button><button id="csv">CSV</button></div>
-<div id="list"></div>
+  <div class="me"><b id="me"></b><div class="meta" id="mesub"></div>
+    <details><summary>আমার পেমেন্ট নম্বর বদলান</summary><div class="ed">
+      <label>নাম</label><input id="en"><label>bKash নম্বর</label><input id="e1" inputmode="numeric"><label>Nagad নম্বর</label><input id="e2" inputmode="numeric">
+      <button class="p" id="es">সেভ করুন</button> <span id="em" class="meta"></span></div></details></div>
+  <div class="stats" id="stats"></div>
+  <div class="bar"><input id="q" placeholder="নাম বা নম্বর দিয়ে খুঁজুন…"></div>
+  <div class="bar"><button id="fa" class="on">সব</button><button id="fp">⏳ বাকি</button><button id="fg">✅ গ্রান্টেড</button><button id="csv">CSV</button></div>
+  <div id="list"></div>
 </div></div>
 <script type="module">
 import cfg from './firebase-config.js';
 const V='10.14.1',B=`https://www.gstatic.com/firebasejs/${V}/`;
 const {initializeApp}=await import(B+'firebase-app.js');
 const {getAuth,onAuthStateChanged,signInAnonymously,signOut}=await import(B+'firebase-auth.js');
-const {getFirestore,collection,query,orderBy,onSnapshot,doc,updateDoc,deleteDoc,serverTimestamp,limit,getDoc,setDoc}=await import(B+'firebase-firestore.js');
+const {getFirestore,collection,query,where,onSnapshot,doc,updateDoc,deleteDoc,serverTimestamp,getDoc,setDoc}=await import(B+'firebase-firestore.js');
 const app=initializeApp(cfg,'bbq'),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const MN={bkash:'bKash',nagad:'Nagad',cash:'Hand Cash'};
+const MN={bkash:'bKash',nagad:'Nagad',cash:'Hand Cash'},PH=/^01\d{9}$/;
 const fmt=t=>t&&t.toDate?t.toDate().toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):'';
-let all=[],f='all',unsub=null;
+let all=[],f='all',unsub=null,me=null;
 const go=async()=>{
-  $('err').textContent='';$('in').disabled=true;
+  const name=$('ln').value.trim(),batch=$('lb').value,b1=$('lk1').value.trim(),n1=$('ln1').value.trim(),p=$('pw').value;
+  $('err').textContent='';
+  if(!name||!batch||!p)return $('err').textContent='নাম, ব্যাচ ও পাসওয়ার্ড দিন';
+  if(!b1&&!n1)return $('err').textContent='অন্তত একটা bKash বা Nagad নম্বর দিন';
+  if((b1&&!PH.test(b1))||(n1&&!PH.test(n1)))return $('err').textContent='নম্বর ১১ ডিজিটের হতে হবে (01XXXXXXXXX)';
+  $('in').disabled=true;
   try{
     const u=auth.currentUser||(await signInAnonymously(auth)).user;
-    await setDoc(doc(db,'bbqAdmins',u.uid),{p:$('pw').value});
-    $('pw').value='';enter(u);
-  }catch(e){$('err').textContent=/permission|denied/i.test(e.code+e.message)?'পাসওয়ার্ড ভুল':'লগইন হয়নি: '+e.message}
+    await setDoc(doc(db,'bbqAdmins',u.uid),{p,batch,name:name.slice(0,100)});
+    await setDoc(doc(db,'bbqCRs',batch),{name:name.slice(0,100),bkash:b1,nagad:n1,updatedAt:serverTimestamp()});
+    $('pw').value='';enter(u,{batch,name});
+  }catch(e){$('err').textContent=/permission|denied/i.test(e.code+e.message)?'পাসওয়ার্ড ভুল (এই ব্যাচের)':'লগইন হয়নি: '+e.message}
   $('in').disabled=false};
 $('in').onclick=go;$('pw').onkeydown=e=>{if(e.key==='Enter')go()};
 $('lk').onclick=()=>{navigator.clipboard.writeText(location.origin+'/bbq-admin').then(()=>{$('lk').textContent='✅ কপি হয়েছে';setTimeout(()=>$('lk').textContent='লিংক কপি',1500)})};
-function enter(u){
-  $('login').hidden=true;$('app').hidden=false;$('lk').hidden=false;$('who').innerHTML='';
+async function enter(u,info){
+  me=info;$('login').hidden=true;$('app').hidden=false;$('lk').hidden=false;$('who').innerHTML='';
   const o=document.createElement('button');o.textContent='Sign out';o.onclick=()=>{if(unsub){unsub();unsub=null}signOut(auth)};$('who').append(o);
-  unsub=onSnapshot(query(collection(db,'bbqRegs'),orderBy('createdAt','desc'),limit(2000)),s=>{all=s.docs.map(d=>({id:d.id,...d.data()}));render()},e=>$('list').innerHTML='<div class="empty">লোড হয়নি: '+esc(e.message)+'<br>Firestore rules publish করেছেন?</div>');
+  $('me').textContent=me.batch+' · CR: '+me.name;$('mesub').textContent='শুধু আপনার ব্যাচের রেজিস্ট্রেশন এখানে দেখা যায় ও গ্রান্ট করা যায়।';
+  try{const c=(await getDoc(doc(db,'bbqCRs',me.batch))).data()||{};$('en').value=c.name||me.name;$('e1').value=c.bkash||'';$('e2').value=c.nagad||''}catch(e){}
+  if(unsub)unsub();
+  unsub=onSnapshot(query(collection(db,'bbqRegs'),where('batch','==',me.batch)),s=>{all=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt?.seconds??9e12)-(a.createdAt?.seconds??9e12));render()},e=>$('list').innerHTML='<div class="empty">লোড হয়নি: '+esc(e.message)+'<br>Firestore rules publish করেছেন?</div>');
 }
 onAuthStateChanged(auth,async u=>{
   if(unsub){unsub();unsub=null}
-  let ok=false;
-  if(u){try{ok=(await getDoc(doc(db,'bbqAdmins',u.uid))).exists()}catch(e){}}
-  if(ok){enter(u);return}
+  let info=null;
+  if(u){try{const s=await getDoc(doc(db,'bbqAdmins',u.uid));if(s.exists())info=s.data()}catch(e){}}
+  if(info){enter(u,info);return}
   $('app').hidden=true;$('lk').hidden=true;$('who').innerHTML='';$('login').hidden=false;
 });
+$('es').onclick=async()=>{
+  const name=$('en').value.trim(),b1=$('e1').value.trim(),n1=$('e2').value.trim();
+  if(!name||(!b1&&!n1))return $('em').textContent='নাম ও অন্তত একটা নম্বর দিন';
+  if((b1&&!PH.test(b1))||(n1&&!PH.test(n1)))return $('em').textContent='নম্বর ১১ ডিজিটের হতে হবে';
+  try{await setDoc(doc(db,'bbqCRs',me.batch),{name:name.slice(0,100),bkash:b1,nagad:n1,updatedAt:serverTimestamp()});$('em').textContent='✅ সেভ হয়েছে'}catch(e){$('em').textContent='সেভ হয়নি: '+e.message}};
 function render(){
   const g=all.filter(r=>r.status==='granted'),sum=g.reduce((a,r)=>a+(r.amount||0),0);
   $('stats').innerHTML=[[all.length,'মোট রেজিস্ট্রেশন'],[g.length,'✅ গ্রান্টেড'],[all.length-g.length,'⏳ বাকি'],[sum+' ৳','গ্রান্টেড টাকা']].map(x=>`<div class="stat"><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
-  const bs=[...new Set(all.map(r=>r.batch))].sort(),cur=$('bf').value;
-  $('bf').innerHTML='<option value="">সব ব্যাচ</option>'+bs.map(b=>`<option${b===cur?' selected':''}>${esc(b)}</option>`).join('');
-  const k=$('q').value.trim().toLowerCase(),bf=$('bf').value;
-  const rows=all.filter(r=>(f==='all'||(f==='g')===(r.status==='granted'))&&(!bf||r.batch===bf)&&(!k||(r.name+' '+r.batch+' '+(r.num||'')).toLowerCase().includes(k)));
-  $('list').innerHTML=rows.length?rows.map(r=>{const gr=r.status==='granted';return `<div class="row${gr?' ok':''}"><input class="tick" type="checkbox" data-id="${r.id}"${gr?' checked':''} title="গ্রান্ট করুন"><div class="info"><b>${esc(r.name)}</b><div class="meta"><span class="badge ${esc(r.method)}">${esc(MN[r.method]||r.method)}</span>${esc(r.batch)}${r.num?' · '+esc(r.num):''} · ${esc(r.amount)} ৳ · ${esc(fmt(r.createdAt))}</div></div><span class="st ${gr?'g':'pd'}">${gr?'✅ গ্রান্টেড':'⏳ বাকি'}</span><button class="d" data-del="${r.id}">✕</button></div>`}).join(''):'<div class="empty">কোনো রেজিস্ট্রেশন নেই</div>';
+  const k=$('q').value.trim().toLowerCase();
+  const rows=all.filter(r=>(f==='all'||(f==='g')===(r.status==='granted'))&&(!k||(r.name+' '+(r.num||'')).toLowerCase().includes(k)));
+  $('list').innerHTML=rows.length?rows.map(r=>{const gr=r.status==='granted';return `<div class="row${gr?' ok':''}"><input class="tick" type="checkbox" data-id="${r.id}"${gr?' checked':''} title="গ্রান্ট করুন"><div class="info"><b>${esc(r.name)}</b><div class="meta"><span class="badge ${esc(r.method)}">${esc(MN[r.method]||r.method)}</span>${r.num?esc(r.num)+' · ':''}${esc(r.amount)} ৳ · ${esc(fmt(r.createdAt))}</div></div><span class="st ${gr?'g':'pd'}">${gr?'✅ গ্রান্টেড':'⏳ বাকি'}</span><button class="d" data-del="${r.id}">✕</button></div>`}).join(''):'<div class="empty">কোনো রেজিস্ট্রেশন নেই</div>';
 }
 $('list').addEventListener('change',e=>{const id=e.target.dataset.id;if(!id)return;const on=e.target.checked;updateDoc(doc(db,'bbqRegs',id),{status:on?'granted':'pending',grantedAt:on?serverTimestamp():null}).catch(err=>{alert('সেভ হয়নি: '+err.message);e.target.checked=!on})});
 $('list').addEventListener('click',e=>{const id=e.target.dataset.del;if(id&&confirm('এই রেজিস্ট্রেশন মুছে ফেলবেন?'))deleteDoc(doc(db,'bbqRegs',id)).catch(err=>alert(err.message))});
 [['fa','all'],['fp','p'],['fg','g']].forEach(([b,v])=>$(b).onclick=()=>{f=v;['fa','fp','fg'].forEach(x=>$(x).classList.toggle('on',x===b));render()});
-$('q').oninput=render;$('bf').onchange=render;
-$('csv').onclick=()=>{const q=s=>'"'+String(s??'').replace(/"/g,'""')+'"';const rows=[['time','name','batch','method','number','amount','status'],...all.map(r=>[fmt(r.createdAt),r.name,r.batch,MN[r.method]||r.method,r.num||'',r.amount,r.status])];const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv'}));a.download='bbq-registrations.csv';a.click()};
+$('q').oninput=render;
+$('csv').onclick=()=>{const q=s=>'"'+String(s??'').replace(/"/g,'""')+'"';const rows=[['time','name','batch','method','number','amount','status'],...all.map(r=>[fmt(r.createdAt),r.name,r.batch,MN[r.method]||r.method,r.num||'',r.amount,r.status])];const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv'}));a.download='bbq-'+me.batch+'.csv';a.click()};
 </script></body></html>

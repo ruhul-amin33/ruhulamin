@@ -6,9 +6,24 @@ service cloud.firestore {
         && request.auth.token.email == 'ruhulamineasy@gmail.com'
         && request.auth.token.email_verified == true;
     }
-    // BBQ admin: password-only (no email). A browser becomes BBQ admin by writing the right password into bbqAdmins/{its own uid}.
-    function isBbqAdmin() {
+    // ---- BBQ Festival: each batch's CR logs in with a per-batch password and can only manage their own batch ----
+    // >>> Replace every CHANGE_... below with that batch's real admin password (only you can see these rules). Add/remove batches as needed. <<<
+    function bbqPw(b) {
+      return {
+        'EEE-8th': 'CHANGE_8TH_PASSWORD',
+        'EEE-9th': 'CHANGE_9TH_PASSWORD',
+        'EEE-10th': 'CHANGE_10TH_PASSWORD',
+        'EEE-11th': 'CHANGE_11TH_PASSWORD'
+      }[b];
+    }
+    function isBbqCR() {
       return request.auth != null && exists(/databases/$(database)/documents/bbqAdmins/$(request.auth.uid));
+    }
+    function bbqBatch() {
+      return get(/databases/$(database)/documents/bbqAdmins/$(request.auth.uid)).data.batch;
+    }
+    function canBbq(b) {
+      return isAdmin() || (isBbqCR() && bbqBatch() == b);
     }
     match /messages/{id} {
       allow read, delete: if isAdmin();
@@ -58,18 +73,31 @@ service cloud.firestore {
         && request.resource.data.dur <= 21600
         && request.resource.data.lastAt == request.time;
     }
-    // >>> Put your BBQ admin password in place of CHANGE_THIS_PASSWORD below (only you can see these rules). Use a long one. <<<
+    // CR login record: a browser becomes CR of a batch by writing that batch's correct password.
     match /bbqAdmins/{uid} {
       allow read: if request.auth != null && request.auth.uid == uid;
       allow create: if request.auth != null && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['p'])
-        && request.resource.data.p == 'CHANGE_THIS_PASSWORD';
+        && request.resource.data.keys().hasOnly(['p','batch','name'])
+        && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 100
+        && request.resource.data.batch is string
+        && request.resource.data.p == bbqPw(request.resource.data.batch);
       allow update, delete: if false;
     }
-    // BBQ Festival registrations: anyone can add one (create only, always 'pending'); only admin can read, grant (tick) or delete.
+    // Each batch CR's payment numbers: public read (students see only their own batch's), only that batch's CR can write.
+    match /bbqCRs/{batch} {
+      allow read: if true;
+      allow create, update: if isBbqCR() && bbqBatch() == batch
+        && request.resource.data.keys().hasOnly(['name','bkash','nagad','updatedAt'])
+        && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 100
+        && request.resource.data.bkash is string && (request.resource.data.bkash == '' || request.resource.data.bkash.matches('^01[0-9]{9}$'))
+        && request.resource.data.nagad is string && (request.resource.data.nagad == '' || request.resource.data.nagad.matches('^01[0-9]{9}$'))
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if false;
+    }
+    // Registrations: anyone can add one (always 'pending'); only that batch's CR (or the site admin) can read, tick (grant) or delete.
     match /bbqRegs/{id} {
-      allow read, delete: if (isAdmin() || isBbqAdmin());
-      allow update: if (isAdmin() || isBbqAdmin())
+      allow read, delete: if canBbq(resource.data.batch);
+      allow update: if canBbq(resource.data.batch)
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','grantedAt'])
         && request.resource.data.status in ['pending','granted'];
       allow create: if request.resource.data.keys().hasOnly(['name','batch','method','num','amount','status','createdAt'])
