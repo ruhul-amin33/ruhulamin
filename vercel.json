@@ -58,6 +58,10 @@
     {
       "source": "/bbq-admin",
       "destination": "/bbq-admin.html"
+    },
+    {
+      "source": "/cafe-demo",
+      "destination": "/cafe-demo.html"
     }
   ]
 }
