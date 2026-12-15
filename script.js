@@ -8,11 +8,11 @@ document.title = `${SITE.name} — ${SITE.role}`;
 $('brand').textContent = SITE.name;
 $('year').textContent = new Date().getFullYear();
 const parts = SITE.name.trim().split(/\s+/), last = parts.pop();
-$('hello').innerHTML = `<span class="ln"><span>${esc(parts.join(' ') || last)}</span></span>` + (parts.length ? `<span class="ln"><span><em>${esc(last)}</em></span></span>` : '');
+$('hello').innerHTML = `<span class="ln"><span>${esc(SITE.name)}</span></span>`;
 $('tagline').textContent = SITE.tagline;
 $('cap').textContent = `${SITE.name} — ${SITE.location}`;
 if (SITE.cv) { $('cv').href = SITE.cv; $('cv').hidden = false; }
-$('meta').innerHTML = [['Role', SITE.role], ['Studying', `${SITE.education.degree}, ${SITE.education.school}`], ['Status', SITE.status || SITE.contact.email]]
+$('meta').innerHTML = (SITE.meta || [['Role', SITE.role], ['Studying', `${SITE.education.degree}, ${SITE.education.school}`], ['Status', SITE.status || SITE.contact.email]])
   .map(([k, v]) => `<div><dt>${k}</dt><dd>${k === 'Status' && SITE.status ? '<i class="ping"></i>' : ''}${esc(v)}</dd></div>`).join('');
 
 const initials = SITE.name.split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase();
@@ -51,7 +51,7 @@ $('projectList').innerHTML = SITE.projects.map((p, i) => `
   </article>`).join('');
 
 $('mail').href = 'mailto:' + SITE.contact.email; $('mail').textContent = SITE.contact.email;
-$('links').innerHTML = SITE.contact.links.map(l => lnk(l.url, `${esc(l.label)} ↗`, ext)).join('')
+$('links').innerHTML = SITE.contact.links.filter(l => l.url).map(l => lnk(l.url, `${esc(l.label)} ↗`, ext)).join('')
   + `<button class="lnk" id="copy" type="button">Copy email</button>`;
 $('copy').onclick = async e => {
   try { await navigator.clipboard.writeText(SITE.contact.email); e.target.textContent = 'Copied ✓'; }
@@ -184,3 +184,7 @@ if (matchMedia('(hover:none)').matches && !reduced) {
   // 3) tap the photo to spread its layers
   document.querySelector('.photo').addEventListener('click', e => e.currentTarget.classList.toggle('spread'));
 }
+
+/* why me + FAQ */
+$('whyList').innerHTML = SITE.why.map(w => `<article><h3>${esc(w.title)}</h3><p>${esc(w.text)}</p></article>`).join('');
+$('faqList').innerHTML = SITE.faq.map(f => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join('');

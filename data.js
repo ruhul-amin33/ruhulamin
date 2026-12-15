@@ -1,16 +1,28 @@
 /* ====== EDIT ONLY THIS FILE TO CHANGE THE SITE CONTENT ====== */
 const SITE = {
   name: "Ruhul Amin",                      // <-- your name
-  role: "Vibe Coder & AI-Assisted Developer",                  // <-- your title
-  tagline: "I build websites and apps by coding with AI, and I bring an engineer's eye to every detail.", // <-- hero er choto porichoy
+  role: "Web & Android Developer",                  // <-- your title
+  tagline: "I build fast, mobile-friendly websites, online stores and Android apps, and I test every detail by hand before I hand it over.", // <-- hero er choto porichoy
   typed: ["websites", "Android apps", "online stores", "ideas with AI"],   // <-- words typed in the hero
-  status: "Available for new projects",   // <-- green status in the hero; use "" to hide it
+  status: "Open for new projects",   // <-- green status in the hero; use "" to hide it
   location: "Bangladesh",
   education: { school: "Sylhet Engineering College", degree: "Electrical and Electronic Engineering" },
   cv: "",                                // put your CV PDF in downloads/, then write "downloads/cv.pdf"
   photo: "assets/photo.jpg",              // <-- put your photo in assets/ (initials show if missing)
+  meta: [["Based in", "Bangladesh, working worldwide"], ["Reply time", "Within 24 hours"], ["Languages", "English & বাংলা"]],
+  why: [
+    { title: "Live projects you can open", text: "Paraffin, RumeDio Shop and YT BG Player are real products. Click through them below and judge the work yourself." },
+    { title: "Clear scope before I start", text: "You get a plain summary of what I will build, the timeline and the price. No surprises halfway through." },
+    { title: "Tested on real screens", text: "I check every page on phone, tablet and desktop, and I read the AI-written code before it ships." }
+  ],
+  faq: [
+    { q: "How do we start?", a: "Send me a short message about what you need. I reply within a day with questions, a timeline and a price." },
+    { q: "Do you use AI to write code?", a: "Yes, and I say so openly. I use AI tools to move faster, then review, test and fix the result myself, so you get working software." },
+    { q: "Can you work with my existing site or app?", a: "Yes. Share the link or the code and I will tell you what I can fix or add." },
+    { q: "Will I get the source code?", a: "Yes. When the project is done I hand over the files and explain how to manage them." }
+  ],
   about: [
-    "I'm Ruhul Amin, a vibe coder who builds websites and apps by coding with AI, and an Electrical and Electronic Engineering student at Sylhet Engineering College.",
+    "I'm Ruhul Amin, an expert vibe coder who builds websites and apps by coding with AI, and an Electrical and Electronic Engineering student at Sylhet Engineering College.",
     "I don't build AI models. I use AI tools to write, test and ship code faster, then review the result with an engineer's problem-solving mindset. That is how I took RumeDio Shop, Paraffin and YT BG Player from idea to a working product.",
     "I care about clean results: fast, reliable and easy to use. I keep learning new AI tools and turn real problems into simple digital products."
   ],
@@ -18,6 +30,8 @@ const SITE = {
     { title: "AI-Assisted Development", text: "Websites and apps built by coding with AI tools, then reviewed and tested by hand for quality." },
     { title: "Websites & E-commerce", text: "Responsive websites and online stores with catalogue, cart, accounts and cash-on-delivery checkout, like RumeDio Shop." },
     { title: "Android Apps", text: "Focused Android apps, like YT BG Player for background listening." },
+    { title: "Data Entry & Word Documents", text: "Accurate data entry, clean MS Word and Excel documents, tables and formatting, delivered on time." },
+    { title: "Lab Reports, Assignments & Cover Pages", text: "Neatly formatted lab reports and assignments with professional cover pages. I also built a free Cover Page Maker you can try." },
     { title: "UI & Responsive Design", text: "Sharp interfaces that work smoothly on phones, tablets and desktops." }
   ],
   skills: [
@@ -26,7 +40,7 @@ const SITE = {
     { group: "Mobile", items: ["Android", "Kotlin", "Media3"] },
     { group: "Tools", items: ["Git", "GitHub", "Vercel"] },
     { group: "Engineering", items: ["Electrical Engineering", "Electronics", "MATLAB", "AutoCAD"] },
-    { group: "Office", items: ["MS Word", "MS Excel"] }
+    { group: "Documents & data entry", items: ["Data entry", "MS Word formatting", "MS Excel", "Lab reports", "Assignment formatting", "Cover page design"] }
   ],
   process: [
     { title: "Understand", text: "We talk through your goals, audience and budget so the scope is clear before any code is written." },
@@ -94,6 +108,10 @@ const SITE = {
   contact: {
     email: "ruhulamineasy@gmail.com",
     links: [
+      // Add your profile URLs below. Empty ones stay hidden.
+      { label: "Fiverr",   url: "" },
+      { label: "Upwork",   url: "" },
+      { label: "LinkedIn", url: "" },
       { label: "WhatsApp", url: "https://wa.me/8801933141533" },
       { label: "Facebook", url: "https://fb.com/ruhulamineasy" },
       { label: "GitHub",   url: "https://github.com/ruhul-amin33" }
