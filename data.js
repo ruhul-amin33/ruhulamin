@@ -11,7 +11,7 @@ const SITE = {
   photo: "assets/photo.jpg",              // <-- put your photo in assets/ (initials show if missing)
   meta: [["Based in", "Bangladesh, working worldwide"], ["Reply time", "Within 24 hours"], ["Languages", "English & বাংলা"]],
   why: [
-    { title: "Live projects you can open", text: "Paraffin, RumeDio Shop and YT BG Player are real products. Click through them below and judge the work yourself." },
+    { title: "Live projects you can open", text: "Paraffin and YT BG Player are real products, and RumeDio Shop is a working demo store. Click through them below and judge the work yourself." },
     { title: "Clear scope before I start", text: "You get a plain summary of what I will build, the timeline and the price. No surprises halfway through." },
     { title: "Tested on real screens", text: "I check every page on phone, tablet and desktop, and I read the AI-written code before it ships." }
   ],
@@ -71,7 +71,7 @@ const SITE = {
       title: "RumeDio Shop",
       kind: "Web app",
       facts: [["Platform", "Web"], ["Payments", "Cash on delivery"], ["Delivery", "Dhaka & all districts"]],
-      desc: "An online marketplace for shoppers in Bangladesh. Customers browse mobiles, fashion, electronics and groceries, add items to a cart and pay with cash on delivery.",
+      desc: "A sample online store for shoppers in Bangladesh, running as a demo with sample products. Browse mobiles, fashion, electronics and groceries, add items to the cart and place a cash-on-delivery order.",
       points: [
         "Product catalogue with a dedicated flash sale page",
         "Shopping cart, customer login and account registration",
@@ -80,7 +80,7 @@ const SITE = {
         "Help and support centre for customers"
       ],
       tech: ["Single-page app", "Cash on delivery", "Hosted on Vercel"],   // <-- write the real tech stack
-      live: "https://rumedio.vercel.app/#/",
+      live: "/rumedio-demo",
       code: "",
       image: "",                           // screenshot: "assets/rumedio.jpg"
       file: ""
@@ -118,3 +118,24 @@ const SITE = {
     ]
   }
 };
+
+/* ====== LIVE DEMOS: shown in the "Live demos" section. Add, remove or reorder here. ====== */
+SITE.demoIntro = "Don't take my word for it. Open any demo below, click around and judge the work yourself.";
+SITE.demoFeature = {
+  title: "Seven Layer Tea House",
+  kind: "Sample business website",
+  desc: "This is the kind of website I build for a shop, cafe or small business. A full menu, a cart that sends the order straight to WhatsApp, opening hours and a map, all working on phone and desktop.",
+  points: ["Menu with prices and categories", "Order cart that sends the order on WhatsApp", "Opening hours and location", "Light and dark mode"],
+  href: "/cafe-demo"
+};
+SITE.demos = [
+  { title: "Paraffin", type: "Live website", desc: "Bangla EdTech platform: MCQ question bank, live exams and result analysis.", href: "https://paraffin.tech/", ext: true, cta: "Open live site", glyph: "P", t: "#136f8f" },
+  { title: "RumeDio Shop", type: "Demo store", desc: "Online store demo with flash sale, cart, delivery pricing and cash-on-delivery checkout.", href: "/rumedio-demo", cta: "Open demo", glyph: "R", t: "#b4542f" },
+  { title: "YT BG Player", type: "Android app", desc: "Background playback with notification controls. Install it on your phone.", href: "downloads/YT-BG-Player.apk", dl: true, cta: "Download APK", glyph: "▶", t: "#7a3fb0" },
+  { title: "Machine Lab", type: "3D simulator", desc: "Wire a DC motor, generator and alternator on a 3D bench with live meters.", href: "/energy-lab", cta: "Open demo", image: "assets/machine-lab.svg" },
+  { title: "Robotics World", type: "3D simulator", desc: "Build Arduino and ESP32 circuits on a 3D breadboard and run sketches.", href: "/breadboard", lab: "robotics", cta: "Open demo", glyph: "⚙", t: "#0d6b78" },
+  { title: "Electronics II Lab", type: "3D simulator", desc: "Oscilloscope, function generator and amplifier circuits with live waveforms.", href: "/electronics-lab", lab: "electronics", cta: "Open demo", glyph: "∿", t: "#1d4f7a" },
+  { title: "Typing Practice", type: "Web app", desc: "500 levels, sound, and progress saved to your account across devices.", href: "/typing", cta: "Open demo", glyph: "Aa", t: "#2f7d4f" },
+  { title: "Learn Code", type: "Web app", desc: "Python, JavaScript, CSS, HTML and SQL lessons with a built-in compiler.", href: "/learn", cta: "Open demo", glyph: "</>", t: "#3b5bb0" },
+  { title: "Cover Page Maker", type: "Web tool", desc: "Fill a form and download a print-ready A4 cover page as PDF or PNG.", href: "/cover", cta: "Open demo", glyph: "▤", t: "#a2672a" }
+];

@@ -185,6 +185,74 @@ if (matchMedia('(hover:none)').matches && !reduced) {
   document.querySelector('.photo').addEventListener('click', e => e.currentTarget.classList.toggle('spread'));
 }
 
+/* ---- live demos ---- */
+$('demoIntro').textContent = SITE.demoIntro;
+{ const f = SITE.demoFeature;
+  $('demoFeature').innerHTML = `
+    <a class="dwin" href="${esc(f.href)}" aria-label="Open the ${esc(f.title)} demo">
+      <span class="dbar"><u></u><u></u><u></u><em>${esc(location.host || 'ruhulamin')}${esc(f.href)}</em></span>
+      <span class="dview" id="dview"><iframe src="${esc(f.href)}" title="${esc(f.title)} preview" loading="lazy" tabindex="-1" aria-hidden="true"></iframe><b class="dhint">Click to open the full demo</b></span>
+    </a>
+    <div class="dtext"><span class="dkind">${esc(f.kind)}</span><h3>${esc(f.title)}</h3><p>${esc(f.desc)}</p>
+      <ul class="points">${f.points.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+      <p class="hl"><a class="btn solid" href="${esc(f.href)}">Open full demo</a></p></div>`;
+  const dv = $('dview'), fr = dv.querySelector('iframe');
+  const fit = () => { fr.style.transform = `scale(${dv.clientWidth / 1280})`; };
+  fit(); addEventListener('resize', fit);
+}
+$('demoGrid').innerHTML = SITE.demos.map(d => `
+  <a class="demo" href="${esc(d.href)}" ${d.ext ? ext : ''} ${d.dl ? 'download' : ''} ${d.lab ? `data-lab="${esc(d.lab)}"` : ''}>
+    <span class="dthumb" ${d.t ? `style="--t:${esc(d.t)}"` : ''}>${d.image ? `<img src="${esc(d.image)}" alt="" loading="lazy" width="430" height="200">` : `<b>${esc(d.glyph)}</b>`}</span>
+    <span class="dbody"><span class="dkind">${esc(d.type)}</span><h3>${esc(d.title)}</h3><p>${esc(d.desc)}</p><span class="dgo">${esc(d.cta)} <i>${d.dl ? '↓' : '↗'}</i></span></span>
+  </a>`).join('');
+
 /* why me + FAQ */
 $('whyList').innerHTML = SITE.why.map(w => `<article><h3>${esc(w.title)}</h3><p>${esc(w.text)}</p></article>`).join('');
 $('faqList').innerHTML = SITE.faq.map(f => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join('');
+
+/* ---- scroll fly-in: pieces arrive from every side and settle in place (scrubbed by scroll) ---- */
+if (!reduced) {
+  const SEL = '.row>h2,#aboutText,.svc article,.proc article,.why article,.group,.proj .visual,.proj>div:last-child,.demo-feature>*,.demo,.labcard,.faq details,.contact-grid>*,.labs .lead,#demos .lead';
+  const items = [...document.querySelectorAll(SEL)].map(el => (el.classList.remove('rv'), { el, p: -1, top: 0, f: [0, 0, 0, 1] }));
+  document.querySelectorAll('.rv').forEach(el => el.classList.remove('rv'));
+  const clamp = v => Math.max(0, Math.min(1, v)), ease = t => 1 - Math.pow(1 - t, 3);
+  const measure = () => {
+    const m = innerWidth < 700 ? .5 : 1, W = Math.min(innerWidth * .45, 340) * m + 60 * m, vw = innerWidth;
+    items.forEach(it => { if (it.p < 1) { it.el.style.translate = it.el.style.rotate = it.el.style.scale = ''; } });
+    items.forEach((it, i) => {
+      const r = it.el.getBoundingClientRect(), cx = (r.left + r.width / 2) / vw, wide = r.width > vw * .6;
+      it.top = r.top + scrollY; it.h = r.height;
+      const side = i % 2 ? 1 : -1;
+      if (it.el.matches('h2')) it.f = [-W * .8, 40 * m, 0, 1];
+      else if (wide) it.f = [side * W * 1.1, 30 * m, side * 3, .96];
+      else if (cx < .4) it.f = [-W, 70 * m, -4, .94];
+      else if (cx > .6) it.f = [W, i % 3 ? 70 * m : -70 * m, 4, .94];
+      else it.f = [0, i % 2 ? 150 * m : -110 * m, 0, .88];
+    });
+  };
+  let raf = 0;
+  const apply = it => {
+    const k = 1 - ease(it.p), [fx, fy, fr, fs] = it.f, st = it.el.style;
+    if (it.p >= 1) { st.translate = st.rotate = st.scale = st.opacity = ''; return; }
+    st.translate = `${fx * k}px ${fy * k}px`; st.rotate = `${fr * k}deg`; st.scale = String(1 - (1 - fs) * k);
+    st.opacity = String(clamp(it.p * 1.7));
+  };
+  const run = () => {
+    raf = 0; const vh = innerHeight, y = scrollY; let busy = false;
+    items.forEach(it => {
+      const t = it.top - y, target = clamp((vh * .97 - t) / (vh * .4));
+      if (it.p < 0) it.p = target; else { it.p += (target - it.p) * .2; if (Math.abs(target - it.p) < .003) it.p = target; }
+      if (it.p !== target) busy = true; apply(it);
+    });
+    if (busy) raf = requestAnimationFrame(run);
+  };
+  const kick = () => { if (!raf) raf = requestAnimationFrame(run); };
+  const remeasure = () => { measure(); items.forEach(it => it.p = -1); kick(); };
+  addEventListener('scroll', kick, { passive: true });
+  addEventListener('resize', remeasure);
+  addEventListener('load', remeasure);
+  document.fonts && document.fonts.ready.then(remeasure);
+  let lastH = document.body.scrollHeight;
+  new ResizeObserver(() => { const h = document.body.scrollHeight; if (Math.abs(h - lastH) > 40) { lastH = h; remeasure(); } }).observe(document.body);
+  remeasure();
+}
