@@ -1,7 +1,7 @@
 (() => {
   const $ = id => document.getElementById(id);
   const form = $('ytForm'), input = $('ytUrl'), msg = $('ytMsg'), prev = $('ytPrev'), btn = $('ytBtn'), save = $('ytSave');
-  const idOf = v => v.match(/(?:v=|youtu\.be\/|shorts\/|live\/)([\w-]{11})/)?.[1];
+  const idOf = v => v.match(/(?:v=|youtu\.be\/|shorts\/|live\/|embed\/)([\w-]{11})/)?.[1];
   const reset = () => { save.hidden = true; msg.textContent = ''; };
 
   input.addEventListener('input', () => {
