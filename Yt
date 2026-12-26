@@ -1,6 +1,6 @@
 // Vercel env: COBALT_URL (your cobalt instance), COBALT_API_KEY
-const QUALITY = ['360', '720', '1080'];
-const YT = /^https:\/\/(?:(?:www\.|m\.|music\.)?youtube\.com\/(?:watch\?(?:[^#]*&)?v=|shorts\/|live\/)|youtu\.be\/)([\w-]{11})(?![\w-])/;
+const QUALITY = ['144', '360', '480', '720', '1080', '1440', '2160'];
+const YT = /^https:\/\/(?:(?:www\.|m\.|music\.)?youtube\.com\/(?:watch\?(?:[^#]*&)?v=|shorts\/|live\/|embed\/)|youtu\.be\/)([\w-]{11})(?![\w-])/;
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
@@ -16,6 +16,8 @@ export default async function handler(req, res) {
       body: JSON.stringify({
         url: `https://www.youtube.com/watch?v=${id}`,
         videoQuality: QUALITY.includes(b.quality) ? b.quality : '720',
+        // above 1080p YouTube has no h264
+        youtubeVideoCodec: Number(b.quality) > 1080 ? 'vp9' : 'h264',
         downloadMode: b.quality === 'audio' ? 'audio' : 'auto'
       })
     });
