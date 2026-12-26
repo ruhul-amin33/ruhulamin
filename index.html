@@ -17,7 +17,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Ruhul Amin","jobTitle":"Web & Android Developer","email":"ruhulamineasy@gmail.com","alumniOf":{"@type":"CollegeOrUniversity","name":"Sylhet Engineering College"},"address":{"@type":"PostalAddress","addressCountry":"BD"}}</script>
 <script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}document.documentElement.classList.add('js');try{if(sessionStorage.getItem('seen'))document.documentElement.classList.add('seen');else sessionStorage.setItem('seen','1')}catch(e){}</script>
-<link rel="stylesheet" href="style.css?v=25">
+<link rel="stylesheet" href="style.css?v=26">
 </head>
 <body>
 <a class="skip" href="#about">Skip to content</a>
@@ -26,7 +26,7 @@
 <div class="progress" id="progress"></div>
 <header class="top"><div class="wrap bar">
   <a class="brand" href="#top" aria-label="Home"><img src="assets/logo.svg" width="34" height="34" alt=""><span id="brand"></span></a>
-  <nav id="nav" aria-label="Main"><a href="#demos">Demos</a><a href="#about">About</a><a href="#services">Services</a><a href="#skills">Skills</a><a href="#projects">Work</a><a href="#process">Process</a><a href="#faq">FAQ</a><a href="#contact">Contact</a></nav>
+  <nav id="nav" aria-label="Main"><a href="#demos">Demos</a><a href="#youtube">Downloader</a><a href="#about">About</a><a href="#services">Services</a><a href="#skills">Skills</a><a href="#projects">Work</a><a href="#process">Process</a><a href="#faq">FAQ</a><a href="#contact">Contact</a></nav>
   <div class="actions"><button class="tx" id="theme" type="button">Theme</button><button class="tx menu" id="menu" type="button" aria-expanded="false">Menu</button></div>
 </div></header>
 
@@ -47,6 +47,18 @@
 <div class="ticker" aria-hidden="true"><div id="tick"></div></div>
 
 <section id="demos"><div class="wrap"><div class="row head"><h2>Live demos</h2></div><p class="lead dlead" id="demoIntro"></p><div class="demo-feature" id="demoFeature"></div><div class="demo-grid" id="demoGrid"></div></div></section>
+
+<section id="youtube"><div class="wrap row"><h2>Video downloader</h2><div class="yt">
+  <h3>Paste a YouTube link, save the video</h3>
+  <p>Use it for your own videos, Creative Commons videos, or ones you have permission to download.</p>
+  <form id="ytForm">
+    <div class="yt-bar"><input id="ytUrl" type="text" inputmode="url" required placeholder="https://youtu.be/…" aria-label="YouTube link"><button class="btn solid" id="ytBtn" type="submit">Get video</button></div>
+    <fieldset><legend>Quality</legend><label><input type="radio" name="quality" value="360"><span>360p</span></label><label><input type="radio" name="quality" value="720" checked><span>720p</span></label><label><input type="radio" name="quality" value="1080"><span>1080p</span></label><label><input type="radio" name="quality" value="audio"><span>MP3</span></label></fieldset>
+  </form>
+  <img id="ytPrev" alt="Video thumbnail" width="320" height="180" hidden>
+  <p id="ytMsg" role="status"></p>
+  <a class="btn solid" id="ytSave" rel="noopener" hidden>Download file</a>
+</div></div></section>
 
 <section id="about"><div class="wrap row"><h2>About</h2><div id="aboutText" class="prose rv"></div></div></section>
 <section id="services"><div class="wrap row"><h2>Services</h2><div class="svc" id="svcList"></div></div></section>
@@ -88,5 +100,6 @@
 <script src="data.js?v=23"></script>
 <script src="script.js?v=23"></script>
 <script src="/lab-gate.js"></script>
+<script src="/yt-download.js"></script>
 </body>
 </html>
